@@ -4,7 +4,7 @@
 // admin bisa melihat rincian tanpa berpindah halaman dan kehilangan posisi
 // scroll serta filter yang sedang aktif.
 
-import { X, MapPin, Users, TreeDeciduous, Wallet, Wind } from "lucide-react";
+import { X, MapPin, Map as MapIcon, Users, TreeDeciduous, Wallet, Wind } from "lucide-react";
 import { useApi, ApiState } from "../lib/useApi.jsx";
 import { farmerApi } from "../lib/api";
 import { formatNumber, formatRupiah, formatDate } from "../lib/format";
@@ -54,10 +54,12 @@ export default function FarmerProfileDrawer({ farmerId, onClose }) {
               skeleton={<div className="space-y-3">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-16" />)}</div>}
             >
               <div className="space-y-1.5 text-sm">
-                <p className="flex items-center gap-2 text-ink-muted">
-                  <Users size={13} className="text-ink-faint shrink-0" />
-                  {farmer?.group_coop ?? farmer?.groupCoop ?? "—"}
-                </p>
+                {(farmer?.group_coop ?? farmer?.groupCoop) && (
+                  <p className="flex items-center gap-2 text-ink-muted" title={t("farmer_location")}>
+                    <MapIcon size={13} className="text-ink-faint shrink-0" />
+                    {farmer?.group_coop ?? farmer?.groupCoop}
+                  </p>
+                )}
                 <p className="flex items-center gap-2 text-ink-muted">
                   <MapPin size={13} className="text-ink-faint shrink-0" />
                   {farmer?.address ?? "—"}

@@ -4,10 +4,10 @@
 //
 // Ini bagian "Reporting" dari MRV yang sebelumnya tidak ada sama sekali: dari
 // 36 endpoint, petani hanya punya satu aksi tulis (unggah foto). Petani yang
-// melihat pohonnya tumbang harus menelepon admin.
+// melihat pohonnya tumbang harus menelepon Kopdes.
 //
 // Yang dikirim dari sini TIDAK langsung mengubah data resmi — ia masuk antrean
-// verifikasi admin. Kalimat penjelasnya sengaja ditampilkan di modal, bukan
+// verifikasi Kopdes. Kalimat penjelasnya sengaja ditampilkan di modal, bukan
 // disembunyikan: petani perlu tahu kenapa laporannya belum langsung terlihat,
 // kalau tidak mereka akan mengirim ulang laporan yang sama.
 

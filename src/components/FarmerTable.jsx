@@ -23,8 +23,9 @@ function FarmerTable() {
         </>
       ),
     },
-    { key: "group", header: t("group"),
+    { key: "group", header: t("farmer_location"),
       value: (r) => r.group_coop ?? r.groupCoop ?? "",
+      render: (r) => r.group_coop || r.groupCoop || "—",
       cellClass: "text-ink-muted text-xs" },
     { key: "trees", header: t("trees_label"), align: "right",
       value: (r) => r.tree_count ?? r.treeCount ?? 0,

@@ -14,6 +14,8 @@ import { speciesApi, treeApi } from "../lib/api";
 import { useApi } from "../lib/useApi.jsx";
 import { useLanguage } from "../lib/LanguageContext";
 import { useToast } from "../lib/ToastContext";
+import { useAuth } from "../lib/AuthContext";
+import { isKopdes } from "../lib/izin";
 import { formatNumber } from "../lib/format";
 
 const inputCls = (err) =>
@@ -274,6 +276,9 @@ function SpeciesCard({ species, treeCount, co2TotalKg, t, onDelete, onEdit }) {
 export default function SpeciesCatalogPage() {
   const { t } = useLanguage();
   const toast = useToast();
+  const { user } = useAuth();
+  // Menambah/mengubah/menghapus jenis = input data (kopdes); admin GJR hanya melihat.
+  const bisaInput = isKopdes(user);
   const { data: speciesList, loading: speciesLoading, refetch: refetchSpecies } = useApi(() => speciesApi.list());
   const { data: trees, loading: treesLoading } = useApi(() => treeApi.list());
 
@@ -407,14 +412,16 @@ export default function SpeciesCatalogPage() {
               </button>
             )}
           </div>
-          <button
-            type="button"
-            onClick={() => setShowAdd((v) => !v)}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand text-surface text-xs font-semibold hover:opacity-90 transition-colors shrink-0"
-          >
-            <Plus size={14} />
-            {t("species_add_new")}
-          </button>
+          {bisaInput && (
+            <button
+              type="button"
+              onClick={() => setShowAdd((v) => !v)}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand text-surface text-xs font-semibold hover:opacity-90 transition-colors shrink-0"
+            >
+              <Plus size={14} />
+              {t("species_add_new")}
+            </button>
+          )}
         </div>
 
         {showAdd && <AddSpeciesForm onSave={handleAddSpecies} onCancel={() => setShowAdd(false)} saving={saving} t={t} />}
@@ -445,8 +452,8 @@ export default function SpeciesCatalogPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
               {filtered.map((sp) => (
                 <SpeciesCard key={sp.id ?? sp.name} species={sp} treeCount={sp.__count} co2TotalKg={sp.__co2} t={t}
-                  onDelete={setSpeciesToDelete}
-                  onEdit={setSpeciesToEdit} />
+                  onDelete={bisaInput ? setSpeciesToDelete : undefined}
+                  onEdit={bisaInput ? setSpeciesToEdit : undefined} />
               ))}
             </div>
           )}

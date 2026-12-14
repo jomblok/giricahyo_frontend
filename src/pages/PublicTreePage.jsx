@@ -207,8 +207,8 @@ export default function PublicTreePage() {
           </div>
         )}
 
-        {/* ADMIN QUICK ACTIONS PANEL */}
-        {tree && user?.role === "admin" && (
+        {/* PANEL INPUT: hanya kopdes (admin GJR memantau, tidak menginput) */}
+        {tree && user?.role === "kopdes" && (
           <div className="mt-6 bg-forest-900 border border-sage-500/20 rounded-3xl p-6 shadow-xl gjr-content-in">
             <div className="flex items-center gap-2 mb-4">
               <Stethoscope size={16} className="text-gold-400" />

@@ -17,16 +17,10 @@ import { useAuth } from "../lib/AuthContext";
 import { useLanguage } from "../lib/LanguageContext";
 import { useToast } from "../lib/ToastContext";
 import { useModalBehavior } from "../lib/useModalBehavior";
+import { kataSandiValid } from "../lib/kataSandi";
 import { ModalPortal } from "./ui/ModalPortal";
 import { Button, FormStep } from "./ui";
 
-// Sama dengan aturan backend (Password::min(8)->letters()->numbers()), supaya
-// pengguna tahu syaratnya SEBELUM mengirim, bukan lewat galat 422.
-const MIN_PANJANG = 8;
-
-function kataSandiValid(nilai) {
-  return nilai.length >= MIN_PANJANG && /[A-Za-z]/.test(nilai) && /[0-9]/.test(nilai);
-}
 
 function ResetPasswordModal({ akun, onClose, onSelesai }) {
   const panelRef = useModalBehavior(true, onClose);
@@ -146,10 +140,13 @@ function ResetPasswordModal({ akun, onClose, onSelesai }) {
 export default function AccountRowActions({ akun, onBerubah }) {
   const { t } = useLanguage();
   const toast = useToast();
+  const { user } = useAuth();
   const [bukaReset, setBukaReset] = useState(false);
   const [sibuk, setSibuk] = useState(false);
 
   const nonaktif = Boolean(akun.deactivated);
+  // Akun sendiri tidak boleh dinonaktifkan (backend menolaknya juga).
+  const akunSendiri = user?.id === akun.id;
 
   async function alihkanAktif() {
     setSibuk(true);
@@ -189,6 +186,7 @@ export default function AccountRowActions({ akun, onBerubah }) {
           <KeyRound size={15} />
         </button>
 
+        {!akunSendiri && (
         <button
           type="button"
           onClick={alihkanAktif}
@@ -209,6 +207,7 @@ export default function AccountRowActions({ akun, onBerubah }) {
             <UserMinus size={15} />
           )}
         </button>
+        )}
       </div>
 
       {bukaReset && (

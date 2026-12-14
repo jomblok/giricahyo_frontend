@@ -52,10 +52,11 @@ export default function FarmerBadgeCard({ farmerId, farmerName }) {
             {data && (
               <div className="rounded-xl bg-surface p-3.5">
                 <p className="text-sm font-semibold text-ink">{data.name}</p>
-                <p className="mt-0.5 text-[11px] text-ink-muted">
-                  {data.group_coop}
-                  {data.address ? ` \u00b7 ${data.address}` : ""}
-                </p>
+                {[data.group_coop, data.address].some(Boolean) && (
+                  <p className="mt-0.5 text-[11px] text-ink-muted">
+                    {[data.group_coop, data.address].filter(Boolean).join(" \u00b7 ")}
+                  </p>
+                )}
 
                 <div className="mt-3 grid grid-cols-3 gap-2">
                   {[

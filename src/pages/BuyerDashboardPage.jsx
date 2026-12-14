@@ -577,7 +577,7 @@ export default function BuyerDashboardPage() {
                           <p className="font-mono-id text-warn text-xs font-bold mb-1">{a.tree_id}</p>
                           <p className="font-bold text-ink text-base">{tree?.species ?? "—"}</p>
                           <p className="text-xs text-ink-muted mt-0.5">
-                            {t("farmer")}: {farmer?.name ?? "—"} · {farmer?.group_coop}
+                            {t("farmer")}: {farmer?.name ?? "—"}{farmer?.group_coop ? ` · ${farmer.group_coop}` : ""}
                           </p>
                         </div>
                         {hs && <HealthBadge status={hs} label={t(`health_${hs}`)} />}

@@ -14,7 +14,7 @@
 // daftar jalur berkas yang bisa saling menyimpang.
 
 export const HALAMAN = {
-  // Admin
+  // Admin & Kopdes
   "/pohon":          () => import("../pages/TreesPage"),
   "/jenis-pohon":    () => import("../pages/SpeciesCatalogPage"),
   "/petani":         () => import("../pages/FarmersPage"),

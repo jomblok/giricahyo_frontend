@@ -16,6 +16,8 @@ import { useApi, ApiState } from "../lib/useApi.jsx";
 import { cycleApi } from "../lib/api";
 import { useLanguage } from "../lib/LanguageContext";
 import { useToast } from "../lib/ToastContext";
+import { useAuth } from "../lib/AuthContext";
+import { isKopdes } from "../lib/izin";
 import { formatDate, formatNumber } from "../lib/format";
 import { Card, CardHeader, Button, Badge, EmptyState, SkeletonCards, FormStep, SectionHeader } from "../components/ui";
 
@@ -102,7 +104,7 @@ function RincianPetani({ cycleId }) {
           <li key={f.farmer_id}>
             <div className="mb-1 flex items-baseline justify-between gap-3">
               <span className="truncate text-xs text-ink">
-                {f.name} <span className="text-ink-faint">· {f.group_coop}</span>
+                {f.name}{f.group_coop && <span className="text-ink-faint"> · {f.group_coop}</span>}
               </span>
               <span className="shrink-0 text-xs tabular-nums text-ink-muted">
                 {formatNumber(f.sudah)} / {formatNumber(f.total)}
@@ -119,6 +121,9 @@ function RincianPetani({ cycleId }) {
 export default function MeasurementCyclesPage() {
   const { t } = useLanguage();
   const toast = useToast();
+  const { user } = useAuth();
+  // Membuka/menutup periode = input data (kopdes); admin GJR hanya memantau.
+  const bisaInput = isKopdes(user);
   const { data, loading, error, refetch } = useApi(() => cycleApi.list());
 
   const [bukaForm, setBukaForm] = useState(false);
@@ -156,9 +161,11 @@ export default function MeasurementCyclesPage() {
       <div className="gjr-stagger mx-auto max-w-3xl space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="max-w-xl text-xs text-ink-muted">{t("cycles_page_desc")}</p>
-          <Button type="button" onClick={() => setBukaForm((v) => !v)}>
-            <Plus size={15} /> {t("new_cycle")}
-          </Button>
+          {bisaInput && (
+            <Button type="button" onClick={() => setBukaForm((v) => !v)}>
+              <Plus size={15} /> {t("new_cycle")}
+            </Button>
+          )}
         </div>
 
         {bukaForm && <FormPeriode onSimpan={simpan} onBatal={() => setBukaForm(false)} menyimpan={menyimpan} />}
@@ -185,7 +192,7 @@ export default function MeasurementCyclesPage() {
                           <Badge capitalize={false} tone={NADA[c.status] ?? "neutral"}>
                             {t(`cycle_${c.status}`)}
                           </Badge>
-                          {c.status === "berjalan" && (
+                          {bisaInput && c.status === "berjalan" && (
                             <Button variant="ghost" type="button" onClick={() => tutup(c)}>
                               <CheckCircle2 size={14} /> {t("mark_done")}
                             </Button>

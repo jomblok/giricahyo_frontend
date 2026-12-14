@@ -11,14 +11,17 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { WifiOff, UploadCloud, Loader2, CheckCircle2 } from "lucide-react";
-import { daftarAntrean, kirimUlangAntrean } from "../lib/offlineQueue";
+import { daftarAntrean, kirimUlangAntrean, milikAkun } from "../lib/offlineQueue";
 import { lupakanSimpanan } from "../lib/api";
+import { useAuth } from "../lib/AuthContext";
 import { useLanguage } from "../lib/LanguageContext";
 import { useToast } from "../lib/ToastContext";
 
 export default function OfflineIndicator() {
   const { t } = useLanguage();
   const toast = useToast();
+  const { user } = useAuth();
+  const akunId = user?.id ?? null;
 
   const [luring, setLuring] = useState(() => !navigator.onLine);
   const [tertunda, setTertunda] = useState(0);
@@ -26,15 +29,18 @@ export default function OfflineIndicator() {
 
   const hitung = useCallback(async () => {
     try {
-      setTertunda((await daftarAntrean()).length);
+      // Hanya item milik akun yang sedang masuk; kiriman akun lain tidak
+      // terlihat (dan tidak terkirim) sampai akun itu masuk lagi.
+      setTertunda((await daftarAntrean()).filter((i) => milikAkun(i, akunId)).length);
     } catch {
       // IndexedDB bisa ditolak di mode privat. Indikator yang gagal tidak
       // boleh menjatuhkan topbar.
       setTertunda(0);
     }
-  }, []);
+  }, [akunId]);
 
   const kirim = useCallback(async () => {
+    if (!akunId) return;
     setMengirim(true);
     try {
       const hasil = await kirimUlangAntrean(async (item) => {
@@ -48,7 +54,7 @@ export default function OfflineIndicator() {
           },
           body: item.body ? JSON.stringify(item.body) : null,
         });
-      });
+      }, akunId);
 
       // Antrean dikirim dengan fetch langsung, tidak lewat api.post, jadi
       // simpanan GET tidak ikut kosong dengan sendirinya.
@@ -58,14 +64,19 @@ export default function OfflineIndicator() {
       }
       // Yang ditolak server DIBERITAHU, tidak dibuang diam-diam: isinya hilang
       // dari antrean, dan pengguna berhak tahu kirimannya tidak diterima.
-      if (hasil.ditolak) toast.error(`${hasil.ditolak} ${t("queue_rejected")}`);
+      // Tiga pertama disertai pesan servernya; sisanya diringkas.
+      hasil.ditolak.slice(0, 3).forEach((d) => toast.error(`${d.label}: ${d.pesan}`));
+      if (hasil.ditolak.length > 3) toast.error(`${hasil.ditolak.length} ${t("queue_rejected")}`);
+      // 401/403 bukan salah datanya: item tetap tersimpan di ponsel.
+      if (hasil.perluMasukLagi) toast.error(t("queue_need_login"));
+      else if (hasil.tanpaIzin) toast.error(`${hasil.tanpaIzin} ${t("queue_forbidden")}`);
       await hitung();
     } catch {
       toast.error(t("toast_failed"));
     } finally {
       setMengirim(false);
     }
-  }, [hitung, t, toast]);
+  }, [akunId, hitung, t, toast]);
 
   // Penangan didefinisikan DI LUAR efek. Bukan sekadar menyenangkan linter:
   // fungsi yang lahir ulang tiap render membuat addEventListener dan

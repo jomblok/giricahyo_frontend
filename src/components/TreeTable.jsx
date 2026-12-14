@@ -6,7 +6,9 @@ import { formatDate, formatNumber, formatUkuran } from "../lib/format";
 import ScanResultModal from "./ScanResultModal";
 import AddTreePhotoModal from "./AddTreePhotoModal";
 import { useAuth } from "../lib/AuthContext";
+import { isKopdes } from "../lib/izin";
 import { useLanguage } from "../lib/LanguageContext";
+import { useLayarLebar } from "../lib/useLayarLebar";
 import { usePeriod } from "../lib/PeriodContext";
 import { Card, CardHeader, HealthBadge, EmptyState, SkeletonTable, DataTable, ConfirmDialog, Select } from "./ui";
 import { useToast } from "../lib/ToastContext";
@@ -25,6 +27,7 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
   const { t } = useLanguage();
   const toast = useToast();
   const { matches } = usePeriod();
+  const layarLebar = useLayarLebar();
   const [query, setQuery]                   = useState("");
   const [speciesLokal, setSpeciesLokal]     = useState("semua");
 
@@ -89,13 +92,14 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
     });
   }, [normalized, query, speciesFilter, matches]);
 
-  const canUploadPhoto = user?.role === "admin" || user?.role === "farmer";
-  const isAdmin = user?.role === "admin";
+  // Input data = kopdes (dan petani untuk foto pohonnya sendiri); admin GJR hanya memantau.
+  const canUploadPhoto = isKopdes(user) || user?.role === "farmer";
+  const bisaInput = isKopdes(user);
   const isFarmer = user?.role === "farmer";
 
   // ── Hapus pohon ───────────────────────────────────────────────────────────
   // Barisnya disimpan utuh, bukan cuma id-nya: dialog konfirmasinya menyebut
-  // jenis dan petani pemiliknya supaya admin tahu persis pohon mana yang
+  // jenis dan petani pemiliknya supaya kopdes tahu persis pohon mana yang
   // sedang dihapus — ID seperti "GJR-L2-014" saja terlalu mudah tertukar.
   const [treeToDelete, setTreeToDelete] = useState(null);
   const [deletingTree, setDeletingTree] = useState(false);
@@ -160,14 +164,14 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
         ),
       });
     }
-    // Kolom "Lapor" HANYA untuk petani, dan admin TIDAK mendapatkannya:
-    // admin sudah bisa mengubah kondisi pohon langsung lewat PATCH
+    // Kolom "Lapor" HANYA untuk petani, dan kopdes TIDAK mendapatkannya:
+    // kopdes sudah bisa mengubah kondisi pohon langsung lewat PATCH
     // /trees/{id}/health, jadi mengirim laporan ke dirinya sendiri untuk
     // disetujui sendiri tidak ada gunanya.
     //
     // Inilah satu-satunya cara petani mencatat sesuatu tentang pohonnya selain
     // mengunggah foto. Sebelum ini, petani yang melihat pohonnya tumbang harus
-    // menelepon admin.
+    // menelepon pengurus.
     // Riwayat pengukuran. Tersedia untuk semua peran yang bisa melihat tabel
     // ini — angka karbon satu pohon sama pentingnya bagi petani yang
     // merawatnya dan pengurus yang melaporkannya.
@@ -200,7 +204,7 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
             onKeyDown={(e) => e.stopPropagation()}
             aria-label={`${t("report_condition_for")} ${r.id}`}
             title={`${t("report_condition_for")} ${r.id}`}
-            className="inline-flex items-center gap-1 px-2.5 py-1 bg-warn-soft hover:brightness-95 text-warn font-semibold text-[11px] rounded-lg transition-colors"
+            className="inline-flex items-center gap-1 px-3 py-2 sm:px-2.5 sm:py-1 bg-warn-soft hover:brightness-95 text-warn font-semibold text-[11px] rounded-lg transition-colors"
           >
             <HeartPulse size={13} />
             <span className="hidden sm:inline">{t("report_condition")}</span>
@@ -209,11 +213,11 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
       });
     }
 
-    // Kolom hapus HANYA untuk admin. Petani boleh menambah foto pohonnya
-    // sendiri, tapi menghapus pohon dari inventaris adalah keputusan koperasi —
+    // Kolom hapus HANYA untuk kopdes. Petani boleh menambah foto pohonnya
+    // sendiri, tapi menghapus pohon dari inventaris adalah keputusan koperasi desa —
     // backend juga menolaknya dengan 403, ini sekadar tidak menampilkan tombol
     // yang pasti gagal.
-    if (isAdmin) {
+    if (bisaInput) {
       cols.push({
         key: "hapus", header: "", align: "center", sortable: false,
         value: () => "", exportValue: () => "",
@@ -231,8 +235,17 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
         ),
       });
     }
+    // HP: tombol Lapor & Foto terpotong di ujung kanan tabel yang harus
+    // digeser. Untuk petani di layar sempit keduanya dipindah tepat sesudah
+    // ID; desktop tetap urutan semula.
+    if (isFarmer && !layarLebar) {
+      const depan = ["lapor", "photo"];
+      const aksi = depan.map((k) => cols.find((c) => c.key === k)).filter(Boolean);
+      const sisa = cols.filter((c) => !depan.includes(c.key));
+      return [sisa[0], ...aksi, ...sisa.slice(1)];
+    }
     return cols;
-  }, [t, farmerId, canUploadPhoto, isAdmin, isFarmer]);
+  }, [t, farmerId, canUploadPhoto, bisaInput, isFarmer, layarLebar]);
 
   return (
     <Card>

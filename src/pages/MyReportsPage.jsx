@@ -5,8 +5,10 @@
 // pohon yang sama (backend memang menolaknya), dan perlu membaca ULANG alasan
 // penolakan setelah notifikasinya terlewat.
 
+import { Link } from "react-router-dom";
 import { ClipboardList, Sprout, HeartPulse } from "lucide-react";
 import AppShell from "../components/AppShell";
+import FotoLaporan from "../components/FotoLaporan";
 import { reportApi } from "../lib/api";
 import { useApi, ApiState } from "../lib/useApi.jsx";
 import { useLanguage } from "../lib/LanguageContext";
@@ -27,7 +29,29 @@ export default function MyReportsPage() {
 
         <ApiState loading={loading} error={error} skeleton={<SkeletonTable rows={3} />}>
           {laporan.length === 0 ? (
-            <EmptyState icon={ClipboardList} title={t("no_reports")} description={t("no_reports_desc")} />
+            <EmptyState
+              icon={ClipboardList}
+              title={t("no_reports")}
+              description={t("no_reports_farmer_desc")}
+              action={
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Link
+                    to="/pohon-saya"
+                    className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-surface hover:opacity-90 transition-opacity"
+                  >
+                    <HeartPulse size={15} />
+                    {t("go_my_trees")}
+                  </Link>
+                  <Link
+                    to="/daftar-pohon"
+                    className="inline-flex items-center gap-2 rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-surface-hover transition-colors"
+                  >
+                    <Sprout size={15} />
+                    {t("nav_register_tree")}
+                  </Link>
+                </div>
+              }
+            />
           ) : (
             <div className="space-y-3">
               {laporan.map((r) => {
@@ -78,13 +102,7 @@ export default function MyReportsPage() {
                         </p>
                       </div>
 
-                      {r.photo_url && (
-                        <img
-                          src={r.photo_url}
-                          alt=""
-                          className="hidden sm:block h-16 w-16 shrink-0 rounded-xl border border-line object-cover"
-                        />
-                      )}
+                      <FotoLaporan laporan={r} ukuran="kecil" />
                     </div>
                   </Card>
                 );

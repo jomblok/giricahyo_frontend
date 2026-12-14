@@ -15,11 +15,11 @@ import { adoptionApi } from "../lib/api";
 import { useApi, ApiState } from "../lib/useApi.jsx";
 import { useLanguage } from "../lib/LanguageContext";
 import { useToast } from "../lib/ToastContext";
-import { formatDate } from "../lib/format";
+import { formatDate, parseTanggal } from "../lib/format";
 import { Card, CardHeader, Badge, Button, SkeletonTable } from "./ui";
 
 function sisaHari(tanggal) {
-  const ms = new Date(tanggal) - new Date();
+  const ms = parseTanggal(tanggal) - new Date();
   return Math.ceil(ms / 86400000);
 }
 

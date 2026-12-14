@@ -202,7 +202,7 @@ export default function ScanResultModal({ treeId, role, onClose }) {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h2 className="font-bold text-ink text-xl leading-tight">{tree.species}</h2>
-                    <p className="text-xs text-ink-muted mt-1">{farmer?.name} · {farmer?.group_coop}</p>
+                    <p className="text-xs text-ink-muted mt-1">{[farmer?.name, farmer?.group_coop].filter(Boolean).join(" · ")}</p>
                   </div>
                   {healthStatus && (
                     <HealthBadge status={healthStatus} label={t(`health_${healthStatus}`)} size="md" />
@@ -211,7 +211,7 @@ export default function ScanResultModal({ treeId, role, onClose }) {
 
                 {/* Statistik */}
                 <div className="space-y-2">
-                  {(role === "admin" || role === "farmer") && (
+                  {(role === "admin" || role === "kopdes" || role === "farmer") && (
                     <>
                       <InfoRow icon={Wind}          label="CO₂ Diserap"   value={`${formatNumber(tree.co2_eq_kg ?? tree.co2EqKg, 2)} kg CO₂e`} />
                       <InfoRow icon={TreeDeciduous} label="DBH / Tinggi"  value={`${formatUkuran(tree.dbh_cm ?? tree.dbhCm)} cm / ${formatUkuran(tree.height_m ?? tree.heightM)} m`} />
@@ -235,8 +235,8 @@ export default function ScanResultModal({ treeId, role, onClose }) {
                 {/* QR Code */}
                 <QrCodeDisplay treeId={treeId} />
 
-                {/* Update kesehatan (admin saja) */}
-                {role === "admin" && (
+                {/* Update kesehatan (kopdes saja; admin GJR hanya memantau) */}
+                {role === "kopdes" && (
                   <HealthUpdater treeId={treeId} current={tree.health_status ?? tree.healthStatus} onUpdate={onClose} />
                 )}
               </div>

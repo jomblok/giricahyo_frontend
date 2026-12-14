@@ -70,7 +70,7 @@ function DashboardRouter() {
   const { user } = useAuth();
   if (user?.role === "farmer") return <FarmerDashboardPage />;
   if (user?.role === "buyer")  return <BuyerDashboardPage />;
-  return <DashboardPage />; // admin default
+  return <DashboardPage />; // admin & kopdes
 }
 
 // Halaman publik pohon DIPASANG ULANG setiap kali ID-nya berganti.
@@ -86,6 +86,8 @@ function RutePohonPublik() {
 }
 
 const admin  = (el) => <PrivateRoute><RoleOnly roles={["admin"]}>{el}</RoleOnly></PrivateRoute>;
+// Halaman bersama: admin (GJR) memantau, kopdes menginput.
+const pengelola = (el) => <PrivateRoute><RoleOnly roles={["admin", "kopdes"]}>{el}</RoleOnly></PrivateRoute>;
 const farmer = (el) => <PrivateRoute><RoleOnly roles={["farmer"]}>{el}</RoleOnly></PrivateRoute>;
 const buyer  = (el) => <PrivateRoute><RoleOnly roles={["buyer"]}>{el}</RoleOnly></PrivateRoute>;
 
@@ -104,23 +106,25 @@ export default function App() {
             {/* Ringkasan — isinya tetap lengkap seperti sebelumnya */}
             <Route path="/" element={<PrivateRoute><DashboardRouter /></PrivateRoute>} />
 
-            {/* Admin */}
-            <Route path="/pohon"       element={admin(<TreesPage />)} />
-            <Route path="/jenis-pohon" element={admin(<SpeciesCatalogPage />)} />
-            <Route path="/petani"      element={admin(<FarmersPage />)} />
-            <Route path="/peta"        element={admin(<MapPage />)} />
-            <Route path="/dana"        element={admin(<FundPage />)} />
-            <Route path="/sertifikat"  element={admin(<ManageCertificatesPage />)} />
+            {/* Admin & Kopdes */}
+            <Route path="/pohon"       element={pengelola(<TreesPage />)} />
+            <Route path="/jenis-pohon" element={pengelola(<SpeciesCatalogPage />)} />
+            <Route path="/petani"      element={pengelola(<FarmersPage />)} />
+            <Route path="/peta"        element={pengelola(<MapPage />)} />
+            <Route path="/dana"        element={pengelola(<FundPage />)} />
+            <Route path="/sertifikat"  element={pengelola(<ManageCertificatesPage />)} />
+            <Route path="/generate-qr" element={pengelola(<GenerateQrPage />)} />
+            <Route path="/qr-massal"   element={pengelola(<BulkQrPage />)} />
+            {/* Admin saja: kelola akun dan jejak audit. */}
             <Route path="/pengguna"    element={admin(<ManageUsersPage />)} />
-            <Route path="/generate-qr" element={admin(<GenerateQrPage />)} />
-            <Route path="/qr-massal"   element={admin(<BulkQrPage />)} />
-            {/* Menyetujui laporan mengubah data karbon resmi, jadi admin saja. */}
-            <Route path="/laporan"       element={admin(<VerifyReportsPage />)} />
-            <Route path="/perlu-tindakan" element={admin(<NeedsActionPage />)} />
             <Route path="/audit" element={admin(<AuditLogPage />)} />
-            <Route path="/periode-ukur" element={admin(<MeasurementCyclesPage />)} />
-            <Route path="/perbandingan" element={admin(<GroupComparisonPage />)} />
-            <Route path="/laporan-cetak" element={admin(<PrintReportPage />)} />
+            {/* Menyetujui laporan mengubah data karbon resmi, jadi hanya kopdes yang menginput;
+                admin melihatnya dalam mode lihat saja. */}
+            <Route path="/laporan"       element={pengelola(<VerifyReportsPage />)} />
+            <Route path="/perlu-tindakan" element={pengelola(<NeedsActionPage />)} />
+            <Route path="/periode-ukur" element={pengelola(<MeasurementCyclesPage />)} />
+            <Route path="/perbandingan" element={pengelola(<GroupComparisonPage />)} />
+            <Route path="/laporan-cetak" element={pengelola(<PrintReportPage />)} />
 
             {/* Petani */}
             <Route path="/pohon-saya" element={farmer(<MyTreesPage />)} />

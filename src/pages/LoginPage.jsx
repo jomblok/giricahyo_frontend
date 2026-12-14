@@ -13,6 +13,7 @@ import HakCipta from "../components/HakCipta";
 
 const ROLE_DOT = {
   admin:  "bg-cream-50",
+  kopdes: "bg-cream-50",
   farmer: "bg-sage-400",
   buyer:  "bg-gold-500",
 };
@@ -30,7 +31,8 @@ const ROLE_DOT = {
 // Lima chip bernama lengkap akan membungkus jadi tiga baris, dan panel demo
 // kembali mendominasi form yang seharusnya jadi tokoh utama di sisi ini.
 const DEMO_ACCOUNTS = [
-  { short: "Admin",      name: "Koperasi Griya Jati Rasa", email: "admin@giricahyo.id", password: "admin123",  role: "admin",  desc: "Akses penuh seluruh dasbor" },
+  { short: "Admin",      name: "Koperasi Griya Jati Rasa", email: "admin@giricahyo.id", password: "admin123",  role: "admin",  desc: "Memantau & memutuskan" },
+  { short: "Kopdes",     name: "Koperasi Desa Giricahyo", email: "kopdes@giricahyo.id", password: "kopdes123", role: "kopdes", desc: "Menginput data lapangan" },
   { short: "Lokasi 1",   name: "Petani Lokasi 1",    email: "l1@giricahyo.id",    password: "petani123", role: "farmer", desc: "Petak survei Lokasi 1" },
   { short: "Lokasi 2",   name: "Petani Lokasi 2",    email: "l2@giricahyo.id",    password: "petani123", role: "farmer", desc: "Petak survei Lokasi 2" },
   { short: "Kelompok 3", name: "Kelompok 3",         email: "l3@giricahyo.id",    password: "petani123", role: "farmer", desc: "Petak survei Lokasi 3" },

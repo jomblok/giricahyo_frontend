@@ -49,6 +49,9 @@ const NAV = {
   ],
 };
 
+// Kopdes memakai menu admin, kecuali kelola akun dan jejak audit (admin saja).
+NAV.kopdes = NAV.admin.filter((m) => m.to !== "/pengguna" && m.to !== "/audit");
+
 export function navFor(role) {
   return NAV[role] ?? NAV.admin;
 }
@@ -59,13 +62,15 @@ export function bottomNavFor(role) {
 }
 
 export const ROLE_LABEL = {
-  admin:  { id: "Admin",  en: "Admin"  },
+  admin:  { id: "Koperasi GJR", en: "GJR Cooperative" },
+  kopdes: { id: "Kopdes", en: "Village Coop" },
   farmer: { id: "Petani", en: "Farmer" },
   buyer:  { id: "Buyer",  en: "Buyer"  },
 };
 
 export const ROLE_TONE = {
   admin:  "brand",
+  kopdes: "brand",
   farmer: "good",
   buyer:  "warn",
 };

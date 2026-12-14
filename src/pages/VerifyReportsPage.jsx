@@ -1,4 +1,4 @@
-// src/pages/VerifyReportsPage.jsx — antrean verifikasi laporan petani (admin).
+// src/pages/VerifyReportsPage.jsx — antrean verifikasi laporan petani (kopdes memutuskan, admin memantau).
 //
 // Pasangan dari ReportConditionModal dan RegisterTreePage. Menyetujui di sini
 // mengubah data karbon RESMI: kondisi pohon diperbarui, atau pohon baru terbit
@@ -14,10 +14,13 @@ import {
   ClipboardCheck, Check, X, Sprout, HeartPulse, MapPin, Calendar, Loader2,
 } from "lucide-react";
 import AppShell from "../components/AppShell";
+import FotoLaporan from "../components/FotoLaporan";
 import { reportApi } from "../lib/api";
 import { useApi, ApiState } from "../lib/useApi.jsx";
 import { useLanguage } from "../lib/LanguageContext";
 import { useToast } from "../lib/ToastContext";
+import { useAuth } from "../lib/AuthContext";
+import { isKopdes } from "../lib/izin";
 import { formatNumber } from "../lib/format";
 import {
   Card, CardHeader, Badge, Button, EmptyState, SkeletonTable, SectionHeader,
@@ -28,6 +31,9 @@ const NADA = { menunggu: "warn", disetujui: "good", ditolak: "bad" };
 export default function VerifyReportsPage() {
   const { t } = useLanguage();
   const toast = useToast();
+  const { user } = useAuth();
+  // Hanya kopdes yang memutuskan laporan lapangan; admin GJR melihat antreannya saja.
+  const bisaReview = isKopdes(user);
   const [saring, setSaring] = useState("menunggu");
 
   const { data, loading, error, refetch } = useApi(() => reportApi.list(saring), [saring]);
@@ -85,7 +91,7 @@ export default function VerifyReportsPage() {
           ) : (
             <div className="space-y-4">
               {laporan.map((r) => (
-                <KartuLaporan key={r.id} laporan={r} onSelesai={() => { setTerproses((p) => new Set(p).add(r.id)); refetch(); }} t={t} toast={toast} />
+                <KartuLaporan key={r.id} laporan={r} onSelesai={() => { setTerproses((p) => new Set(p).add(r.id)); refetch(); }} bisaReview={bisaReview} t={t} toast={toast} />
               ))}
             </div>
           )}
@@ -95,7 +101,7 @@ export default function VerifyReportsPage() {
   );
 }
 
-function KartuLaporan({ laporan, onSelesai, t, toast }) {
+function KartuLaporan({ laporan, onSelesai, bisaReview, t, toast }) {
   const [menolak, setMenolak] = useState(false);
   const [alasan, setAlasan] = useState("");
   const [rho, setRho] = useState("");
@@ -104,10 +110,10 @@ function KartuLaporan({ laporan, onSelesai, t, toast }) {
 
   const p = laporan.payload ?? {};
   const pohonBaru = laporan.type === "pohon_baru";
-  const menunggu = laporan.status === "menunggu";
+  const menunggu = laporan.status === "menunggu" && bisaReview;
 
   // Jenis yang belum ada di katalog tidak punya kerapatan kayu, dan tanpa itu
-  // CO2-nya tidak bisa dihitung. Admin mengisinya di sini, karena dialah yang
+  // CO2-nya tidak bisa dihitung. Kopdes mengisinya di sini, karena dialah yang
   // punya akses ke tabel rujukan.
   const perluRho = pohonBaru && !p.density_rho;
 
@@ -180,13 +186,7 @@ function KartuLaporan({ laporan, onSelesai, t, toast }) {
           )}
         </div>
 
-        {laporan.photo_url && (
-          <img
-            src={laporan.photo_url}
-            alt=""
-            className="max-h-64 w-full rounded-2xl border border-line object-cover"
-          />
-        )}
+        <FotoLaporan laporan={laporan} ukuran="kartu" />
 
         {perluRho && menunggu && (
           <div className="rounded-2xl border border-warn/40 bg-warn-soft px-4 py-3">

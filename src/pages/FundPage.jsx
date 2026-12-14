@@ -1,4 +1,4 @@
-// src/pages/FundPage.jsx — halaman fokus Dana Karbon (admin).
+// src/pages/FundPage.jsx — halaman fokus Dana Karbon (admin & kopdes).
 
 import AppShell from "../components/AppShell";
 import CarbonFundSection from "../components/CarbonFundSection";
@@ -8,10 +8,13 @@ import ComputeSalaryCard from "../components/ComputeSalaryCard";
 import { useApi } from "../lib/useApi.jsx";
 import { dashboardApi } from "../lib/api";
 import { useLanguage } from "../lib/LanguageContext";
+import { useAuth } from "../lib/AuthContext";
+import { isGjr } from "../lib/izin";
 import { SectionHeader } from "../components/ui";
 
 export default function FundPage() {
   const { t } = useLanguage();
+  const { user } = useAuth();
   const { data: summary } = useApi(() => dashboardApi.summary());
 
   // showPeriod={false}: hanya TreeTable dan TrendCharts yang membaca
@@ -37,7 +40,8 @@ export default function FundPage() {
           {/* Dana masuk dan gaji yang dibagikan darinya berada di satu halaman
               supaya hubungan keduanya terlihat: gaji dihitung dari pemasukan
               yang ada di kolom sebelah, bukan dari angka yang berdiri sendiri. */}
-          <ComputeSalaryCard />
+          {/* Menghitung gaji = keputusan koperasi (admin GJR); kopdes tidak melihatnya. */}
+          {isGjr(user) && <ComputeSalaryCard />}
         </div>
       </div>
     </AppShell>

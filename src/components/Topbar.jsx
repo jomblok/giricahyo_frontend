@@ -13,6 +13,7 @@ import NotificationsBell from "./NotificationsBell";
 import OfflineIndicator from "./OfflineIndicator";
 import PeriodFilter from "./PeriodFilter";
 import { useAuth } from "../lib/AuthContext";
+import { isPengelola } from "../lib/izin";
 import { useLanguage } from "../lib/LanguageContext";
 import { usePresentation } from "../lib/PresentationContext";
 import { ROLE_LABEL, ROLE_TONE } from "../lib/navConfig";
@@ -103,7 +104,7 @@ export default function Topbar({ title, titleShort, onOpenMobileNav, showPeriod 
 
           {showPeriod && <PeriodFilter />}
 
-          {user?.role === "admin" && (
+          {isPengelola(user) && (
           <Link
             to="/jenis-pohon"
             title={t("species_catalog")}
@@ -113,12 +114,12 @@ export default function Topbar({ title, titleShort, onOpenMobileNav, showPeriod 
             <span>{t("species_catalog")}</span>
           </Link>
           )}
-          {/* Hanya admin. Rutenya memang admin-saja (lihat App.jsx), tapi
+          {/* Hanya pengelola. Rutenya memang khusus pengelola (lihat App.jsx), tapi
               tautannya dulu tampil untuk semua peran — petani atau buyer yang
               menekannya langsung ditolak. Di ponsel disembunyikan juga karena
               admin sudah punya Katalog Pohon di navigasi bawah, dan 41px yang
               dihemat itulah yang mengembalikan judul halaman ke ukuran terbaca. */}
-          {user?.role === "admin" && (
+          {isPengelola(user) && (
             <IconButton as={Link} to="/jenis-pohon" icon={TreePine} label={t("species_catalog")} className="hidden sm:inline-flex 2xl:hidden" />
           )}
 
@@ -130,7 +131,7 @@ export default function Topbar({ title, titleShort, onOpenMobileNav, showPeriod 
           <OfflineIndicator />
           <NotificationsBell />
 
-          {user?.role === "admin" && (
+          {isPengelola(user) && (
             <IconButton
               icon={Presentation}
               label={t("presentation_mode")}

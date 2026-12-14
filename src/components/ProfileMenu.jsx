@@ -31,11 +31,12 @@ import { useAnchoredPopup } from "../lib/useAnchoredPopup";
 import { Badge } from "./ui";
 
 const ROLE_LABEL = {
-  admin:  { id: "Admin",  en: "Admin" },
+  admin:  { id: "Koperasi GJR", en: "GJR Cooperative" },
+  kopdes: { id: "Kopdes", en: "Village Coop" },
   farmer: { id: "Petani", en: "Farmer" },
   buyer:  { id: "Buyer",  en: "Buyer" },
 };
-const ROLE_TONE = { admin: "brand", farmer: "good", buyer: "warn" };
+const ROLE_TONE = { admin: "brand", kopdes: "brand", farmer: "good", buyer: "warn" };
 
 export default function ProfileMenu({ className = "" }) {
   const { user, logout } = useAuth();

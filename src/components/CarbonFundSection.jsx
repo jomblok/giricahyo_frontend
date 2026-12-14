@@ -4,6 +4,8 @@ import { Wallet, ArrowDownToLine, Filter, Calendar, Plus, Pencil, Trash2, FileCh
 import DrilldownModal from "./DrilldownModal";
 import IncomeFormModal from "./IncomeFormModal";
 import { useToast } from "../lib/ToastContext";
+import { useAuth } from "../lib/AuthContext";
+import { isKopdes } from "../lib/izin";
 import { useApi, ApiState } from "../lib/useApi.jsx";
 import { carbonFundApi } from "../lib/api";
 import { formatRupiah, formatDate } from "../lib/format";
@@ -13,6 +15,9 @@ import { Card, CardHeader, EmptyState, Skeleton, Badge, IconButton, CHART_SERIES
 function CarbonFundSection() {
   const { t, lang } = useLanguage();
   const toast = useToast();
+  const { user } = useAuth();
+  // Mencatat/mengubah dana masuk = input data (kopdes); admin GJR hanya melihat.
+  const bisaInput = isKopdes(user);
   const [selectedMonth, setSelectedMonth] = useState("");
   const [selectedYear, setSelectedYear] = useState("");
   const [drillComponent, setDrillComponent] = useState(null);
@@ -187,8 +192,10 @@ function CarbonFundSection() {
               actions={
                 <>
                   <span className="text-xs font-bold text-warn tabular">{formatRupiah(totalFund)}</span>
-                  <IconButton icon={Plus} label={t("add_income")} variant="secondary"
-                    onClick={() => setIncomeForm({ mode: "create" })} />
+                  {bisaInput && (
+                    <IconButton icon={Plus} label={t("add_income")} variant="secondary"
+                      onClick={() => setIncomeForm({ mode: "create" })} />
+                  )}
                 </>
               }
             />
@@ -256,14 +263,14 @@ function CarbonFundSection() {
                                   <FileCheck size={11} className="shrink-0" />
                                   {t("linked_to_certificate")}
                                 </span>
-                              ) : (
+                              ) : bisaInput ? (
                                 <div className="flex items-center justify-end gap-1">
                                   <IconButton icon={Pencil} label={t("edit_income")} size="sm" variant="secondary"
                                     onClick={() => setIncomeForm({ mode: "edit", income: satu })} />
                                   <IconButton icon={Trash2} label={t("delete_income")} size="sm" variant="secondary"
                                     onClick={() => setIncomeToDelete(satu)} />
                                 </div>
-                              )}
+                              ) : null}
                             </td>
                           </tr>
 
@@ -284,14 +291,14 @@ function CarbonFundSection() {
                               <td className="py-1.5 px-2 text-right">
                                 {row.tree_adoption_id ? (
                                   <FileCheck size={11} className="ml-auto shrink-0 text-ink-faint" aria-label={t("income_locked_note")} />
-                                ) : (
+                                ) : bisaInput ? (
                                   <div className="flex items-center justify-end gap-1">
                                     <IconButton icon={Pencil} label={t("edit_income")} size="sm" variant="secondary"
                                       onClick={() => setIncomeForm({ mode: "edit", income: row })} />
                                     <IconButton icon={Trash2} label={t("delete_income")} size="sm" variant="secondary"
                                       onClick={() => setIncomeToDelete(row)} />
                                   </div>
-                                )}
+                                ) : null}
                               </td>
                             </tr>
                           ))}

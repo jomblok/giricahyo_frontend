@@ -1,4 +1,5 @@
-// src/pages/NeedsActionPage.jsx — satu layar berisi semua yang menunggu admin.
+// src/pages/NeedsActionPage.jsx — satu layar berisi semua yang menunggu pengurus
+// (kopdes: laporan lapangan; admin GJR: sertifikat menunggu verifikasi).
 //
 // MASALAH YANG DIPECAHKAN. Hal-hal yang butuh tindakan pengurus tersebar di
 // empat halaman: laporan petani menunggu di /laporan, sertifikat hampir habis
@@ -14,16 +15,22 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { ClipboardCheck, HeartCrack, Award, ArrowRight, CheckCircle2 } from "lucide-react";
 import AppShell from "../components/AppShell";
+import FotoLaporan from "../components/FotoLaporan";
 import CertificateExpiryCard from "../components/CertificateExpiryCard";
 import CycleProgressCard from "../components/CycleProgressCard";
 import DueForCheckCard from "../components/DueForCheckCard";
 import { useApi, ApiState } from "../lib/useApi.jsx";
-import { reportApi, treeApi } from "../lib/api";
+import { reportApi, treeApi, adoptionApi } from "../lib/api";
+import { useAuth } from "../lib/AuthContext";
+import { isGjr } from "../lib/izin";
 import { useLanguage } from "../lib/LanguageContext";
 import { Card, CardHeader, HealthBadge, EmptyState, SkeletonTable, StatCard } from "../components/ui";
 
 export default function NeedsActionPage() {
   const { t } = useLanguage();
+  const { user } = useAuth();
+  // Kopdes memutuskan laporan lapangan; admin (GJR) memutuskan sertifikat.
+  const gjr = isGjr(user);
 
   // Statusnya "menunggu", bukan "pending": TreeReportController@index
   // menyaringnya lewat in_array terhadap daftar bahasa Indonesia, jadi nilai
@@ -31,6 +38,16 @@ export default function NeedsActionPage() {
   // terbawa, termasuk yang sudah selesai.
   const { data: dataLaporan, loading: muatLaporan, error: galatLaporan } = useApi(() => reportApi.list("menunggu"));
   const { data: pohon, loading: muatPohon, error: galatPohon } = useApi(() => treeApi.list());
+
+  // Daftar sertifikat hanya diminta admin — yang memverifikasinya.
+  const { data: sertifikat, loading: muatSertifikat, error: galatSertifikat } = useApi(
+    () => (gjr ? adoptionApi.list() : Promise.resolve([])),
+    [gjr]
+  );
+  const belumVerifikasi = useMemo(
+    () => (sertifikat ?? []).filter((a) => !a.verified_at),
+    [sertifikat]
+  );
 
   const buruk = useMemo(
     () => (pohon ?? []).filter((p) => (p.health_status ?? p.healthStatus) === "buruk"),
@@ -64,7 +81,7 @@ export default function NeedsActionPage() {
               icon={ClipboardCheck}
               label={t("reports_waiting")}
               value={muatLaporan ? "—" : jumlahLaporan}
-              sub={t("waiting_your_review")}
+              sub={gjr ? t("waiting_kopdes_review") : t("waiting_your_review")}
               accent={jumlahLaporan > 0 ? "gold" : "sage"}
             />
           </Link>
@@ -79,14 +96,25 @@ export default function NeedsActionPage() {
             />
           </Link>
           <Link to="/sertifikat">
-            <StatCard
-              layout="inline"
-              icon={Award}
-              label={t("certificates_expiring")}
-              value={t("see_card_below")}
-              sub={t("within_60_days")}
-              accent="sage"
-            />
+            {gjr ? (
+              <StatCard
+                layout="inline"
+                icon={Award}
+                label={t("certs_awaiting_verification")}
+                value={muatSertifikat ? "—" : belumVerifikasi.length}
+                sub={t("waiting_your_review")}
+                accent={belumVerifikasi.length > 0 ? "gold" : "sage"}
+              />
+            ) : (
+              <StatCard
+                layout="inline"
+                icon={Award}
+                label={t("certificates_expiring")}
+                value={t("see_card_below")}
+                sub={t("within_60_days")}
+                accent="sage"
+              />
+            )}
           </Link>
         </section>
 
@@ -120,7 +148,8 @@ export default function NeedsActionPage() {
                 <ul className="divide-y divide-line">
                   {laporan.slice(0, 5).map((l) => (
                     <li key={l.id} className="flex items-center justify-between gap-3 py-2.5">
-                      <div className="min-w-0">
+                      <FotoLaporan laporan={l} ukuran="mini" />
+                      <div className="min-w-0 flex-1">
                         <p className="font-mono-id text-xs text-brand">{l.tree_id}</p>
                         <p className="truncate text-xs text-ink-muted">
                           {l.farmer?.name ?? l.farmer_id}
@@ -142,6 +171,42 @@ export default function NeedsActionPage() {
             </ApiState>
           </Card>
         </section>
+
+        {gjr && (
+          <section>
+            <Card>
+              <CardHeader
+                level={2}
+                icon={Award}
+                title={t("certs_awaiting_verification")}
+                count={muatSertifikat ? null : belumVerifikasi.length}
+                actions={
+                  belumVerifikasi.length > 0 ? (
+                    <Link to="/sertifikat" className="flex items-center gap-1 text-xs font-medium text-brand hover:underline">
+                      {t("open_queue")} <ArrowRight size={13} />
+                    </Link>
+                  ) : null
+                }
+              />
+              <ApiState loading={muatSertifikat} error={galatSertifikat} skeleton={<SkeletonTable rows={3} cols={3} />}>
+                {belumVerifikasi.length === 0 ? (
+                  <EmptyState icon={CheckCircle2} title={t("queue_clear")} description={t("queue_clear_desc")} />
+                ) : (
+                  <ul className="divide-y divide-line">
+                    {belumVerifikasi.slice(0, 5).map((a) => (
+                      <li key={a.id} className="flex items-center justify-between gap-3 py-2.5">
+                        <div className="min-w-0">
+                          <p className="font-mono-id text-xs text-brand">{a.certificate_no}</p>
+                          <p className="truncate text-xs text-ink-muted">{a.buyer_name} · {a.tree_id}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </ApiState>
+            </Card>
+          </section>
+        )}
 
         {/* Pohon kondisi buruk: daftar pendek, karena tindakannya kunjungan
             lapangan dan yang dibutuhkan hanya ID-nya. */}

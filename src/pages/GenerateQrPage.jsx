@@ -1,5 +1,7 @@
 import { useToast } from "../lib/ToastContext";
 import { useLanguage } from "../lib/LanguageContext";
+import { useAuth } from "../lib/AuthContext";
+import { isKopdes } from "../lib/izin";
 import AppShell from "../components/AppShell";
 import { useState, useRef, Fragment } from "react";
 import { Link } from "react-router-dom";
@@ -259,6 +261,7 @@ function AddSpeciesForm({ onSave, onCancel, saving }) {
 /* ── Main Page Component ───────────────────────────────────────────────────── */
 export default function GenerateQrPage() {
   const { t } = useLanguage();
+  const { user } = useAuth();
   const toast = useToast();
   const [step, setStep] = useState(0);
   const [form, setForm] = useState({ farmerId:"", species:"", dbhCm:"", heightM:"", densityRho:"", latitude:"", longitude:"", plantedDate:"", healthStatus:"baik" });
@@ -356,6 +359,25 @@ export default function GenerateQrPage() {
     setStep(0); setSaveError(""); setSavedTreeId("");
     setForm({ farmerId:"", species:"", dbhCm:"", heightM:"", densityRho:"", latitude:"", longitude:"", plantedDate:"", healthStatus:"baik" });
     setErrors({}); setShowAddSpecies(false);
+  }
+
+  // Mendaftarkan pohon = input data (kopdes). Admin GJR memantau, jadi tidak
+  // diberi formulir yang pasti ditolak server; QR pohon yang sudah ada bisa
+  // dicetak dari Inventaris / QR Massal.
+  if (!isKopdes(user)) {
+    return (
+      <AppShell title={t("nav_generate_qr")} showPeriod={false}>
+        <div className="mx-auto max-w-xl px-4 py-12 text-center space-y-3">
+          <p className="text-sm text-ink-muted">
+            Pohon baru didaftarkan oleh Koperasi Desa (Kopdes). Koperasi GJR memantau dan
+            memutuskan, jadi formulir ini tidak tersedia untuk akun Anda.
+          </p>
+          <Link to="/pohon" className="inline-block text-sm font-semibold text-brand hover:underline">
+            {t("nav_trees")}
+          </Link>
+        </div>
+      </AppShell>
+    );
   }
 
   return (
@@ -495,7 +517,7 @@ export default function GenerateQrPage() {
                     value={form.farmerId}
                     onChange={(e)=>handleField("farmerId",e.target.value)}
                     options={(farmers??[]).filter(f=>f.status==="active")
-                      .map(f=>({ value: f.id, label: f.name, hint: f.group_coop }))}
+                      .map(f=>({ value: f.id, label: f.name, hint: f.group_coop || undefined }))}
                     placeholder="— Pilih petani —"
                     ariaLabel="Pilih Petani"
                     size="lg"

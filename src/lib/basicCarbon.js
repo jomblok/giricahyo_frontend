@@ -11,6 +11,8 @@
 // oleh form sertifikat, halaman Dana Karbon, dashboard buyer, sertifikat
 // cetak, dan notifikasi — lihat rencana lengkapnya di artifact plan.
 
+import { parseTanggal } from "./format";
+
 export const BASIC_CARBON_LABEL = "Basic Carbon Contribution";
 
 export const BASIC_CARBON_TIERS = [
@@ -91,11 +93,11 @@ export function getCertificateLifecycle(adoption, now = Date.now()) {
   // berlakunya, tapi TIDAK dipakai kalau server sudah memberi tanggalnya.
   const raw = adoption.expires_at ?? adoption.expiresAt;
   const tier = parseBasicCarbonTier(adoption.package_name);
-  let expiresAt = raw ? new Date(raw) : null;
+  let expiresAt = raw ? parseTanggal(raw) : null;
 
   if (!expiresAt || Number.isNaN(expiresAt.getTime())) {
     if (!tier) return null;
-    const adopted = new Date(adoption.adopted_date ?? adoption.adoptedDate);
+    const adopted = parseTanggal(adoption.adopted_date ?? adoption.adoptedDate);
     if (Number.isNaN(adopted.getTime())) return null;
     expiresAt = new Date(adopted);
     expiresAt.setMonth(expiresAt.getMonth() + tier.months);

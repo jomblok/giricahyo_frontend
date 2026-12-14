@@ -2,20 +2,20 @@ import { useToast } from "../lib/ToastContext";
 import { useLanguage } from "../lib/LanguageContext";
 import AppShell from "../components/AppShell";
 import { useState } from "react";
-import { Users, UserPlus, Shield, Tractor, Building2, Eye, EyeOff, CheckCircle2, AlertCircle, X, Search, Mail, Lock, User, MapPin, Phone } from "lucide-react";
+import { Users, UserPlus, Shield, Tractor, Building2, Landmark, Eye, EyeOff, CheckCircle2, AlertCircle, X, Search, Mail, Lock, User, MapPin, Phone } from "lucide-react";
 import { useApi, ApiState } from "../lib/useApi.jsx";
 import AccountRowActions from "../components/AccountRowActions";
 import { accountApi, farmerApi, buyerApi } from "../lib/api";
 import { useAuth } from "../lib/AuthContext";
 import { ModalPortal } from '../components/ui/ModalPortal';
-import { Select } from '../components/ui';
+import { kataSandiValid } from '../lib/kataSandi';
 
 const ROLE_CONFIG = {
-  admin:  { label: "Admin",  icon: Shield,    badge: "bg-forest-900 text-cream-50", desc: "Akses penuh ke seluruh sistem" },
+  admin:  { label: "Admin",  icon: Shield,    badge: "bg-forest-900 text-cream-50", desc: "Koperasi GJR: memantau, memverifikasi sertifikat, kelola akun" },
+  kopdes: { label: "Kopdes", icon: Landmark,  badge: "bg-forest-900 text-cream-50", desc: "Koperasi Desa: menginput data pohon, laporan, dan dana" },
   farmer: { label: "Petani", icon: Tractor,   badge: "bg-good-soft text-good",      desc: "Melihat pohon & gaji miliknya sendiri" },
   buyer:  { label: "Buyer",  icon: Building2, badge: "bg-warn-soft text-warn",      desc: "Melihat pohon yang dia dukung & sertifikat" },
 };
-const GROUP_OPTIONS = ["Kelompok Tani Giricahyo I","Kelompok Tani Giricahyo II","Kelompok Tani Giricahyo III"];
 
 function Field({ label, error, required, children }) {
   return (
@@ -36,7 +36,7 @@ function AddUserForm({ onSuccess, onCancel }) {
   const toast = useToast();
   const { t } = useLanguage();
   const [role, setRole] = useState("farmer");
-  const [form, setForm] = useState({ name:"", email:"", password:"", groupCoop: GROUP_OPTIONS[0], address:"", phone:"" });
+  const [form, setForm] = useState({ name:"", email:"", password:"", address:"", phone:"" });
   const [showPw, setShowPw] = useState(false);
   const [errors, setErrors] = useState({});
   const [success, setSuccess] = useState(null);
@@ -48,7 +48,7 @@ function AddUserForm({ onSuccess, onCancel }) {
     const e = {};
     if (!form.name.trim()) e.name = "Nama wajib diisi";
     if (!form.email.trim() || !form.email.includes("@")) e.email = "Email tidak valid";
-    if (!form.password || form.password.length < 6) e.password = "Password minimal 6 karakter";
+    if (!kataSandiValid(form.password)) e.password = t("password_rule");
     return e;
   }
 
@@ -74,7 +74,7 @@ function AddUserForm({ onSuccess, onCancel }) {
           {success.linkedId && <p className="text-xs text-brand font-mono-id mt-1">ID: {success.linkedId}</p>}
         </div>
         <p className="text-sm text-ink-muted">Akun berhasil dibuat.</p>
-        <button onClick={() => { setSuccess(null); setForm({ name:"", email:"", password:"", groupCoop: GROUP_OPTIONS[0], address:"", phone:"" }); }}
+        <button onClick={() => { setSuccess(null); setForm({ name:"", email:"", password:"", address:"", phone:"" }); }}
           className="text-sm text-brand font-semibold hover:underline">+ Tambah akun lain</button>
       </div>
     );
@@ -84,7 +84,7 @@ function AddUserForm({ onSuccess, onCancel }) {
     <div className="space-y-5">
       <div>
         <p className="text-xs font-semibold text-ink-muted mb-2.5">Role / Jenis Akun<span className="text-bad ml-0.5">*</span></p>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {Object.entries(ROLE_CONFIG).map(([key, cfg]) => {
             const Icon = cfg.icon;
             return (
@@ -109,27 +109,17 @@ function AddUserForm({ onSuccess, onCancel }) {
       </Field>
       <Field label="Password" error={errors.password} required>
         <div className="relative"><Lock size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint"/>
-          <input type={showPw?"text":"password"} placeholder="Min. 6 karakter" value={form.password} onChange={(e)=>setField("password",e.target.value)} className={inputCls(errors.password)+" pl-9 pr-10"}/>
+          <input type={showPw?"text":"password"} placeholder={t("password_rule")} value={form.password} onChange={(e)=>setField("password",e.target.value)} className={inputCls(errors.password)+" pl-9 pr-10"}/>
           <button type="button" onClick={()=>setShowPw(v=>!v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-faint hover:text-ink-muted">
             {showPw ? <EyeOff size={14}/> : <Eye size={14}/>}
           </button></div>
       </Field>
 
       {role === "farmer" && (
-        <>
-          <Field label="Kelompok Tani">
-            <Select
-              value={form.groupCoop}
-              onChange={(e)=>setField("groupCoop",e.target.value)}
-              options={GROUP_OPTIONS.map(g=>({ value: g, label: g }))}
-              ariaLabel="Kelompok Tani"
-            />
-          </Field>
-          <Field label="Alamat Dusun">
-            <div className="relative"><MapPin size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint"/>
-              <input type="text" placeholder="Dusun Karang, Giricahyo..." value={form.address} onChange={(e)=>setField("address",e.target.value)} className={inputCls(false)+" pl-9"}/></div>
-          </Field>
-        </>
+        <Field label="Alamat Dusun">
+          <div className="relative"><MapPin size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint"/>
+            <input type="text" placeholder="Dusun Karang, Giricahyo..." value={form.address} onChange={(e)=>setField("address",e.target.value)} className={inputCls(false)+" pl-9"}/></div>
+        </Field>
       )}
       {role === "buyer" && (
         <Field label="Nomor Telepon / WhatsApp">
@@ -181,6 +171,7 @@ export default function ManageUsersPage() {
   const counts = {
     semua:  allAccounts.filter(a=>!a.deactivated).length,
     admin:  allAccounts.filter(a=>a.role==="admin"  && !a.deactivated).length,
+    kopdes: allAccounts.filter(a=>a.role==="kopdes" && !a.deactivated).length,
     farmer: allAccounts.filter(a=>a.role==="farmer" && !a.deactivated).length,
     buyer:  allAccounts.filter(a=>a.role==="buyer"  && !a.deactivated).length,
   };
@@ -199,7 +190,7 @@ export default function ManageUsersPage() {
             dashboard lain angkanya ribuan dan kartu sesempit ini akan
             memotongnya. */}
         <div className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3 mb-6">
-          {[{key:"semua",label:"Total Akun",icon:Users},{key:"admin",label:"Admin",icon:Shield},{key:"farmer",label:"Petani",icon:Tractor},{key:"buyer",label:"Buyer",icon:Building2}]
+          {[{key:"semua",label:"Total Akun",icon:Users},{key:"admin",label:"Admin",icon:Shield},{key:"kopdes",label:"Kopdes",icon:Landmark},{key:"farmer",label:"Petani",icon:Tractor},{key:"buyer",label:"Buyer",icon:Building2}]
             .map(({key,label,icon:Icon})=>(
               <button key={key} onClick={()=>setFilterRole(key)}
                 className={`bg-surface rounded-2xl border p-4 text-left transition-all shadow-sm ${filterRole===key?"border-forest-900 dark:border-sage-400 ring-1 ring-forest-900/10 dark:ring-sage-400/20":"border-line hover:border-line-strong"}`}>
@@ -282,7 +273,7 @@ export default function ManageUsersPage() {
                     <span className="font-mono-id text-[11px] text-ink-faint w-10 shrink-0">{f.id}</span>
                     <div className="min-w-0">
                       <p className="text-xs font-medium text-ink truncate">{f.name}</p>
-                      <p className="text-[11px] text-ink-faint truncate">{f.group_coop}</p>
+                      {f.group_coop && <p className="text-[11px] text-ink-faint truncate">{f.group_coop}</p>}
                     </div>
                     <span className={`ml-auto text-[11px] font-semibold px-1.5 py-0.5 rounded-full shrink-0 ${f.status==="active"?"bg-good-soft text-good":"bg-surface-hover text-ink-faint"}`}>{f.status==="active"?"aktif":"nonaktif"}</span>
                   </div>

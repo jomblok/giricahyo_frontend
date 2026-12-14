@@ -1,4 +1,6 @@
 import { useToast } from "../lib/ToastContext";
+import { useAuth } from "../lib/AuthContext";
+import { isKopdes, isGjr } from "../lib/izin";
 import BuyerProfileDrawer from "../components/BuyerProfileDrawer";
 import AppShell from "../components/AppShell";
 import { useState } from "react";
@@ -11,7 +13,7 @@ import EsgPartnershipTierPicker from "../components/EsgPartnershipTierPicker";
 import TreeAdoptionTierPicker from "../components/TreeAdoptionTierPicker";
 import { useApi, ApiState } from "../lib/useApi.jsx";
 import { adoptionApi, treeApi, buyerApi, accountApi } from "../lib/api";
-import { formatDate, formatNumber, formatRupiah } from "../lib/format";
+import { formatDate, formatNumber, formatRupiah, hariIniLokal } from "../lib/format";
 import { useLanguage } from "../lib/LanguageContext";
 import { BASIC_CARBON_LABEL, encodeBasicCarbonPackage, pickAvailableTree } from "../lib/basicCarbon";
 import { CARBON_TOURISM_LABEL, ESG_LABEL, TREE_ADOPTION_LABEL, findTier } from "../lib/packageCatalog";
@@ -35,6 +37,10 @@ const PACKAGE_OPTIONS = [
 export default function ManageCertificatesPage() {
   const { t } = useLanguage();
   const toast = useToast();
+  const { user } = useAuth();
+  // Kopdes membuat sertifikat; admin (GJR) memverifikasi/membatalkannya.
+  const bisaBuat = isKopdes(user);
+  const bisaPutuskan = isGjr(user);
   const [openBuyerId, setOpenBuyerId] = useState(null);
   const { data: adoptions, loading, error, refetch } = useApi(() => adoptionApi.list());
   const { data: trees }  = useApi(() => treeApi.list());
@@ -115,10 +121,12 @@ export default function ManageCertificatesPage() {
             <h1 className="font-bold text-ink text-lg">{t("certificates_page_title")}</h1>
             <p className="text-xs text-ink-muted mt-0.5">{t("certificates_page_desc")}</p>
           </div>
-          <button onClick={() => setShowForm(true)}
-            className="flex items-center justify-center gap-2 bg-gold-500 hover:bg-gold-600 text-forest-950 text-sm font-semibold rounded-xl px-4 py-2.5 transition-colors shrink-0">
-            <Plus size={15}/>{t("new_certificate")}
-          </button>
+          {bisaBuat && (
+            <button onClick={() => setShowForm(true)}
+              className="flex items-center justify-center gap-2 bg-gold-500 hover:bg-gold-600 text-forest-950 text-sm font-semibold rounded-xl px-4 py-2.5 transition-colors shrink-0">
+              <Plus size={15}/>{t("new_certificate")}
+            </button>
+          )}
         </div>
 
         <div className="relative">
@@ -182,7 +190,7 @@ export default function ManageCertificatesPage() {
                     )}
                   </p>
                   <div className="flex items-center gap-2">
-                    {!a.verified_at && (
+                    {bisaPutuskan && !a.verified_at && (
                       <IconButton
                         icon={ShieldCheck}
                         label={t("verify_certificate")}
@@ -198,12 +206,14 @@ export default function ManageCertificatesPage() {
                       <Eye size={13} />
                       <span>Lihat / Cetak PDF</span>
                     </button>
-                    <IconButton
-                      icon={Trash2}
-                      label={t("delete_certificate")}
-                      variant="danger"
-                      onClick={() => setAdoptionToDelete(a)}
-                    />
+                    {bisaPutuskan && (
+                      <IconButton
+                        icon={Trash2}
+                        label={t("delete_certificate")}
+                        variant="danger"
+                        onClick={() => setAdoptionToDelete(a)}
+                      />
+                    )}
                   </div>
                 </div>
               </div>
@@ -216,7 +226,7 @@ export default function ManageCertificatesPage() {
         <BuyerProfileDrawer buyerId={openBuyerId} onClose={() => setOpenBuyerId(null)} />
       )}
 
-      {showForm && (
+      {bisaBuat && showForm && (
         <NewCertificateModal
           trees={trees ?? []}
           buyers={buyers ?? []}
@@ -295,6 +305,10 @@ function NewCertificateModal({ trees, buyers, adoptions, onClose, onSuccess }) {
   // ManageCertificatesPage) — akan throw "toast is not defined" persis saat
   // sertifikat berhasil dibuat, untuk SEMUA paket. Diperbaiki sekalian.
   const toast = useToast();
+  const { user } = useAuth();
+  // Membuat buyer baru berarti membuat akun, dan itu hanya boleh admin (GJR).
+  // Kopdes memilih dari buyer yang sudah ada.
+  const bisaBuatAkun = isGjr(user);
   const [mode, setMode]             = useState("existing");
   const [treeId, setTreeId]         = useState("");
   const [buyerId, setBuyerId]       = useState("");
@@ -305,7 +319,7 @@ function NewCertificateModal({ trees, buyers, adoptions, onClose, onSuccess }) {
   const [tourismTier, setTourismTier]   = useState("half_day");
   const [esgTier, setEsgTier]           = useState("bronze");
   const [treeTier, setTreeTier]         = useState("tree_1");
-  const [adoptedDate, setAdoptedDate]   = useState(new Date().toISOString().split("T")[0]);
+  const [adoptedDate, setAdoptedDate]   = useState(hariIniLokal());
   const [error, setError]           = useState("");
   const [success, setSuccess]       = useState(null);
   // { email, sandi } akun pembeli yang baru dibuat — ditampilkan SEKALI di
@@ -480,7 +494,7 @@ function NewCertificateModal({ trees, buyers, adoptions, onClose, onSuccess }) {
           <div className="grid gap-4 md:grid-cols-2">
             <FormStep n={1} label="Buyer / Pendukung" wajib>
               <div className="flex gap-2 mb-2">
-                {["existing","new"].map((m)=>(
+                {(bisaBuatAkun ? ["existing","new"] : ["existing"]).map((m)=>(
                   <button key={m} onClick={()=>setMode(m)}
                     className={`flex-1 text-xs font-medium rounded-lg py-2 transition-colors ${mode===m?"bg-forest-900 text-cream-50":"bg-surface-sub text-ink-muted"}`}>
                     {m==="existing"?"Sudah Ada":<><UserPlus size={12} className="inline mr-1"/>Buyer Baru</>}

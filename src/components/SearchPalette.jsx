@@ -11,6 +11,7 @@ import { useApi } from "../lib/useApi.jsx";
 import { treeApi, farmerApi, buyerApi, adoptionApi } from "../lib/api";
 import { useLanguage } from "../lib/LanguageContext";
 import { useAuth } from "../lib/AuthContext";
+import { isPengelola } from "../lib/izin";
 import { navFor } from "../lib/navConfig";
 
 const GROUP_ICON = {
@@ -30,7 +31,7 @@ export default function SearchPalette({ open, onClose }) {
   const inputRef = useRef(null);
   const listRef = useRef(null);
 
-  const isAdmin = user?.role === "admin";
+  const isAdmin = isPengelola(user);
   // Data hanya diambil saat palet dibuka, dan hanya yang boleh dilihat role ini.
   const { data: trees }   = useApi(() => (open ? treeApi.list()   : Promise.resolve([])), [open]);
   const { data: farmers } = useApi(() => (open && isAdmin ? farmerApi.list() : Promise.resolve([])), [open, isAdmin]);
@@ -83,7 +84,7 @@ export default function SearchPalette({ open, onClose }) {
         .slice(0, 4)
         .map((x) => ({
           group: "farmers", id: x.id, label: x.name,
-          sub: x.group_coop ?? x.groupCoop ?? x.id, to: "/petani",
+          sub: x.group_coop || x.groupCoop || x.id, to: "/petani",
         }));
       if (fm.length) out.push({ group: "farmers", items: fm });
 

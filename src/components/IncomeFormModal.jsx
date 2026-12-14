@@ -12,6 +12,7 @@ import { useToast } from "../lib/ToastContext";
 import { useLanguage } from "../lib/LanguageContext";
 import { useModalBehavior } from "../lib/useModalBehavior";
 import { carbonFundApi } from "../lib/api";
+import { hariIniLokal } from "../lib/format";
 import { IconButton } from "./ui";
 import { ModalPortal } from './ui/ModalPortal';
 import DateField from "./ui/DateField";
@@ -23,7 +24,7 @@ export default function IncomeFormModal({ income, onClose, onSuccess }) {
   const panelRef = useModalBehavior(true, onClose);
   const isEdit = Boolean(income);
 
-  const [date, setDate] = useState(income?.date ?? new Date().toISOString().split("T")[0]);
+  const [date, setDate] = useState(income?.date ?? hariIniLokal());
   const [source, setSource] = useState(income?.source ?? "");
   const [qty, setQty] = useState(income?.qty ?? 1);
   const [unitPrice, setUnitPrice] = useState(income?.unit_price ?? "");

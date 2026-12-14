@@ -132,7 +132,7 @@ export default function BulkQrPage() {
                 onChange={(e) => setPetani(e.target.value)}
                 options={[
                   { value: "", label: t("all_farmers") },
-                  ...(farmers ?? []).map((f) => ({ value: f.id, label: f.name, hint: f.group_coop })),
+                  ...(farmers ?? []).map((f) => ({ value: f.id, label: f.name, hint: f.group_coop || undefined })),
                 ]}
               />
             </div>

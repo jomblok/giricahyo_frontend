@@ -25,7 +25,7 @@ import { Card, CardHeader, Badge, Select, EmptyState, SkeletonTable } from "../c
 // karena itulah yang paling sering perlu ditelusuri ulang.
 function nadaAksi(action) {
   if (action.endsWith(".delete") || action.endsWith(".reject")) return "bad";
-  if (action.startsWith("income.") || action.startsWith("adoption.")) return "warn";
+  if (action.startsWith("income.") || action.startsWith("adoption.") || action.startsWith("salary.")) return "warn";
   if (action.startsWith("account.")) return "brand";
   return "neutral";
 }

@@ -21,7 +21,7 @@ import { useLanguage } from "../lib/LanguageContext";
 import { useToast } from "../lib/ToastContext";
 import { useModalBehavior } from "../lib/useModalBehavior";
 import { TREE_ADOPTION_TIERS, TREE_ADOPTION_LABEL } from "../lib/packageCatalog";
-import { formatRupiah, formatNumber } from "../lib/format";
+import { formatRupiah, formatNumber, hariIniLokal } from "../lib/format";
 import { ModalPortal } from "./ui/ModalPortal";
 import TreeAdoptionTierPicker from "./TreeAdoptionTierPicker";
 import { Button, HealthBadge, FormStep } from "./ui";
@@ -58,7 +58,7 @@ export default function AdoptTreeModal({ isOpen, onClose, tree, onAdopted }) {
         tree_id: tree.id,
         package_name: TREE_ADOPTION_LABEL,
         package_tier: tier,
-        adopted_date: new Date().toISOString().split("T")[0],
+        adopted_date: hariIniLokal(),
       });
       toast.success(t("toast_adoption_created"));
       onAdopted?.();

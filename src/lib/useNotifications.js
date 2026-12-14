@@ -21,6 +21,7 @@
 import { useMemo, useState, useEffect } from "react";
 import { useApi } from "./useApi.jsx";
 import { useAuth } from "./AuthContext";
+import { isPengelola } from "./izin";
 import { treeApi, carbonFundApi, adoptionApi, notificationApi } from "./api";
 import { getCertificateLifecycle } from "./basicCarbon";
 
@@ -46,7 +47,7 @@ function daysSince(dateLike) {
 
 export function useNotifications() {
   const { user } = useAuth();
-  const isAdmin = user?.role === "admin";
+  const isAdmin = isPengelola(user); // admin & kopdes sama-sama boleh membaca
 
   // treeApi.map(), bukan list(). Lonceng ini hidup di Topbar, jadi ia berjalan
   // di SETIAP halaman — dan dengan list() itu berarti mengunduh seluruh
@@ -171,7 +172,7 @@ export function useNotifications() {
         id: `srv-${n.id}`,
         serverId: n.id,
         tone: n.type === "laporan_ditolak" ? "bad"
-            : n.type === "laporan_disetujui" ? "good"
+            : n.type === "laporan_disetujui" || n.type === "sertifikat_diverifikasi" ? "good"
             : "warn",
         count: 1,
         to: n.link ?? undefined,

@@ -58,7 +58,7 @@ export default function FarmerDashboardPage() {
                   328px tapi hanya kebagian 291px, jadi "Gunungkidul" terpenggal
                   jadi "Gun..." — nama desa petani sendiri yang terbaca separuh. */}
               <p className="text-xs text-ink-muted">
-                {farmer?.group_coop} · {farmer?.address}
+                {[farmer?.group_coop, farmer?.address].filter(Boolean).join(" · ")}
               </p>
             </div>
           </div>

@@ -85,14 +85,13 @@ export function AuthProvider({ children }) {
 
   // Buat akun baru (dipanggil dari ManageUsersPage)
   // Backend otomatis buat record farmer/buyer + akun secara atomik
-  async function registerUser({ name, email, password, role, groupCoop, address, phone }) {
+  async function registerUser({ name, email, password, role, address, phone }) {
     try {
       const res = await accountApi.create({
         name,
         email,
         password,
         role,
-        group_coop: groupCoop || "Kelompok Tani Giricahyo I",
         address:    address   || "Giricahyo, Purwosari, Gunungkidul",
         phone:      phone     || "",
       });

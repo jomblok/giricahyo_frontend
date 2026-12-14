@@ -3,6 +3,9 @@ import { useToast } from "../lib/ToastContext";
 import { useState, useRef } from "react";
 import { X, Camera, ImagePlus, CheckCircle2, AlertCircle, RotateCcw, Loader2 } from "lucide-react";
 import { treeApi } from "../lib/api";
+import { useAuth } from "../lib/AuthContext";
+import { isKopdes } from "../lib/izin";
+import { hariIniLokal } from "../lib/format";
 import { useLanguage } from "../lib/LanguageContext";
 import { ModalPortal } from './ui/ModalPortal';
 import DateField from "./ui/DateField";
@@ -13,6 +16,10 @@ export default function AddTreePhotoModal({ isOpen, onClose, treeId, onPhotoAdde
   const panelRef = useModalBehavior(isOpen, onClose);
   const toast = useToast();
   const { t, lang } = useLanguage();
+  const { user } = useAuth();
+  // Ukuran pohon adalah data resmi (menentukan CO2 yang dijual); hanya kopdes
+  // yang boleh mencatatnya. Petani cukup mengirim foto.
+  const bolehUkur = isKopdes(user);
   const fileInputRef = useRef(null);
   const cameraInputRef = useRef(null);
   const isMobile = isMobileDevice();
@@ -22,7 +29,7 @@ export default function AddTreePhotoModal({ isOpen, onClose, treeId, onPhotoAdde
   const [caption, setCaption] = useState("");
   const [dbhCm, setDbhCm] = useState("");
   const [heightM, setHeightM] = useState("");
-  const [date, setDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [date, setDate] = useState(hariIniLokal);
   const [compressing, setCompressing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -65,15 +72,21 @@ export default function AddTreePhotoModal({ isOpen, onClose, treeId, onPhotoAdde
     setSaving(true);
 
     try {
-      await treeApi.addPhoto(treeId, {
+      const res = await treeApi.addPhoto(treeId, {
         photo_url: base64Data,
         caption: caption.trim() || "Update foto pertumbuhan pohon",
         measurement_date: date,
-        dbh_cm: dbhCm ? Number(dbhCm) : undefined,
-        height_m: heightM ? Number(heightM) : undefined,
+        ...(bolehUkur
+          ? {
+              dbh_cm: dbhCm ? Number(dbhCm) : undefined,
+              height_m: heightM ? Number(heightM) : undefined,
+            }
+          : {}),
       });
 
       toast.success(`${t("toast_photo_saved")} — ${treeId}`);
+      // Server mengabaikan ukuran dari non-kopdes (mis. dari antrean luring versi lama).
+      if (res?.ukuran_diabaikan) toast.info(res.message);
       if (onPhotoAdded) onPhotoAdded();
       onClose();
     } catch (err) {
@@ -279,35 +292,42 @@ export default function AddTreePhotoModal({ isOpen, onClose, treeId, onPhotoAdde
               <DateField value={date} onChange={(e) => setDate(e.target.value)} />
             </div>
 
-            {/* DBH & Tinggi (opsional) */}
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block font-semibold text-ink-muted mb-1">
-                  DBH Baru (cm) <span className="font-normal opacity-50">opsional</span>
-                </label>
-                <input
-                  type="number"
-                  step="0.1"
-                  placeholder="14.5"
-                  value={dbhCm}
-                  onChange={(e) => setDbhCm(e.target.value)}
-                  className="w-full bg-surface-sub border border-line rounded-xl px-3 py-2.5 text-ink focus:outline-none focus:ring-2 focus:ring-brand/40"
-                />
+            {/* DBH & Tinggi (opsional) — hanya kopdes */}
+            {!bolehUkur && (
+              <p className="rounded-xl bg-surface-sub px-3 py-2.5 text-[11px] text-ink-muted">
+                {t("photo_measure_by_kopdes")}
+              </p>
+            )}
+            {bolehUkur && (
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-ink-muted mb-1">
+                    DBH Baru (cm) <span className="font-normal opacity-50">opsional</span>
+                  </label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    placeholder="14.5"
+                    value={dbhCm}
+                    onChange={(e) => setDbhCm(e.target.value)}
+                    className="w-full bg-surface-sub border border-line rounded-xl px-3 py-2.5 text-ink focus:outline-none focus:ring-2 focus:ring-brand/40"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-ink-muted mb-1">
+                    Tinggi Baru (m) <span className="font-normal opacity-50">opsional</span>
+                  </label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    placeholder="7.1"
+                    value={heightM}
+                    onChange={(e) => setHeightM(e.target.value)}
+                    className="w-full bg-surface-sub border border-line rounded-xl px-3 py-2.5 text-ink focus:outline-none focus:ring-2 focus:ring-brand/40"
+                  />
+                </div>
               </div>
-              <div>
-                <label className="block font-semibold text-ink-muted mb-1">
-                  Tinggi Baru (m) <span className="font-normal opacity-50">opsional</span>
-                </label>
-                <input
-                  type="number"
-                  step="0.1"
-                  placeholder="7.1"
-                  value={heightM}
-                  onChange={(e) => setHeightM(e.target.value)}
-                  className="w-full bg-surface-sub border border-line rounded-xl px-3 py-2.5 text-ink focus:outline-none focus:ring-2 focus:ring-brand/40"
-                />
-              </div>
-            </div>
+            )}
 
             {/* Tombol Aksi */}
             <div className="flex gap-3 pt-1">

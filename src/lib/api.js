@@ -125,6 +125,8 @@ async function request(method, path, body = null) {
         url: `${BASE_URL}${path}`,
         body,
         label: path.includes("/photos") ? "Foto pohon" : "Laporan kondisi",
+        // Dikirim ulang hanya oleh akun yang sama (lihat milikAkun).
+        akun: getSavedUser()?.id ?? null,
       });
       window.dispatchEvent(new CustomEvent("gjr:antrean-berubah"));
       throw new TertundaLuring();
@@ -382,7 +384,7 @@ export const farmerApi = {
   get:   (id) => api.get(`/farmers/${id}`),
   // Profil sempit yang boleh dibaca pendukung; /farmers/{id} menolak buyer.
   profilPublik: (id) => api.get(`/farmers/${id}/profil-publik`),
-  // Kelompok tani berdampingan. Admin saja — lihat alasannya di controller.
+  // Petani per lokasi berdampingan. Admin saja — lihat alasannya di controller.
   perbandingan: () => api.get("/farmers/perbandingan"),
 };
 
@@ -472,6 +474,9 @@ export const adoptionApi = {
 export const reportApi = {
   list:   (status)  => api.get(status ? `/reports?status=${status}` : "/reports"),
   create: (data)    => api.post("/reports", data),
+  // Satu laporan lengkap — dipakai hanya untuk memuat foto format lama
+  // (base64) yang sengaja tidak ikut daftar.
+  get:    (id)      => api.get(`/reports/${id}`),
   // keputusan: "setuju" | "tolak". Menolak WAJIB menyertakan review_note —
   // petani yang laporannya ditolak tanpa alasan tidak tahu apa yang harus
   // diperbaiki, lalu berhenti melapor sama sekali.

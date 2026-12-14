@@ -1,4 +1,4 @@
-// src/pages/GroupComparisonPage.jsx — kelompok tani berdampingan.
+// src/pages/GroupComparisonPage.jsx — petani per lokasi berdampingan.
 //
 // Angka desa secara keseluruhan menyembunyikan sebarannya. Pada data yang ada
 // sekarang, satu kelompok dengan 27 pohon menyumbang 89% seluruh CO₂ —
@@ -53,7 +53,7 @@ export default function GroupComparisonPage() {
                     icon={Users}
                     title={f.name}
                     actions={
-                      <span className="text-[11px] text-ink-faint">{f.group_coop}</span>
+                      f.group_coop ? <span className="text-[11px] text-ink-faint">{f.group_coop}</span> : null
                     }
                   />
 

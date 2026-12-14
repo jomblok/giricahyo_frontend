@@ -28,7 +28,9 @@ export default function TopContributorsCard({ topFarmers = [] }) {
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-[13px] font-semibold text-ink truncate">{f.name}</p>
-              <p className="text-[11px] text-ink-faint truncate">{f.group_coop ?? f.groupCoop}</p>
+              {(f.group_coop || f.groupCoop) && (
+                <p className="text-[11px] text-ink-faint truncate">{f.group_coop || f.groupCoop}</p>
+              )}
             </div>
             <p className="text-[13px] font-bold text-ink tabular shrink-0">
               {formatNumber(f.total_co2_kg ?? f.totalCo2Kg ?? 0, 1)}

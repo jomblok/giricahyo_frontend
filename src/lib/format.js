@@ -31,8 +31,29 @@ export function aturBahasaTanggal(lang) {
   lokalTanggal = lang === "en" ? "en-GB" : "id-ID";
 }
 
+// "YYYY-MM-DD" adalah tanggal KALENDER, bukan saat UTC. new Date("2027-12-14")
+// membacanya sebagai tengah malam UTC: di zona waktu negatif jadi 13 Des, dan
+// di WIB jamnya bergeser. Dibaca di sini sebagai tengah malam LOKAL. Timestamp
+// ISO berjam tetap lewat new Date(), jadi perilakunya tidak berubah.
+export function parseTanggal(nilai) {
+  if (typeof nilai === "string") {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(nilai);
+    if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  }
+  return new Date(nilai);
+}
+
+// Hari ini menurut jam perangkat sebagai "YYYY-MM-DD", untuk isian tanggal
+// bawaan form. new Date().toISOString() memakai UTC, jadi antara 00:00 dan
+// 07:00 WIB hasilnya tanggal kemarin.
+export function hariIniLokal() {
+  const d = new Date();
+  const dua = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${dua(d.getMonth() + 1)}-${dua(d.getDate())}`;
+}
+
 export function formatDate(dateStr) {
-  return new Date(dateStr).toLocaleDateString(lokalTanggal, {
+  return parseTanggal(dateStr).toLocaleDateString(lokalTanggal, {
     day: "2-digit",
     month: "short",
     year: "numeric",
