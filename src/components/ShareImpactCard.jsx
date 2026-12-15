@@ -30,7 +30,7 @@ export default function ShareImpactCard({ buyerId }) {
     try {
       const res = await buyerApi.terbitkanShare(buyerId);
       setTautan(`${window.location.origin}/dampak-publik/${res.token}`);
-      toast.success(t("toast_share_created"));
+      toast.success(t(res?.replaced ? "toast_share_created" : "toast_share_created_new"));
     } catch (e) {
       toast.error(e.message || t("toast_failed"));
     } finally {

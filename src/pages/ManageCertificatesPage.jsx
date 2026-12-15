@@ -4,7 +4,7 @@ import { isGjr } from "../lib/izin";
 import BuyerProfileDrawer from "../components/BuyerProfileDrawer";
 import AppShell from "../components/AppShell";
 import { useState } from "react";
-import { Award, Search, Plus, CheckCircle2, AlertCircle, UserPlus, FileCheck, X, Eye, ShieldCheck, ShieldQuestion, Trash2 } from "lucide-react";
+import { Award, Search, Plus, CheckCircle2, AlertCircle, UserPlus, FileCheck, X, Eye, ShieldCheck, Trash2 } from "lucide-react";
 import CertificateModal from "../components/CertificateModal";
 import CertificateLifecycleBadge from "../components/CertificateLifecycleBadge";
 import BasicCarbonTierPicker from "../components/BasicCarbonTierPicker";
@@ -13,9 +13,9 @@ import { useApi, ApiState } from "../lib/useApi.jsx";
 import { adoptionApi, treeApi, buyerApi, accountApi } from "../lib/api";
 import { formatDate, formatNumber, formatRupiah, hariIniLokal } from "../lib/format";
 import { useLanguage } from "../lib/LanguageContext";
-import { BASIC_CARBON_LABEL, encodeBasicCarbonPackage, pickAvailableTree } from "../lib/basicCarbon";
-import { TREE_ADOPTION_LABEL, findTier } from "../lib/packageCatalog";
-import { Badge, IconButton, ConfirmDialog, Select, FormStep } from "../components/ui";
+import { BASIC_CARBON_LABEL, encodeBasicCarbonPackage } from "../lib/basicCarbon";
+import { TREE_ADOPTION_LABEL, findTier, labelPaketAdopsi } from "../lib/packageCatalog";
+import { Badge, IconButton, ConfirmDialog, Select, FormStep, EmptyState } from "../components/ui";
 import { ModalPortal } from '../components/ui/ModalPortal';
 import DateField from "../components/ui/DateField";
 import CertificateExpiryCard from "../components/CertificateExpiryCard";
@@ -88,13 +88,13 @@ export default function ManageCertificatesPage() {
     if (a.price != null) {
       out.push(`Dana masuk ${formatRupiah(a.price)} dari sertifikat ini ikut dihapus dari Dana Karbon.`);
     }
-    out.push(`Pohon ${a.tree_id} kembali bebas, bisa diberi sertifikat lagi.`);
+    if (a.tree_id) out.push(`Pohon ${a.tree_id} kembali bebas, bisa diberi sertifikat lagi.`);
     out.push(`Nomor ${a.certificate_no} tidak dipakai lagi. Sertifikat berikutnya memakai nomor baru.`);
     return out;
   }
 
   const filtered = (adoptions ?? []).filter((a) => {
-    const haystack = `${a.tree_id} ${a.tree?.species ?? ""} ${a.tree?.farmer?.name ?? ""} ${a.buyer_name} ${a.certificate_no}`.toLowerCase();
+    const haystack = `${a.tree_id ?? ""} ${a.tree?.species ?? ""} ${a.tree?.farmer?.name ?? ""} ${a.buyer_name} ${a.certificate_no}`.toLowerCase();
     return haystack.includes(query.toLowerCase());
   });
 
@@ -133,9 +133,27 @@ export default function ManageCertificatesPage() {
         <ApiState loading={loading} error={error}>
           <div className="space-y-3">
             {filtered.length === 0 && (
-              <div className="bg-surface rounded-2xl border border-line p-8 text-center text-sm text-ink-faint">
-                {t("no_certificates_match")}
-              </div>
+              // Kosong karena memang belum ada sertifikat, atau karena
+              // pencarian? Dulu keduanya memakai kalimat "tidak cocok".
+              query.trim() ? (
+                <div className="bg-surface rounded-2xl border border-line p-8 text-center text-sm text-ink-faint">
+                  {t("no_certificates_match")}
+                </div>
+              ) : (
+                <div className="bg-surface rounded-2xl border border-line p-8">
+                  <EmptyState
+                    icon={FileCheck}
+                    title={t("no_certificates_yet")}
+                    description={bisaBuat ? t("no_certificates_yet_admin_desc") : t("no_certificates_yet_desc")}
+                    action={bisaBuat ? (
+                      <button onClick={() => setShowForm(true)}
+                        className="inline-flex items-center justify-center gap-2 bg-gold-500 hover:bg-gold-600 text-forest-950 text-sm font-semibold rounded-xl px-4 py-2.5 transition-colors">
+                        <Plus size={15}/>{t("new_certificate")}
+                      </button>
+                    ) : null}
+                  />
+                </div>
+              )
             )}
             {filtered.map((a) => (
               <div key={a.id} className="bg-surface rounded-2xl border border-line p-5 shadow-sm space-y-3 transition-colors">
@@ -143,24 +161,31 @@ export default function ManageCertificatesPage() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <FileCheck size={16} className="text-warn shrink-0"/>
                     <p className="font-mono-id text-warn text-xs font-semibold">{a.certificate_no}</p>
+                    {/* Satu status saja: kalau belum diverifikasi, lencana ini
+                        sendiri yang menulis "Menunggu verifikasi" dan tidak
+                        ada "Aktif" di sebelahnya. */}
                     <CertificateLifecycleBadge adoption={a} />
-                    {a.verified_at ? (
+                    {a.verified_at && (
                       <Badge tone="good">
                         <ShieldCheck size={11} className="shrink-0" />
                         {t("verified_at_label")}
-                      </Badge>
-                    ) : (
-                      <Badge tone="neutral">
-                        <ShieldQuestion size={11} className="shrink-0" />
-                        {t("unverified_label")}
                       </Badge>
                     )}
                   </div>
                   <span className="text-xs text-ink-faint tabular shrink-0">{formatDate(a.adopted_date)}</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-                  <InfoBlock label="Pohon"          value={`${a.tree_id} — ${a.tree?.species ?? "—"}`} mono />
-                  <InfoBlock label="Petani Pemilik" value={a.tree?.farmer?.name ?? "—"} />
+                  {a.tree_id ? (
+                    <>
+                      <InfoBlock label="Pohon"          value={`${a.tree_id} — ${a.tree?.species ?? "—"}`} mono />
+                      <InfoBlock label="Petani Pemilik" value={a.tree?.farmer?.name ?? "—"} />
+                    </>
+                  ) : (
+                    // Basic Carbon tidak terikat pohon (dukungan kolektif).
+                    <div className="sm:col-span-2">
+                      <InfoBlock label="Jenis dukungan" value={`${t("collective_support")} — ${labelPaketAdopsi(a.package_name, a.package_tier)}`} />
+                    </div>
+                  )}
                   <div>
                     <p className="text-xs font-bold text-ink-faint mb-0.5">Pendukung</p>
                     <button
@@ -224,7 +249,7 @@ export default function ManageCertificatesPage() {
         <NewCertificateModal
           trees={trees ?? []}
           buyers={buyers ?? []}
-          adoptions={adoptions}
+          adoptions={adoptions ?? []}
           onClose={() => setShowForm(false)}
           // TIDAK menutup formulir. Dulu baris ini memanggil setShowForm(false),
           // sehingga modal dilepas pada render yang sama dengan saat layar
@@ -318,22 +343,25 @@ function NewCertificateModal({ trees, buyers, adoptions, onClose, onSuccess }) {
   const [akunBaru, setAkunBaru]     = useState(null);
   const [loading, setLoading]       = useState(false);
 
+  // Satu pohon hanya boleh punya satu sertifikat Tree Adoption: yang sudah
+  // dipakai tidak ditawarkan lagi.
+  const terpakai = new Set(adoptions.map((a) => a.tree_id).filter(Boolean));
   const isBasicCarbon = packageName === BASIC_CARBON_LABEL;
   const isTreeAdoption = packageName === TREE_ADOPTION_LABEL;
   // Basic Carbon = kontribusi kolektif, bukan dukungan ke satu pohon tertentu
-  // — pohon dipilihkan otomatis di balik layar (lihat pickAvailableTree).
+  // — tanpa pohon sama sekali.
   const isInstitutional = isBasicCarbon;
 
   async function handleSubmit() {
     setError("");
-    if (!isInstitutional && !treeId) { setError("Pilih pohon yang didukung."); return; }
+    if (!isInstitutional && !treeId) { setError(t("cert_choose_tree")); return; }
     if (isBasicCarbon && !basicTier) { setError(t("basic_carbon_choose_tier") + "."); return; }
-    if (isTreeAdoption && !treeTier) { setError("Pilih jumlah pohon yang diadopsi."); return; }
+    if (isTreeAdoption && !treeTier) { setError(t("cert_choose_tap_tier")); return; }
 
     let finalBuyerId = buyerId;
 
     if (mode === "new") {
-      if (!newBuyerName.trim()) { setError("Isi nama pendukung baru."); return; }
+      if (!newBuyerName.trim()) { setError(t("cert_fill_new_supporter")); return; }
       try {
         // Email bawaan tetap dibuat kalau dikosongkan, tapi kini IKUT
         // DITAMPILKAN di layar sukses — dulu ia dibuat diam-diam, sehingga
@@ -352,7 +380,8 @@ function NewCertificateModal({ trees, buyers, adoptions, onClose, onSuccess }) {
         setError(e.message); return;
       }
     } else if (!buyerId) {
-      setError("Pilih pendukung yang sudah ada, atau pilih 'Pendukung Baru'."); return;
+      // "Pendukung Baru" hanya ada untuk yang boleh membuat akun (admin).
+      setError(bisaBuatAkun ? t("cert_choose_supporter_or_new") : t("cert_choose_supporter")); return;
     }
 
     let finalTreeId = treeId;
@@ -363,16 +392,9 @@ function NewCertificateModal({ trees, buyers, adoptions, onClose, onSuccess }) {
     if (isTreeAdoption) finalPackageTier = treeTier;
 
     if (isInstitutional) {
-      // Kontribusi umum, bukan per-pohon — tree_id tetap dikirim di balik
-      // layar karena kolomnya wajib terisi DAN unik (satu pohon = satu
-      // adopsi seumur hidup, lihat lib/basicCarbon.js), tapi tidak dipilih
-      // pengguna. Dipilih pohon yang belum pernah punya adopsi sama sekali.
-      const picked = pickAvailableTree(trees, adoptions);
-      if (!picked) {
-        setError("Semua pohon sudah punya sertifikat aktif. Tambahkan pohon baru dulu lewat menu Tambah Pohon.");
-        return;
-      }
-      finalTreeId = picked.id;
+      // Dukungan kolektif ke Dana Karbon, bukan per-pohon: tidak ada pohon
+      // yang dipilih ataupun dikirim (server menyimpannya kosong).
+      finalTreeId = null;
       if (isBasicCarbon) {
         finalPackageName = encodeBasicCarbonPackage(basicTier);
         finalPackageTier = basicTier;
@@ -406,7 +428,11 @@ function NewCertificateModal({ trees, buyers, adoptions, onClose, onSuccess }) {
           <CheckCircle2 size={32} className="text-brand mx-auto mb-3"/>
           <p className="font-bold text-ink mb-1">Sertifikat Berhasil Dibuat</p>
           <p className="font-mono-id text-warn text-sm mb-4">{success.certificate_no}</p>
-          <p className="text-xs text-ink-muted mb-5">Sertifikat sudah bisa dilihat di Ringkasan pendukung.</p>
+          {/* Terbitan admin langsung terverifikasi. Kalau suatu saat belum,
+              jangan bilang "sudah bisa dilihat". */}
+          <p className="text-xs text-ink-muted mb-5">
+            {success.verified_at ? t("cert_created_verified") : t("cert_created_pending")}
+          </p>
           {akunBaru && (
             <div className="mb-5 rounded-xl border border-line bg-surface-sub p-3 text-left">
               <p className="text-xs font-semibold text-ink mb-2">Akun pendukung baru</p>
@@ -521,7 +547,7 @@ function NewCertificateModal({ trees, buyers, adoptions, onClose, onSuccess }) {
                   <Select
                     value={treeId}
                     onChange={(e)=>setTreeId(e.target.value)}
-                    options={trees.map((tr)=>({
+                    options={trees.filter((tr) => !terpakai.has(tr.id)).map((tr)=>({
                       value: tr.id,
                       label: `${tr.id} — ${tr.species}`,
                       hint: `${formatNumber(tr.co2_eq_kg??tr.co2EqKg??0,1)} kg CO₂`,

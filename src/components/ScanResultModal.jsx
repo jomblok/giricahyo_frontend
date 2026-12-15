@@ -11,6 +11,7 @@ import { MapContainer, TileLayer, CircleMarker } from "react-leaflet";
 import { HealthBadge } from "./ui";
 import { tautanPohon } from "../lib/tautanPublik";
 import { pakaiFotoTidakAda } from "../lib/fotoTidakAda";
+import { alamatFoto } from "../lib/alamatFoto";
 
 /* ─────────────────────────────────────────
    Timeline Foto — tampilkan sesuai ukuran asli
@@ -34,7 +35,7 @@ function PhotoTimeline({ photos = [] }) {
       {/* === FOTO UTAMA — ukuran mengikuti rasio foto, tidak dipotong === */}
       <div className="relative rounded-2xl overflow-hidden bg-surface-sub border border-line">
         <img
-          src={current.photo_url}
+          src={alamatFoto(current.photo_url)}
           alt={current.caption || "Foto pohon"}
           decoding="async"
           /* w-full + h-auto = foto mengisi lebar kolom, tinggi mengikuti rasio asli */
@@ -108,7 +109,7 @@ function PhotoTimeline({ photos = [] }) {
               {/* Versi kecil 320 px (±15 KB, lihat PhotoStorage di backend); versi
                 besar baru diunduh saat foto ini dipilih. */}
               <img
-                src={p.thumb_url ?? p.photo_url}
+                src={alamatFoto(p.thumb_url ?? p.photo_url)}
                 alt={`Foto ${i + 1}`}
                 loading="lazy"
                 decoding="async"

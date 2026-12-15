@@ -18,6 +18,15 @@ import { ModalPortal } from './ui/ModalPortal';
 import DateField from "./ui/DateField";
 import { FormStep } from "./ui";
 
+function Galat({ pesan }) {
+  if (!pesan) return null;
+  return (
+    <p role="alert" className="mt-1 flex items-start gap-1 text-xs text-bad">
+      <AlertCircle size={12} className="mt-0.5 shrink-0" />{pesan}
+    </p>
+  );
+}
+
 export default function IncomeFormModal({ income, onClose, onSuccess }) {
   const { t } = useLanguage();
   const toast = useToast();
@@ -29,15 +38,21 @@ export default function IncomeFormModal({ income, onClose, onSuccess }) {
   const [qty, setQty] = useState(income?.qty ?? 1);
   const [unitPrice, setUnitPrice] = useState(income?.unit_price ?? "");
   const [error, setError] = useState("");
+  // Pesan per isian. Dulu semua kekurangan dijawab "Gagal menyimpan." tanpa
+  // menyebut isian mana yang kosong.
+  const [fieldErr, setFieldErr] = useState({});
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
-    if (!date || !source.trim() || !qty || unitPrice === "") {
-      setError(t("toast_failed") + ".");
-      return;
-    }
+    const fe = {};
+    if (!source.trim()) fe.source = t("val_income_source");
+    if (!date) fe.date = t("val_income_date");
+    if (!qty || Number(qty) < 1) fe.qty = t("val_income_qty");
+    if (unitPrice === "" || Number(unitPrice) < 0) fe.unitPrice = t("val_income_price");
+    setFieldErr(fe);
+    if (Object.keys(fe).length) return;
     setLoading(true);
     try {
       const payload = { date, source: source.trim(), qty: Number(qty), unit_price: Number(unitPrice) };
@@ -61,11 +76,11 @@ export default function IncomeFormModal({ income, onClose, onSuccess }) {
   return (
     <ModalPortal onClose={onClose}>
       <div className="gjr-overlay-in fixed inset-0 bg-forest-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={onClose}>
-        <div ref={panelRef} className="gjr-panel-in bg-surface rounded-3xl max-w-sm w-full shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="gjr-income-title" className="gjr-panel-in bg-surface rounded-3xl max-w-sm w-full shadow-2xl" onClick={(e) => e.stopPropagation()}>
           <div className="bg-forest-900 text-cream-50 px-6 py-5 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Wallet size={17} className="text-warn" />
-              <span className="font-semibold text-sm">{isEdit ? t("edit_income") : t("add_income")}</span>
+              <span id="gjr-income-title" className="font-semibold text-sm">{isEdit ? t("edit_income_title") : t("add_income")}</span>
             </div>
             <IconButton icon={X} label={t("close")} onClick={onClose} className="text-cream-50/60 hover:text-cream-50" />
           </div>
@@ -78,22 +93,26 @@ export default function IncomeFormModal({ income, onClose, onSuccess }) {
                 meminta hal yang paling tidak perlu dipikirkan lebih dulu. */}
             <FormStep n={1} label={t("source")} wajib>
               <input type="text" placeholder="Mis. donor, hibah, Basic Carbon" value={source}
-                onChange={(e) => setSource(e.target.value)} maxLength={120} className={inputCls} />
+                onChange={(e) => { setSource(e.target.value); setFieldErr((p) => ({ ...p, source: undefined })); }} maxLength={120} className={inputCls} aria-invalid={Boolean(fieldErr.source)} />
+              <Galat pesan={fieldErr.source} />
             </FormStep>
 
             <FormStep n={2} label={t("date")}>
-              <DateField value={date} onChange={(e) => setDate(e.target.value)} />
+              <DateField value={date} onChange={(e) => { setDate(e.target.value); setFieldErr((p) => ({ ...p, date: undefined })); }} />
+              <Galat pesan={fieldErr.date} />
             </FormStep>
 
             <FormStep n={3} label={t("amount_step_label")}>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs text-ink-faint mb-1">{t("qty")}</label>
-                  <input type="number" min="1" value={qty} onChange={(e) => setQty(e.target.value)} className={inputCls} />
+                  <input type="number" min="1" value={qty} onChange={(e) => { setQty(e.target.value); setFieldErr((p) => ({ ...p, qty: undefined })); }} className={inputCls} aria-invalid={Boolean(fieldErr.qty)} />
+                  <Galat pesan={fieldErr.qty} />
                 </div>
                 <div>
                   <label className="block text-xs text-ink-faint mb-1">{t("unit_price_label")}</label>
-                  <input type="number" min="0" value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} className={inputCls} />
+                  <input type="number" min="0" value={unitPrice} onChange={(e) => { setUnitPrice(e.target.value); setFieldErr((p) => ({ ...p, unitPrice: undefined })); }} className={inputCls} aria-invalid={Boolean(fieldErr.unitPrice)} />
+                  <Galat pesan={fieldErr.unitPrice} />
                 </div>
               </div>
             </FormStep>
@@ -107,7 +126,7 @@ export default function IncomeFormModal({ income, onClose, onSuccess }) {
             <button type="submit" disabled={loading}
               className="w-full flex items-center justify-center gap-2 bg-forest-900 hover:bg-forest-800 disabled:opacity-60 text-cream-50 font-semibold text-sm rounded-xl py-3 transition-colors">
               {loading && <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
-              {loading ? "Menyimpan…" : t("save")}
+              {loading ? t("saving_dots") : t("save")}
             </button>
           </form>
         </div>

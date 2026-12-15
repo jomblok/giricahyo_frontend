@@ -44,7 +44,7 @@ export default function CycleProgressCard({ max = 3 }) {
       <CardHeader
         icon={CalendarRange}
         title={t("measurement_cycles")}
-        count={loading ? null : (data?.cycles ?? []).length}
+        count={loading ? null : siklus.length}
       />
 
       <ApiState loading={loading} error={error} skeleton={<SkeletonCards count={2} />}>

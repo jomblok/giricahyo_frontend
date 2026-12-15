@@ -17,7 +17,7 @@
 // Perilaku dialog (Escape, jebakan fokus, kunci gulir, kembalikan fokus)
 // datang gratis dari ModalPortal.
 
-import { AlertTriangle, X } from "lucide-react";
+import { AlertTriangle, RefreshCw, X } from "lucide-react";
 import { ModalPortal } from "./ModalPortal";
 import { Button } from "./Button";
 
@@ -27,6 +27,7 @@ import { Button } from "./Button";
  * @param {string[]} [consequences] daftar hal yang ikut berubah — inti dialog ini
  * @param {string}   [confirmLabel]
  * @param {string}   [cancelLabel]
+ * @param {"danger"|"brand"} [tone] danger (bawaan, untuk hapus) atau brand (konfirmasi biasa, mis. perpanjang)
  * @param {boolean}  [loading]    tombol dikunci selagi permintaan berjalan
  * @param {() => void} onConfirm
  * @param {() => void} onClose
@@ -38,6 +39,7 @@ export function ConfirmDialog({
   confirmLabel = "Hapus",
   cancelLabel = "Batal",
   closeLabel = "Tutup",
+  tone = "danger",
   loading = false,
   onConfirm,
   onClose,
@@ -58,8 +60,8 @@ export function ConfirmDialog({
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-start gap-3 border-b border-line px-6 py-5">
-            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-bad-soft text-bad">
-              <AlertTriangle size={17} />
+            <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${tone === "brand" ? "bg-brand-soft text-brand-ink" : "bg-bad-soft text-bad"}`}>
+              {tone === "brand" ? <RefreshCw size={17} /> : <AlertTriangle size={17} />}
             </span>
             <div className="min-w-0 flex-1">
               <h2 id="gjr-confirm-title" className="text-sm font-semibold text-ink">{title}</h2>
@@ -84,7 +86,7 @@ export function ConfirmDialog({
             <ul className="space-y-1.5 bg-surface-sub px-6 py-4">
               {consequences.map((c) => (
                 <li key={c} className="flex gap-2 text-xs leading-relaxed text-ink-muted">
-                  <span aria-hidden="true" className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-bad" />
+                  <span aria-hidden="true" className={`mt-1.5 h-1 w-1 shrink-0 rounded-full ${tone === "brand" ? "bg-brand" : "bg-bad"}`} />
                   <span>{c}</span>
                 </li>
               ))}
@@ -98,9 +100,9 @@ export function ConfirmDialog({
             {/* data-autofocus SENGAJA tidak dipasang di tombol hapus.
                 ModalPortal memfokuskan elemen pertama, yaitu tombol Batal —
                 jadi menekan Enter karena refleks membatalkan, bukan menghapus. */}
-            <Button variant="danger" onClick={onConfirm} disabled={loading}>
+            <Button variant={tone === "brand" ? "primary" : "danger"} onClick={onConfirm} disabled={loading}>
               {loading && (
-                <span className="mr-1.5 inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-bad/30 border-t-bad align-[-2px]" />
+                <span className={`mr-1.5 inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 align-[-2px] ${tone === "brand" ? "border-surface/30 border-t-surface" : "border-bad/30 border-t-bad"}`} />
               )}
               {confirmLabel}
             </Button>

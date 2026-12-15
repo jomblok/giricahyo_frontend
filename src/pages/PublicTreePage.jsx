@@ -10,6 +10,8 @@ import HakCipta from "../components/HakCipta";
 import { MapContainer, TileLayer, CircleMarker } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import { formatNumber, formatUkuran } from "../lib/format";
+import { useJudulHalaman } from "../lib/useJudulHalaman";
+import { alamatFoto } from "../lib/alamatFoto";
 
 // Peta warna lokal disengaja, BUKAN duplikat HEALTH_TONE (components/ui/Badge)
 // yang perlu dihindari: seluruh halaman ini adalah kartu identitas publik
@@ -28,7 +30,8 @@ const HEALTH_STYLE = {
 export default function PublicTreePage() {
   const { id } = useParams();
   const { user } = useAuth();
-  
+  const adaLogin = Boolean(user);
+
   const [tree, setTree] = useState(null);
   const [farmer, setFarmer] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -56,6 +59,14 @@ export default function PublicTreePage() {
       // Backend bisa menaruh foto di beberapa tempat; ambil yang mana pun ada.
       setPhotos(res.photos ?? res.tree.photos ?? []);
       setError(null);
+      // Endpoint publik SENGAJA tidak mengirim foto (lihat TreeController::
+      // showPublic). Untuk pengguna yang sudah masuk, foto diambil dari
+      // endpoint berizin; kalau ditolak (mis. bukan pohon miliknya), diam saja.
+      if (adaLogin) {
+        treeApi.get(id)
+          .then((det) => { if (det?.photos?.length) setPhotos(det.photos); })
+          .catch(() => {});
+      }
     })
     .catch((e) => {
       // "TIDAK ADA" DAN "GAGAL DIMUAT" DIBEDAKAN. Halaman ini dibuka lewat
@@ -71,7 +82,7 @@ export default function PublicTreePage() {
       // efeknya adalah mengganti pesan galat yang jujur dengan "tidak ditemukan".
       setError({ tidakAda: e.status === 404, pesan: e.message });
     })
-    .finally(() => setLoading(false)), [id]);
+    .finally(() => setLoading(false)), [id, adaLogin]);
 
   // Untuk "Coba lagi" dan muat ulang sesudah petugas menyimpan: tampilkan
   // keadaan memuat dulu, baru ambil. Dipanggil dari event handler, jadi reset
@@ -100,6 +111,12 @@ export default function PublicTreePage() {
       setSavingHealth(null);
     }
   };
+
+  // Judul tab: nama pohon kalau termuat, "tidak ditemukan" kalau 404.
+  const judul = tree
+    ? `${tree.species} · ${id}`
+    : error?.tidakAda ? t("title_tree_not_found") : loading ? t("title_tree_loading") : t("title_tree_error");
+  useJudulHalaman(judul);
 
   const health = tree ? (HEALTH_STYLE[tree.healthStatus || tree.health_status] ?? HEALTH_STYLE.baik) : null;
 
@@ -189,7 +206,7 @@ export default function PublicTreePage() {
                 status={tree.healthStatus || tree.health_status}
               />
 
-              <GrowthStrip photos={photos} />
+              <GrowthStrip photos={photos} terlihat={adaLogin} />
               
               <div className="pt-4 border-t border-cream-100 mt-4">
                 <p className="text-xs text-forest-700 font-bold mb-3 text-center">Data Pohon</p>
@@ -426,8 +443,13 @@ function MiniMap({ lat, lng, species, status }) {
 }
 
 // Linimasa foto pertumbuhan — bukti visual bahwa pohonnya benar-benar dirawat.
-function GrowthStrip({ photos = [] }) {
+function GrowthStrip({ photos = [], terlihat = false }) {
   const [active, setActive] = useState(null);
+
+  // Tamu tidak diberi foto oleh server (disengaja, demi privasi lahan).
+  // Menulis "Belum ada foto" untuk mereka salah: fotonya ada, hanya tidak
+  // ditampilkan di halaman publik. Jadi bagian ini disembunyikan untuk tamu.
+  if (!terlihat && photos.length === 0) return null;
 
   if (photos.length === 0) {
     return (
@@ -461,7 +483,7 @@ function GrowthStrip({ photos = [] }) {
             {/* Versi kecil 320 px (±15 KB, lihat PhotoStorage di backend); versi
                 besar baru diunduh saat foto ini dipilih. */}
             <img
-              src={ph.thumb_url ?? ph.photo_url}
+              src={alamatFoto(ph.thumb_url ?? ph.photo_url)}
               alt=""
               loading="lazy"
               decoding="async"
@@ -478,7 +500,7 @@ function GrowthStrip({ photos = [] }) {
       {shown && (
         <div className="rounded-2xl border border-cream-200 bg-white p-3 space-y-2">
           <img
-            src={shown.photo_url}
+            src={alamatFoto(shown.photo_url)}
             alt={shown.caption || "Foto perkembangan pohon"}
             decoding="async"
             className="w-full rounded-xl border border-cream-100"
@@ -526,7 +548,7 @@ function HeroPhoto({ photos = [], treeId }) {
   return (
     <div className="relative bg-forest-900">
       <img
-        src={latest.photo_url}
+        src={alamatFoto(latest.photo_url)}
         alt={latest.caption || `Foto pohon ${treeId}`}
         decoding="async"
         className="w-full h-44 object-cover"

@@ -14,6 +14,7 @@
 // dengan keputusan terbesar (ukuran pohon) terakhir, tepat di atas tombol.
 
 import { useState } from "react";
+import { formatNumber } from "../lib/format";
 import { MapPin, Loader2, CheckCircle2, Sprout, Camera, ImagePlus, X, ShieldCheck, RotateCcw } from "lucide-react";
 import AppShell from "../components/AppShell";
 import { reportApi, speciesApi } from "../lib/api";
@@ -48,6 +49,11 @@ export default function RegisterTreePage() {
   const [tanggal, setTanggal] = useState(drafAwal.tanggal ?? "");
   const [koordinat, setKoordinat] = useState(drafAwal.koordinat ?? null);
   const [statusGps, setStatusGps] = useState("idle"); // idle | ambil | gagal
+  // Isian koordinat manual — jalan keluar kalau GPS ditolak atau tidak ada
+  // (di bawah tajuk rapat, izin ditolak, peramban tanpa geolocation).
+  const [manual, setManual] = useState(false);
+  const [latTeks, setLatTeks] = useState("");
+  const [lonTeks, setLonTeks] = useState("");
   const [catatan, setCatatan] = useState(drafAwal.catatan ?? "");
   // Foto TIDAK ikut draf: base64-nya bisa ratusan KB dan localStorage hanya
   // ~5 MB untuk seluruh origin. Alasan lengkapnya di lib/draf.js.
@@ -65,9 +71,32 @@ export default function RegisterTreePage() {
   function kosongkan() {
     setJenis(""); setDbh(""); setTinggi(""); setTanggal("");
     setKoordinat(null); setCatatan(""); setFoto(null);
+    setManual(false); setLatTeks(""); setLonTeks(""); setStatusGps("idle");
     hapusDraf(KUNCI_DRAF);
     setDrafDipulihkan(false);
   }
+
+  // Angka dari isian manual: koma atau titik sama-sama diterima. Hasilnya
+  // null bila kosong, bukan angka, atau di luar rentang bumi.
+  function bacaDerajat(teks, maks) {
+    const bersih = String(teks).trim().replace(",", ".");
+    if (bersih === "") return null;
+    const n = Number(bersih);
+    return Number.isFinite(n) && Math.abs(n) <= maks ? n : null;
+  }
+  const latSalah = latTeks.trim() !== "" && bacaDerajat(latTeks, 90) === null;
+  const lonSalah = lonTeks.trim() !== "" && bacaDerajat(lonTeks, 180) === null;
+
+  function ubahManual(lat, lon) {
+    setLatTeks(lat);
+    setLonTeks(lon);
+    const a = bacaDerajat(lat, 90);
+    const b = bacaDerajat(lon, 180);
+    setKoordinat(a !== null && b !== null ? { lat: a, lon: b } : null);
+  }
+
+  const gpsTidakAda = typeof navigator !== "undefined" && !navigator.geolocation;
+  const tampilManual = manual || statusGps === "gagal" || gpsTidakAda;
 
   function ambilKoordinat() {
     if (!navigator.geolocation) {
@@ -78,6 +107,8 @@ export default function RegisterTreePage() {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setKoordinat({ lat: pos.coords.latitude, lon: pos.coords.longitude });
+        setManual(false);
+        setLatTeks(""); setLonTeks("");
         setStatusGps("idle");
       },
       // Kegagalan GPS adalah hal biasa di lapangan (di bawah tajuk rapat,
@@ -181,7 +212,7 @@ export default function RegisterTreePage() {
               {jenis && (
                 <p className="mt-1.5 text-xs text-ink-faint">
                   {jenisTerpilih?.density_rho
-                    ? `${t("rho_from_catalog")} (${jenisTerpilih.density_rho} g/cm³)`
+                    ? `${t("rho_from_catalog")} (${formatNumber(jenisTerpilih.density_rho, 2)} g/cm³)`
                     : t("rho_unknown")}
                 </p>
               )}
@@ -194,11 +225,11 @@ export default function RegisterTreePage() {
 
             {/* 3. DI MANA */}
             <FormStep n={3} label={t("coordinates")} wajib>
-              {koordinat ? (
-                <div className="flex items-center gap-2 rounded-2xl bg-good-soft px-3.5 py-2.5">
+              {koordinat && !manual ? (
+                <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-good-soft px-3.5 py-2.5">
                   <CheckCircle2 size={15} className="text-good shrink-0" />
                   <span className="text-sm tabular-nums text-ink">
-                    {koordinat.lat.toFixed(5)}, {koordinat.lon.toFixed(5)}
+                    {formatNumber(koordinat.lat, 5)}, {formatNumber(koordinat.lon, 5)}
                   </span>
                   <button type="button" onClick={ambilKoordinat}
                           className="ml-auto text-xs text-brand hover:underline">
@@ -207,7 +238,7 @@ export default function RegisterTreePage() {
                 </div>
               ) : (
                 <>
-                  <Button type="button" variant="ghost" onClick={ambilKoordinat} disabled={statusGps === "ambil"}>
+                  <Button type="button" variant="ghost" onClick={ambilKoordinat} disabled={statusGps === "ambil" || gpsTidakAda}>
                     {statusGps === "ambil"
                       ? <Loader2 size={15} className="animate-spin" />
                       : <MapPin size={15} />}
@@ -215,6 +246,49 @@ export default function RegisterTreePage() {
                   </Button>
                   {statusGps === "gagal" && (
                     <p className="mt-1.5 text-xs text-bad">{t("location_failed")}</p>
+                  )}
+
+                  {/* Isian manual: muncul otomatis saat GPS gagal/tidak ada,
+                      atau lewat tautan di bawah. Lintang -90..90, bujur
+                      -180..180; Gunungkidul kira-kira -7,9 dan 110,6. */}
+                  {tampilManual ? (
+                    <div className="mt-3 space-y-2">
+                      <p className="text-xs text-ink-muted">{t("manual_coords_hint")}</p>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label htmlFor="lat-manual" className="mb-1 block text-xs font-semibold text-ink-faint">{t("latitude_label")}</label>
+                          <input
+                            id="lat-manual" type="text" inputMode="decimal" autoComplete="off"
+                            value={latTeks} onChange={(e) => ubahManual(e.target.value, lonTeks)}
+                            placeholder="-7,9000"
+                            aria-invalid={latSalah}
+                            className={`w-full rounded-2xl border bg-surface-sub px-3.5 py-2.5 text-sm tabular-nums text-ink placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-brand/40 ${latSalah ? "border-bad" : "border-line"}`}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="lon-manual" className="mb-1 block text-xs font-semibold text-ink-faint">{t("longitude_label")}</label>
+                          <input
+                            id="lon-manual" type="text" inputMode="decimal" autoComplete="off"
+                            value={lonTeks} onChange={(e) => ubahManual(latTeks, e.target.value)}
+                            placeholder="110,6000"
+                            aria-invalid={lonSalah}
+                            className={`w-full rounded-2xl border bg-surface-sub px-3.5 py-2.5 text-sm tabular-nums text-ink placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-brand/40 ${lonSalah ? "border-bad" : "border-line"}`}
+                          />
+                        </div>
+                      </div>
+                      {latSalah && <p role="alert" className="text-xs text-bad">{t("latitude_range_error")}</p>}
+                      {lonSalah && <p role="alert" className="text-xs text-bad">{t("longitude_range_error")}</p>}
+                      {koordinat && manual && (
+                        <p className="flex items-center gap-1.5 text-xs text-good">
+                          <CheckCircle2 size={13} /> {formatNumber(koordinat.lat, 5)}, {formatNumber(koordinat.lon, 5)}
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    <button type="button" onClick={() => setManual(true)}
+                            className="mt-2 block text-xs text-brand hover:underline">
+                      {t("enter_coords_manually")}
+                    </button>
                   )}
                 </>
               )}
@@ -238,6 +312,15 @@ export default function RegisterTreePage() {
                 />
               </div>
               <p className="mt-1.5 text-xs text-ink-faint">{t("dbh_hint")}</p>
+              {/* Peringatan, BUKAN pemblokir: pohon sebesar itu memang ada,
+                  tapi angka yang tidak biasa paling sering salah ukur
+                  (keliling terisi sebagai diameter, atau meter terisi cm). */}
+              {Number(dbh) > 150 && (
+                <p role="status" className="mt-1.5 text-xs text-warn">{t("dbh_unusual_warning")}</p>
+              )}
+              {Number(tinggi) > 40 && (
+                <p role="status" className="mt-1.5 text-xs text-warn">{t("height_unusual_warning")}</p>
+              )}
             </FormStep>
 
             <FormStep n={5} label={`${t("report_photo")} & ${t("report_note")}`}>

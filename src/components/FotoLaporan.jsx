@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ImageOff, Loader2 } from "lucide-react";
 import { reportApi } from "../lib/api";
 import { useLanguage } from "../lib/LanguageContext";
+import { alamatFoto } from "../lib/alamatFoto";
 
 const UKURAN = {
   kartu: "h-40 w-40 sm:h-48 sm:w-48",
@@ -23,7 +24,7 @@ export default function FotoLaporan({ laporan, ukuran = "kecil", className = "" 
     setMemuat(true);
     setGagal(false);
     try {
-      setLama((await reportApi.get(laporan.id))?.report?.photo_url ?? null);
+      setLama(alamatFoto((await reportApi.get(laporan.id))?.report?.photo_url) ?? null);
     } catch {
       setGagal(true);
     } finally {
@@ -36,14 +37,14 @@ export default function FotoLaporan({ laporan, ukuran = "kecil", className = "" 
   if (laporan.thumb_url) {
     return (
       <a
-        href={laporan.photo_url ?? laporan.thumb_url}
+        href={alamatFoto(laporan.photo_url ?? laporan.thumb_url)}
         target="_blank"
         rel="noopener noreferrer"
         onClick={(e) => e.stopPropagation()}
         className="shrink-0"
         title={t("open_full_photo")}
       >
-        <img src={laporan.thumb_url} alt={t("report_photo")} loading="lazy" decoding="async" className={kotak} />
+        <img src={alamatFoto(laporan.thumb_url)} alt={t("report_photo")} loading="lazy" decoding="async" className={kotak} />
       </a>
     );
   }

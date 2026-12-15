@@ -16,11 +16,13 @@ import { buyerApi } from "../lib/api";
 import { useLanguage } from "../lib/LanguageContext";
 import { formatNumber, formatDate } from "../lib/format";
 import CarbonEquivalents from "../components/CarbonEquivalents";
+import { useJudulHalaman } from "../lib/useJudulHalaman";
 
 export default function PublicImpactPage() {
   const { token } = useParams();
   const { t } = useLanguage();
   const { data, loading, error } = useApi(() => buyerApi.dampakPublik(token), [token]);
+  useJudulHalaman(data?.buyer_name ? `${t("public_impact_of")} ${data.buyer_name}` : t("title_public_impact"));
 
   return (
     <div className="min-h-screen bg-surface-sub">
@@ -59,6 +61,12 @@ export default function PublicImpactPage() {
                     <p className="text-xs text-ink-muted">kg CO₂</p>
                   </div>
                 </div>
+
+                {data.collective_count > 0 && (
+                  <p className="mt-3 text-xs text-ink-muted">
+                    {t("public_collective_line").replace("{n}", formatNumber(data.collective_count))}
+                  </p>
+                )}
 
                 {data.species?.length > 0 && (
                   <div className="mt-4">

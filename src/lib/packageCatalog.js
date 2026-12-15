@@ -4,6 +4,8 @@
 // lib/basicCarbon.js. Sesuai Tarif v2 (Nov 2026) hanya dua paket ini yang
 // dijual; Carbon Tourism dan ESG/CSR sudah dihapus.
 
+import { parseBasicCarbonTier } from "./basicCarbon";
+
 export const TREE_ADOPTION_LABEL = "Tree Adoption Package";
 
 // Package 2 — Tree Adoption, halaman 13 PDF ("PILIH PAKET ADOPSI ANDA").
@@ -111,6 +113,11 @@ export function findTier(tierKey) {
 // tersendiri. Tanpa fungsi ini kartu adopsi menampilkan nama mentah
 // berbahasa Inggris untuk paket baru, padahal paket lama tampil rapi.
 export function labelPaketAdopsi(packageName, packageTier) {
+  // Basic Carbon: nama paket di basis data memuat tingkat DAN harga mentah
+  // ("Basic Carbon Contribution — Basic Standard (Rp610.000)"); yang
+  // ditampilkan cukup nama tingkatnya.
+  const basic = parseBasicCarbonTier(packageName);
+  if (basic) return basic.name;
   if (packageName === TREE_ADOPTION_LABEL) {
     const tingkat = [...TREE_ADOPTION_TIERS, ...TREE_ADOPTION_LEGACY_TIERS].find((x) => x.key === packageTier);
     if (tingkat) return tingkat.name;

@@ -12,6 +12,8 @@ import { useAuth } from "../lib/AuthContext";
 import { useApi, ApiState } from "../lib/useApi.jsx";
 import { buyerApi } from "../lib/api";
 import { formatNumber, formatDate } from "../lib/format";
+import { menungguVerifikasi } from "../lib/basicCarbon";
+import { labelPaketAdopsi } from "../lib/packageCatalog";
 import { useLanguage } from "../lib/LanguageContext";
 import { Card, CardHeader, HealthBadge, Badge, Button, EmptyState, SkeletonTable } from "../components/ui";
 
@@ -19,7 +21,7 @@ export default function SupportedTreesPage() {
   const { user } = useAuth();
   const { t } = useLanguage();
   const buyerId = user?.linked_id ?? user?.linkedId ?? "B001";
-  const { data, loading, error } = useApi(() => buyerApi.get(buyerId), [buyerId]);
+  const { data, loading, error, refetch } = useApi(() => buyerApi.get(buyerId), [buyerId]);
   const [certFor, setCertFor] = useState(null);
 
   const adoptions = data?.adoptions ?? [];
@@ -33,9 +35,9 @@ export default function SupportedTreesPage() {
           pendapatan berulang yang hilang tanpa ada yang tahu. */}
       {/* level=2: halaman ini tidak punya SectionHeader, jadi kartunya
           berada langsung di bawah judul halaman (h1). */}
-      <CertificateExpiryCard bisaPerpanjang days={120} level={2} />
+      <CertificateExpiryCard bisaPerpanjang days={120} level={2} onRenewed={refetch} />
       <Card>
-        <CardHeader icon={Leaf} title={t("trees_supported")} count={!loading ? adoptions.length : undefined} />
+        <CardHeader icon={Leaf} title={t("nav_my_support")} count={!loading ? adoptions.length : undefined} />
         <ApiState loading={loading} error={error} skeleton={<SkeletonTable rows={5} cols={6} />}>
           {adoptions.length === 0 ? (
             <EmptyState
@@ -66,11 +68,21 @@ export default function SupportedTreesPage() {
                 <tbody>
                   {adoptions.map((a) => {
                     const tree = a.tree ?? {};
+                    // Basic Carbon tidak terikat pohon: barisnya "Dukungan
+                    // kolektif", bukan pohon dengan spesies dan CO₂.
+                    const kolektif = !a.tree_id && !a.tree;
                     const status = tree.health_status ?? tree.healthStatus;
                     return (
                       <tr key={a.id ?? a.certificate_no ?? tree.id} className="border-b border-line/60 last:border-0 hover:bg-surface-hover transition-colors">
                         <td className="py-2.5 px-3 font-mono-id text-xs text-ink">{tree.id ?? "—"}</td>
-                        <td className="py-2.5 px-3 text-ink">{tree.species ?? "—"}</td>
+                        <td className="py-2.5 px-3 text-ink">
+                          {kolektif ? (
+                            <>
+                              <span className="font-medium">{t("collective_support")}</span>
+                              <span className="block text-xs text-ink-faint">{labelPaketAdopsi(a.package_name, a.package_tier)}</span>
+                            </>
+                          ) : (tree.species ?? "—")}
+                        </td>
                         <td className="py-2.5 px-3">
                           {status ? <HealthBadge status={status} label={t(`health_${status}`)} /> : <span className="text-ink-faint">—</span>}
                         </td>
@@ -84,9 +96,14 @@ export default function SupportedTreesPage() {
                         </td>
                         <td className="py-2.5 px-3 text-right">
                           {a.certificate_no ? (
-                            <Button size="sm" variant="soft" icon={Award} onClick={() => setCertFor(a)}>
-                              <span className="font-mono-id">{a.certificate_no}</span>
-                            </Button>
+                            <div className="flex flex-col items-end gap-1">
+                              <Button size="sm" variant="soft" icon={Award} onClick={() => setCertFor(a)}>
+                                <span className="font-mono-id">{a.certificate_no}</span>
+                              </Button>
+                              {menungguVerifikasi(a) && (
+                                <Badge tone="warn" capitalize={false}>{t("unverified_label")}</Badge>
+                              )}
+                            </div>
                           ) : (
                             <Badge>—</Badge>
                           )}

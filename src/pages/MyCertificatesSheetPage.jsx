@@ -18,6 +18,7 @@ import { buyerApi } from "../lib/api";
 import { useLanguage } from "../lib/LanguageContext";
 import { formatDate, formatNumber, formatRupiah } from "../lib/format";
 import { labelPaketAdopsi } from "../lib/packageCatalog";
+import { menungguVerifikasi } from "../lib/basicCarbon";
 import { Card, Button, EmptyState, SkeletonTable } from "../components/ui";
 
 export default function MyCertificatesSheetPage() {
@@ -75,12 +76,19 @@ export default function MyCertificatesSheetPage() {
                   <tbody className="divide-y divide-line">
                     {adopsi.map((a) => (
                       <tr key={a.certificate_no ?? a.id}>
-                        <td className="py-2 pr-3 font-mono-id text-xs print:text-[11px] text-brand">{a.certificate_no ?? "—"}</td>
-                        <td className="py-2 pr-3 font-mono-id text-xs print:text-[11px] text-ink">{a.tree_id ?? "—"}</td>
+                        <td className="py-2 pr-3 font-mono-id text-xs print:text-[11px] text-brand">
+                          {a.certificate_no ?? "—"}
+                          {menungguVerifikasi(a) && (
+                            <span className="block font-sans text-xs print:text-[11px] text-warn">{t("unverified_label")}</span>
+                          )}
+                        </td>
+                        <td className="py-2 pr-3 font-mono-id text-xs print:text-[11px] text-ink">{a.tree_id ?? t("collective_support")}</td>
                         <td className="py-2 pr-3 text-ink">{labelPaketAdopsi(a.package_name, a.package_tier)}</td>
                         <td className="py-2 pr-3 whitespace-nowrap text-ink-muted">{formatDate(a.adopted_date)}</td>
                         <td className="py-2 pr-3 text-right tabular-nums text-ink">
-                          {formatNumber(a.tree?.co2_eq_kg ?? 0, 1)}
+                          {/* Sama dengan total: hanya pohon dari sertifikat yang
+                              sudah diverifikasi; Basic Carbon tidak punya pohon. */}
+                          {a.tree && a.verified_at ? formatNumber(a.tree.co2_eq_kg ?? 0, 1) : "—"}
                         </td>
                         <td className="py-2 text-right font-semibold tabular-nums text-ink">
                           {a.price != null ? formatRupiah(a.price) : "—"}

@@ -76,7 +76,7 @@ export default function FarmerProfileDrawer({ farmerId, onClose }) {
 
               <div>
                 <p className="text-xs font-bold text-ink-faint mb-2">
-                  {t("my_tree_inventory")}
+                  {t("trees_owned_by").replace("{name}", farmer?.name ?? farmerId)}
                 </p>
                 {trees.length === 0 ? (
                   <EmptyState icon={TreeDeciduous} title={t("no_trees_found")} compact />
@@ -94,7 +94,7 @@ export default function FarmerProfileDrawer({ farmerId, onClose }) {
                           </div>
                           <div className="flex flex-col items-end gap-1 shrink-0">
                             <HealthBadge status={status} label={t(`health_${status}`)} />
-                            <Badge tone="neutral">{formatNumber(tr.co2_eq_kg ?? tr.co2EqKg ?? 0, 1)} kg</Badge>
+                            <Badge tone="neutral" capitalize={false}>{formatNumber(tr.co2_eq_kg ?? tr.co2EqKg ?? 0, 1)} kg</Badge>
                           </div>
                         </div>
                       );

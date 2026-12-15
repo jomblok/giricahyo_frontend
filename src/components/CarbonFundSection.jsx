@@ -484,9 +484,9 @@ function CarbonFundSection() {
 
       {incomeToDelete && (
         <ConfirmDialog
-          title={t("delete_income")}
+          title={t("delete_income_title")}
           message={`${incomeToDelete.source} — ${formatRupiah(incomeToDelete.total_amount ?? incomeToDelete.totalAmount ?? 0)}, ${formatDate(incomeToDelete.date)}.`}
-          consequences={["Total Dana Karbon dan pembagiannya ikut berkurang."]}
+          consequences={[t("delete_income_consequence")]}
           confirmLabel={t("delete")}
           cancelLabel={t("cancel")}
           loading={deletingIncome}

@@ -10,11 +10,13 @@ import { useAuth } from "../lib/AuthContext";
 import { ModalPortal } from '../components/ui/ModalPortal';
 import { kataSandiValid } from '../lib/kataSandi';
 
+// Teks peran lewat kunci terjemahan (role_*), bukan string tetap: dulu label
+// dan keterangannya tetap berbahasa Indonesia di mode EN.
 const ROLE_CONFIG = {
-  admin:  { label: "Admin",  icon: Shield,    badge: "bg-forest-900 text-cream-50", desc: "Memantau, memeriksa sertifikat, mengelola akun" },
-  kopdes: { label: "Kopdes", icon: Landmark,  badge: "bg-forest-900 text-cream-50", desc: "Menginput data pohon dan memeriksa laporan petani" },
-  farmer: { label: "Petani", icon: Tractor,   badge: "bg-good-soft text-good",      desc: "Melihat pohon dan gaji sendiri" },
-  buyer:  { label: "Pendukung", icon: Building2, badge: "bg-warn-soft text-warn",   desc: "Melihat pohon yang didukung dan sertifikat" },
+  admin:  { icon: Shield,    badge: "bg-forest-900 text-cream-50" },
+  kopdes: { icon: Landmark,  badge: "bg-forest-900 text-cream-50" },
+  farmer: { icon: Tractor,   badge: "bg-good-soft text-good" },
+  buyer:  { icon: Building2, badge: "bg-warn-soft text-warn" },
 };
 
 function Field({ label, error, required, children }) {
@@ -46,8 +48,8 @@ function AddUserForm({ onSuccess, onCancel }) {
 
   function validate() {
     const e = {};
-    if (!form.name.trim()) e.name = "Nama wajib diisi";
-    if (!form.email.trim() || !form.email.includes("@")) e.email = "Isi email yang benar";
+    if (!form.name.trim()) e.name = t("val_name_required");
+    if (!form.email.trim() || !form.email.includes("@")) e.email = t("val_email_valid");
     if (!kataSandiValid(form.password)) e.password = t("password_rule");
     return e;
   }
@@ -70,12 +72,12 @@ function AddUserForm({ onSuccess, onCancel }) {
         <div className="bg-brand-soft rounded-full p-4"><CheckCircle2 size={28} className="text-brand"/></div>
         <div>
           <p className="font-bold text-ink">{success.name}</p>
-          <p className="text-xs text-ink-muted mt-0.5">{success.email} · {ROLE_CONFIG[success.role].label}</p>
+          <p className="text-xs text-ink-muted mt-0.5">{success.email} · {t(`role_${success.role}`)}</p>
           {success.linkedId && <p className="text-xs text-brand font-mono-id mt-1">ID: {success.linkedId}</p>}
         </div>
-        <p className="text-sm text-ink-muted">Akun berhasil dibuat.</p>
+        <p className="text-sm text-ink-muted">{t("account_created_ok")}</p>
         <button onClick={() => { setSuccess(null); setForm({ name:"", email:"", password:"", address:"", phone:"" }); }}
-          className="text-sm text-brand font-semibold hover:underline">+ Tambah akun lain</button>
+          className="text-sm text-brand font-semibold hover:underline">{t("add_another_account")}</button>
       </div>
     );
   }
@@ -83,7 +85,7 @@ function AddUserForm({ onSuccess, onCancel }) {
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-xs font-semibold text-ink-muted mb-2.5">Jenis Akun<span className="text-bad ml-0.5">*</span></p>
+        <p className="text-xs font-semibold text-ink-muted mb-2.5">{t("account_type")}<span className="text-bad ml-0.5">*</span></p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {Object.entries(ROLE_CONFIG).map(([key, cfg]) => {
             const Icon = cfg.icon;
@@ -91,23 +93,23 @@ function AddUserForm({ onSuccess, onCancel }) {
               <button key={key} type="button" onClick={() => setRole(key)}
                 className={`flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl border-2 text-center transition-all ${role===key ? "border-brand bg-brand-soft" : "border-line bg-surface-sub hover:border-line-strong"}`}>
                 <Icon size={18} className={role===key ? "text-ink" : "text-ink-faint"} />
-                <span className={`text-xs font-semibold ${role===key ? "text-ink" : "text-ink-faint"}`}>{cfg.label}</span>
+                <span className={`text-xs font-semibold ${role===key ? "text-ink" : "text-ink-faint"}`}>{t(`role_${key}`)}</span>
               </button>
             );
           })}
         </div>
-        <p className="text-xs text-ink-faint mt-1.5 px-1">{ROLE_CONFIG[role].desc}</p>
+        <p className="text-xs text-ink-faint mt-1.5 px-1">{t(`role_${role}_desc`)}</p>
       </div>
 
-      <Field label="Nama Lengkap" error={errors.name} required>
+      <Field label={t("full_name")} error={errors.name} required>
         <div className="relative"><User size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint"/>
-          <input type="text" placeholder="Nama lengkap" value={form.name} onChange={(e)=>setField("name",e.target.value)} className={inputCls(errors.name)+" pl-9"}/></div>
+          <input type="text" placeholder={t("full_name_ph")} value={form.name} onChange={(e)=>setField("name",e.target.value)} className={inputCls(errors.name)+" pl-9"}/></div>
       </Field>
       <Field label="Email" error={errors.email} required>
         <div className="relative"><Mail size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint"/>
           <input type="email" placeholder="nama@email.com" value={form.email} onChange={(e)=>setField("email",e.target.value)} className={inputCls(errors.email)+" pl-9"}/></div>
       </Field>
-      <Field label="Kata Sandi" error={errors.password} required>
+      <Field label={t("password_label")} error={errors.password} required>
         <div className="relative"><Lock size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint"/>
           <input type={showPw?"text":"password"} placeholder={t("password_ph")} value={form.password} onChange={(e)=>setField("password",e.target.value)} className={inputCls(errors.password)+" pl-9 pr-10"}/>
           <button type="button" onClick={()=>setShowPw(v=>!v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-faint hover:text-ink-muted">
@@ -116,13 +118,13 @@ function AddUserForm({ onSuccess, onCancel }) {
       </Field>
 
       {role === "farmer" && (
-        <Field label="Dusun">
+        <Field label={t("hamlet")}>
           <div className="relative"><MapPin size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint"/>
-            <input type="text" placeholder="Mis. Dusun Karang" value={form.address} onChange={(e)=>setField("address",e.target.value)} className={inputCls(false)+" pl-9"}/></div>
+            <input type="text" placeholder={t("hamlet_ph")} value={form.address} onChange={(e)=>setField("address",e.target.value)} className={inputCls(false)+" pl-9"}/></div>
         </Field>
       )}
       {role === "buyer" && (
-        <Field label="Nomor WhatsApp">
+        <Field label={t("whatsapp_number")}>
           <div className="relative"><Phone size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint"/>
             <input type="text" placeholder="08xx-xxxx-xxxx" value={form.phone} onChange={(e)=>setField("phone",e.target.value)} className={inputCls(false)+" pl-9"}/></div>
         </Field>
@@ -134,11 +136,11 @@ function AddUserForm({ onSuccess, onCancel }) {
         </div>
       )}
       <div className="flex gap-3 pt-1">
-        <button onClick={onCancel} className="flex-1 bg-surface-sub hover:bg-surface-hover text-ink font-medium text-sm rounded-xl py-2.5 transition-colors">Batal</button>
+        <button onClick={onCancel} className="flex-1 bg-surface-sub hover:bg-surface-hover text-ink font-medium text-sm rounded-xl py-2.5 transition-colors">{t("cancel")}</button>
         <button onClick={handleSubmit} disabled={loading}
           className="flex-1 flex items-center justify-center gap-2 bg-forest-900 hover:bg-forest-800 disabled:opacity-60 text-cream-50 font-semibold text-sm rounded-xl py-2.5 transition-colors">
           {loading ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"/> : <UserPlus size={15}/>}
-          {loading ? "Menyimpan..." : "Buat Akun"}
+          {loading ? t("saving_dots") : t("create_account")}
         </button>
       </div>
     </div>
@@ -190,7 +192,7 @@ export default function ManageUsersPage() {
             dashboard lain angkanya ribuan dan kartu sesempit ini akan
             memotongnya. */}
         <div className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3 mb-6">
-          {[{key:"semua",label:"Total Akun",icon:Users},{key:"admin",label:"Admin",icon:Shield},{key:"kopdes",label:"Kopdes",icon:Landmark},{key:"farmer",label:"Petani",icon:Tractor},{key:"buyer",label:"Pendukung",icon:Building2}]
+          {[{key:"semua",label:t("total_accounts"),icon:Users},{key:"admin",label:t("role_admin"),icon:Shield},{key:"kopdes",label:t("role_kopdes"),icon:Landmark},{key:"farmer",label:t("role_farmer"),icon:Tractor},{key:"buyer",label:t("role_buyer"),icon:Building2}]
             .map(({key,label,icon:Icon})=>(
               <button key={key} onClick={()=>setFilterRole(key)}
                 className={`bg-surface rounded-2xl border p-4 text-left transition-all shadow-sm ${filterRole===key?"border-forest-900 dark:border-sage-400 ring-1 ring-forest-900/10 dark:ring-sage-400/20":"border-line hover:border-line-strong"}`}>
@@ -238,7 +240,7 @@ export default function ManageUsersPage() {
                                 Dengan baris penuh, lencananya turun ke bawah dan
                                 nama mendapat seluruh lebar kolom. */}
                             <p className="w-full sm:w-auto text-sm font-semibold text-ink break-words">{acc.name}</p>
-                            <span className={`text-xs font-bold px-1.5 py-0.5 rounded-full ${cfg.badge}`}>{cfg.label}</span>
+                            <span className={`text-xs font-bold px-1.5 py-0.5 rounded-full ${cfg.badge}`}>{t(`role_${acc.role}`)}</span>
                           </div>
                           <p className="text-xs text-ink-faint break-all">{acc.email}</p>
                           {acc.linked_id && <p className="text-xs text-brand font-mono-id mt-0.5">{acc.linked_id}</p>}
@@ -264,8 +266,8 @@ export default function ManageUsersPage() {
               <div className="flex items-center gap-2 mb-3"><Tractor size={15} className="text-brand"/>
                 {/* h2: berada langsung di bawah judul halaman (h1), tanpa
                     SectionHeader di antaranya. */}
-                <h2 className="font-semibold text-ink text-sm">Petani Terdaftar</h2>
-                <span className="text-xs text-ink-faint ml-auto">{(farmers??[]).filter(f=>f.status==="active").length} aktif</span>
+                <h2 className="font-semibold text-ink text-sm">{t("registered_farmers")}</h2>
+                <span className="text-xs text-ink-faint ml-auto">{(farmers??[]).filter(f=>f.status==="active").length} {t("n_active")}</span>
               </div>
               <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
                 {(farmers??[]).map(f=>(
@@ -275,7 +277,7 @@ export default function ManageUsersPage() {
                       <p className="text-xs font-medium text-ink truncate">{f.name}</p>
                       {f.group_coop && <p className="text-xs text-ink-faint truncate">{f.group_coop}</p>}
                     </div>
-                    <span className={`ml-auto text-xs font-semibold px-1.5 py-0.5 rounded-full shrink-0 ${f.status==="active"?"bg-good-soft text-good":"bg-surface-hover text-ink-faint"}`}>{f.status==="active"?"aktif":"nonaktif"}</span>
+                    <span className={`ml-auto text-xs font-semibold px-1.5 py-0.5 rounded-full shrink-0 ${f.status==="active"?"bg-good-soft text-good":"bg-surface-hover text-ink-faint"}`}>{f.status==="active"?t("n_active"):t("inactive_word")}</span>
                   </div>
                 ))}
               </div>
@@ -283,7 +285,7 @@ export default function ManageUsersPage() {
             {/* Buyer */}
             <div className="bg-surface rounded-2xl border border-line p-5 shadow-sm transition-colors">
               <div className="flex items-center gap-2 mb-3"><Building2 size={15} className="text-warn"/>
-                <h2 className="font-semibold text-ink text-sm">Pendukung Terdaftar</h2>
+                <h2 className="font-semibold text-ink text-sm">{t("registered_supporters")}</h2>
                 <span className="text-xs text-ink-faint ml-auto">{(buyers??[]).length}</span>
               </div>
               <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
@@ -296,7 +298,7 @@ export default function ManageUsersPage() {
                     </div>
                   </div>
                 ))}
-                {(buyers??[]).length===0 && <p className="text-xs text-ink-faint text-center py-3">Belum ada pendukung terdaftar.</p>}
+                {(buyers??[]).length===0 && <p className="text-xs text-ink-faint text-center py-3">{t("no_supporters_registered")}</p>}
               </div>
             </div>
           </div>
@@ -309,7 +311,7 @@ export default function ManageUsersPage() {
           <div className="absolute inset-0 bg-forest-950/40 backdrop-blur-sm" onClick={()=>setShowForm(false)}/>
           <div className="gjr-panel-in relative w-full max-w-md bg-surface rounded-2xl shadow-2xl p-6 max-h-[90vh] overflow-y-auto transition-colors">
             <div className="flex items-center justify-between mb-5">
-              <div className="flex items-center gap-2"><UserPlus size={17} className="text-brand"/><h2 className="font-bold text-ink">Tambah Akun</h2></div>
+              <div className="flex items-center gap-2"><UserPlus size={17} className="text-brand"/><h2 className="font-bold text-ink">{t("add_account")}</h2></div>
               <button onClick={()=>setShowForm(false)} aria-label={t("close")} title={t("close")} className="text-ink-faint hover:text-ink transition-colors"><X size={18}/></button>
             </div>
             <AddUserForm onSuccess={() => refetchAccounts()} onCancel={()=>setShowForm(false)} />

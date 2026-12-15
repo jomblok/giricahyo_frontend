@@ -59,6 +59,12 @@ self.addEventListener('fetch', (event) => {
   // Permintaan ke API dilewatkan apa adanya — lihat alasannya di kepala berkas.
   if (url.pathname.startsWith('/api/')) return;
 
+  // Foto pohon (/foto/…, diteruskan ke R2). Dilewatkan karena dua sebab:
+  // ribuan foto akan membengkakkan cache cangkang, dan membuka foto di tab
+  // baru adalah navigasi — tanpa baris ini berkas fotonya akan menimpa
+  // /index.html di cache. Peramban sudah menyimpannya setahun sendiri.
+  if (url.pathname.startsWith('/foto/')) return;
+
   // Lintas-origin (ubin peta, font) dibiarkan ke jaringan: menyimpannya
   // membengkakkan cache tanpa batas dan sebagian tidak boleh disimpan.
   if (url.origin !== self.location.origin) return;

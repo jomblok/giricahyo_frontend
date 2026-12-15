@@ -31,6 +31,7 @@ import { useAuth } from "../lib/AuthContext";
 import { isGjr } from "../lib/izin";
 import { usePresentation } from "../lib/PresentationContext";
 import { useTrendStats } from "../lib/useTrendStats";
+import { usePeriod } from "../lib/PeriodContext";
 import { SectionHeader, StatCard, SkeletonCards, SkeletonChart } from "../components/ui";
 
 export default function DashboardPage() {
@@ -46,6 +47,7 @@ export default function DashboardPage() {
   // Sparkline & delta diturunkan dari /dashboard/trend yang sudah ada —
   // tidak menunggu endpoint baru.
   const stats = useTrendStats();
+  const { isAll } = usePeriod();
   // Jenis yang sedang dipilih lewat kartu di atas; null = semua.
 
   if (presenting) {
@@ -62,6 +64,9 @@ export default function DashboardPage() {
         {/* Baris 1 — Ringkasan cepat: 4 KPI sejajar */}
         <section>
           <SectionHeader>{t("community_summary")}</SectionHeader>
+          {/* Kartu angka selalu menunjukkan total keseluruhan. Filter periode
+              hanya berlaku untuk grafik tren dan tabel pohon. */}
+          {!isAll && <p className="mb-3 text-xs text-ink-muted">{t("period_kpi_note")}</p>}
           <ApiState loading={loading} error={error} skeleton={<SkeletonCards count={4} />}>
             <div className={`grid grid-cols-1 sm:grid-cols-2 gap-4 ${lihatKeuangan ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}>
               <StatCard

@@ -10,6 +10,7 @@ import GlowingEffect from "../components/ui/GlowingEffect";
 import FloatingField from "../components/ui/FloatingField";
 import DrawLineText from "../components/ui/DrawLineText";
 import HakCipta from "../components/HakCipta";
+import { useJudulHalaman } from "../lib/useJudulHalaman";
 
 const ROLE_DOT = {
   admin:  "bg-cream-50",
@@ -35,7 +36,7 @@ const DEMO_ACCOUNTS = [
   { short: "Kopdes",     name: "Koperasi Desa Giricahyo", email: "kopdes@giricahyo.id", password: "kopdes123", role: "kopdes", desc: "Menginput data lapangan" },
   { short: "Lokasi 1",   name: "Petani Lokasi 1",    email: "l1@giricahyo.id",    password: "petani123", role: "farmer", desc: "Petak survei Lokasi 1" },
   { short: "Lokasi 2",   name: "Petani Lokasi 2",    email: "l2@giricahyo.id",    password: "petani123", role: "farmer", desc: "Petak survei Lokasi 2" },
-  { short: "Kelompok 3", name: "Kelompok 3",         email: "l3@giricahyo.id",    password: "petani123", role: "farmer", desc: "Petak survei Lokasi 3" },
+  { short: "Lokasi 3",   name: "Petani Lokasi 3",    email: "l3@giricahyo.id",    password: "petani123", role: "farmer", desc: "Petak survei Lokasi 3" },
   { short: "Pendukung", name: "PT Hijau Lestari",   email: "buyer@giricahyo.id", password: "buyer123",  role: "buyer",  desc: "Pendukung program" },
 ];
 
@@ -169,6 +170,7 @@ function LiveStats({ stats, className = "" }) {
 }
 
 export default function LoginPage() {
+  useJudulHalaman("Masuk");
   const { login }  = useAuth();
   const navigate   = useNavigate();
   const location   = useLocation();

@@ -21,7 +21,7 @@ import { useLanguage } from "../lib/LanguageContext";
 import { useToast } from "../lib/ToastContext";
 import { useAuth } from "../lib/AuthContext";
 import { isKopdes } from "../lib/izin";
-import { formatNumber } from "../lib/format";
+import { formatNumber, formatDate, formatDateTime } from "../lib/format";
 import {
   Card, CardHeader, Badge, Button, EmptyState, SkeletonTable, SectionHeader,
 } from "../components/ui";
@@ -153,7 +153,7 @@ function KartuLaporan({ laporan, onSelesai, bisaReview, t, toast }) {
             {t("reported_by")}: <strong className="text-ink">{laporan.farmer?.name ?? laporan.farmer_id}</strong>
           </span>
           {laporan.tree_id && <span className="font-mono-id">{laporan.tree_id}</span>}
-          <span>{new Date(laporan.created_at).toLocaleString("id-ID")}</span>
+          <span className="tabular-nums">{formatDateTime(laporan.created_at)}</span>
         </div>
 
         {/* Isi laporan */}
@@ -161,16 +161,19 @@ function KartuLaporan({ laporan, onSelesai, bisaReview, t, toast }) {
           {pohonBaru ? (
             <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2.5 text-sm">
               <Baris label={t("species")} nilai={p.species} />
-              <Baris label="Diameter" nilai={`${formatNumber(p.dbh_cm)} cm`} />
-              <Baris label={t("height")} nilai={`${formatNumber(p.height_m)} m`} />
-              <Baris label="Kepadatan kayu" nilai={p.density_rho ? formatNumber(p.density_rho) : "—"} />
+              <Baris label="Diameter" nilai={`${formatNumber(p.dbh_cm, 1)} cm`} />
+              <Baris label={t("height")} nilai={`${formatNumber(p.height_m, 1)} m`} />
+              {/* Dua desimal berkoma. Dulu dibulatkan ke bilangan bulat, jadi
+                  0,60 tampil "1" — padahal angka inilah yang menentukan CO₂. */}
+              <Baris label="Kepadatan kayu" nilai={p.density_rho ? `${formatNumber(p.density_rho, 2)} g/cm³` : "—"} />
+              {/* Koordinat membungkus, tidak dipotong: di HP kolom ini sempit. */}
               <Baris
                 label={<><MapPin size={11} className="inline" /> {t("coordinates")}</>}
-                nilai={`${Number(p.latitude).toFixed(5)}, ${Number(p.longitude).toFixed(5)}`}
+                nilai={`${formatNumber(Number(p.latitude), 5)}, ${formatNumber(Number(p.longitude), 5)}`}
               />
               <Baris
                 label={<><Calendar size={11} className="inline" /> {t("planted_date")}</>}
-                nilai={p.planted_date}
+                nilai={p.planted_date ? formatDate(p.planted_date) : "—"}
               />
             </dl>
           ) : (
@@ -203,10 +206,21 @@ function KartuLaporan({ laporan, onSelesai, bisaReview, t, toast }) {
           </div>
         )}
 
-        {laporan.status === "ditolak" && laporan.review_note && (
-          <p className="rounded-2xl bg-bad-soft px-4 py-3 text-sm text-bad">
-            {laporan.review_note}
-          </p>
+        {/* Siapa yang memutuskan, kapan, dan alasannya — tanpa ini tab
+            Disetujui/Ditolak hanya daftar status tanpa jejak. */}
+        {laporan.status !== "menunggu" && (
+          <div className="space-y-2">
+            <p className="text-xs text-ink-muted">
+              {t("reviewed_by_label")}{" "}
+              <strong className="text-ink">{laporan.reviewer?.name ?? "—"}</strong>
+              {laporan.reviewed_at && <> · <span className="tabular-nums">{formatDateTime(laporan.reviewed_at)}</span></>}
+            </p>
+            {laporan.status === "ditolak" && laporan.review_note && (
+              <p className="rounded-2xl bg-bad-soft px-4 py-3 text-sm text-bad">
+                <span className="font-semibold">{t("reason_label")}:</span> {laporan.review_note}
+              </p>
+            )}
+          </div>
         )}
 
         {menunggu && (
@@ -260,7 +274,7 @@ function Baris({ label, nilai }) {
   return (
     <div className="min-w-0">
       <dt className="text-xs font-semibold text-ink-faint">{label}</dt>
-      <dd className="truncate text-ink tabular-nums">{nilai}</dd>
+      <dd className="break-words text-ink tabular-nums">{nilai}</dd>
     </div>
   );
 }

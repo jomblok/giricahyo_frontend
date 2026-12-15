@@ -6,11 +6,13 @@
 import { Link, useLocation } from "react-router-dom";
 import { Compass, ArrowLeft } from "lucide-react";
 import { useLanguage } from "../lib/LanguageContext";
+import { useJudulHalaman } from "../lib/useJudulHalaman";
 
 export default function NotFoundPage() {
   const { pathname } = useLocation();
   const { lang } = useLanguage();
   const id = lang !== "en";
+  useJudulHalaman(id ? "Halaman tidak ditemukan" : "Page not found");
 
   return (
     <div className="min-h-screen flex items-center justify-center p-6 bg-ground">

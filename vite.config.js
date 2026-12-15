@@ -199,6 +199,15 @@ const headerKeamananDev = (asalApi) => ({
   ),
 })
 
+/**
+ * Asal bucket foto R2, dibaca dari vercel.json supaya alamatnya hanya ditulis
+ * di satu tempat. Dipakai proxy /foto di bawah; lihat src/lib/alamatFoto.js.
+ */
+const asalFoto = new URL(
+  JSON.parse(readFileSync('vercel.json', 'utf8'))
+    .rewrites.find((r) => r.source.startsWith('/foto/')).destination,
+).origin
+
 export default defineConfig(({ mode }) => {
   // Asal API diambil dari VITE_API_URL dan dipangkas jadi origin saja
   // (skema + host + port). CSP connect-src memang hanya menerima origin;
@@ -289,6 +298,11 @@ export default defineConfig(({ mode }) => {
       '/api': {
         target: 'http://127.0.0.1:8000',
         changeOrigin: true,
+      },
+      '/foto/': {
+        target: asalFoto,
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/foto\//, '/foto-pohon/'),
       },
     },
   },

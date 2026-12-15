@@ -10,6 +10,8 @@ import { buyerApi } from "../lib/api";
 import { formatNumber, formatDate } from "../lib/format";
 import { useLanguage } from "../lib/LanguageContext";
 import { useModalBehavior } from "../lib/useModalBehavior";
+import { menungguVerifikasi } from "../lib/basicCarbon";
+import { labelPaketAdopsi } from "../lib/packageCatalog";
 import { IconButton, Badge, HealthBadge, EmptyState, Skeleton } from "./ui";
 import { ModalPortal } from './ui/ModalPortal';
 
@@ -32,8 +34,12 @@ export default function BuyerProfileDrawer({ buyerId, onClose }) {
 
   const buyer = data?.buyer ?? data;
   const adoptions = data?.adoptions ?? [];
+  const terverifikasi = adoptions.filter((a) => a.verified_at);
   const totalCo2 = data?.total_co2_kg ?? 0;
-  const certCount = adoptions.filter((a) => a.certificate_no).length;
+  // Pohon & CO₂ hanya dari Tree Adoption yang sudah diverifikasi; Basic Carbon
+  // dukungan kolektif tanpa pohon.
+  const jumlahPohon = data?.trees_supported ?? terverifikasi.filter((a) => a.tree).length;
+  const certCount = data?.active_certificates ?? terverifikasi.length;
 
   return (
     <ModalPortal onClose={onClose}>
@@ -71,7 +77,7 @@ export default function BuyerProfileDrawer({ buyerId, onClose }) {
               </div>
 
               <div className="grid grid-cols-3 gap-3">
-                <Stat icon={Leaf}  label={t("trees_supported")} value={adoptions.length} />
+                <Stat icon={Leaf}  label={t("trees_supported")} value={jumlahPohon} />
                 <Stat icon={Wind}  label="CO₂ (kg)"             value={formatNumber(totalCo2, 1)} />
                 <Stat icon={Award} label={t("certificates")}     value={certCount} />
               </div>
@@ -86,6 +92,7 @@ export default function BuyerProfileDrawer({ buyerId, onClose }) {
                   <div className="space-y-2">
                     {adoptions.map((a) => {
                       const tree = a.tree ?? {};
+                      const kolektif = !a.tree_id && !a.tree;
                       const status = tree.health_status ?? tree.healthStatus;
                       return (
                         <div
@@ -93,9 +100,9 @@ export default function BuyerProfileDrawer({ buyerId, onClose }) {
                           className="flex items-center justify-between gap-3 bg-surface-sub rounded-xl px-3 py-2.5"
                         >
                           <div className="min-w-0">
-                            <p className="font-mono-id text-xs font-bold text-ink">{tree.id ?? "—"}</p>
+                            <p className="font-mono-id text-xs font-bold text-ink">{kolektif ? t("collective_support") : (tree.id ?? "—")}</p>
                             <p className="text-xs text-ink-muted truncate">
-                              {tree.species ?? "—"}
+                              {kolektif ? labelPaketAdopsi(a.package_name, a.package_tier) : (tree.species ?? "—")}
                               {a.adopted_date ? ` · ${formatDate(a.adopted_date)}` : ""}
                             </p>
                           </div>
@@ -105,6 +112,9 @@ export default function BuyerProfileDrawer({ buyerId, onClose }) {
                               <Badge tone="warn">
                                 <span className="font-mono-id">{a.certificate_no}</span>
                               </Badge>
+                            )}
+                            {menungguVerifikasi(a) && (
+                              <Badge tone="neutral" capitalize={false}>{t("unverified_label")}</Badge>
                             )}
                           </div>
                         </div>

@@ -12,7 +12,7 @@ import FotoLaporan from "../components/FotoLaporan";
 import { reportApi } from "../lib/api";
 import { useApi, ApiState } from "../lib/useApi.jsx";
 import { useLanguage } from "../lib/LanguageContext";
-import { formatNumber } from "../lib/format";
+import { formatNumber, formatDateTime } from "../lib/format";
 import { Card, Badge, EmptyState, SkeletonTable, SectionHeader } from "../components/ui";
 
 const NADA = { menunggu: "warn", disetujui: "good", ditolak: "bad" };
@@ -92,14 +92,19 @@ export default function MyReportsPage() {
                             diperbaiki setelah notifikasinya terlewat. */}
                         {r.status === "ditolak" && r.review_note && (
                           <p className="mt-2 rounded-xl bg-bad-soft px-3 py-2 text-sm text-bad">
-                            {r.review_note}
+                            <span className="font-semibold">{t("reason_label")}:</span> {r.review_note}
                           </p>
                         )}
 
                         <p className="mt-2 text-xs text-ink-faint tabular-nums">
-                          {new Date(r.created_at).toLocaleString("id-ID")}
-                          {r.reviewed_at && ` · ${t("reviewed_at")} ${new Date(r.reviewed_at).toLocaleDateString("id-ID")}`}
+                          {t("sent_at_label")} {formatDateTime(r.created_at)}
                         </p>
+                        {r.status !== "menunggu" && (
+                          <p className="text-xs text-ink-faint">
+                            {t("reviewed_by_label")} {r.reviewer?.name ?? "—"}
+                            {r.reviewed_at && <> · <span className="tabular-nums">{formatDateTime(r.reviewed_at)}</span></>}
+                          </p>
+                        )}
                       </div>
 
                       <FotoLaporan laporan={r} ukuran="kecil" />

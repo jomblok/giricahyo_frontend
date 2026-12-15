@@ -183,14 +183,14 @@ export default function NeedsActionPage() {
               />
               <ApiState loading={muatSertifikat} error={galatSertifikat} skeleton={<SkeletonTable rows={3} cols={3} />}>
                 {belumVerifikasi.length === 0 ? (
-                  <EmptyState icon={CheckCircle2} title={t("queue_clear")} description={t("queue_clear_desc")} />
+                  <EmptyState icon={CheckCircle2} title={t("certs_queue_clear")} description={t("certs_queue_clear_desc")} />
                 ) : (
                   <ul className="divide-y divide-line">
                     {belumVerifikasi.slice(0, 5).map((a) => (
                       <li key={a.id} className="flex items-center justify-between gap-3 py-2.5">
                         <div className="min-w-0">
                           <p className="font-mono-id text-xs text-brand">{a.certificate_no}</p>
-                          <p className="truncate text-xs text-ink-muted">{a.buyer_name} · {a.tree_id}</p>
+                          <p className="truncate text-xs text-ink-muted">{a.buyer_name} · {a.tree_id ?? t("collective_support")}</p>
                         </div>
                       </li>
                     ))}

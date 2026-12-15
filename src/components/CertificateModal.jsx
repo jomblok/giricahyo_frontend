@@ -3,7 +3,8 @@ import { useRef } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { X, Printer, Award, ShieldCheck, TreePine, Sprout } from "lucide-react";
 import { useLanguage } from "../lib/LanguageContext";
-import { parseBasicCarbonTier, getCertificateLifecycle, formatRupiahShort, formatDuration } from "../lib/basicCarbon";
+import { parseBasicCarbonTier, getCertificateLifecycle, menungguVerifikasi, formatRupiahShort, formatDuration } from "../lib/basicCarbon";
+import RingkasanKomunitas from "./RingkasanKomunitas";
 import { formatDate, formatNumber } from "../lib/format";
 import { ModalPortal } from './ui/ModalPortal';
 import { tautanPohon, asalPublik } from "../lib/tautanPublik";
@@ -27,7 +28,11 @@ export default function CertificateModal({ isOpen, onClose, adoption }) {
   // Masa berlaku TIDAK lagi dibatasi ke paket Basic Carbon: sekarang server
   // menyimpan expires_at untuk semua paket yang memang berbatas waktu.
   const lifecycle = getCertificateLifecycle(adoption);
-  const kedaluwarsa = lifecycle?.status === "expired";
+  // Sertifikat yang belum diverifikasi belum sah: diberi penanda yang ikut
+  // tercetak (bukan sekadar teks di layar), supaya kertasnya tidak dikira
+  // dokumen resmi. Penanda ini mengalahkan cap kedaluwarsa.
+  const menunggu = menungguVerifikasi(adoption);
+  const kedaluwarsa = !menunggu && lifecycle?.status === "expired";
 
   const handlePrint = () => {
     window.print();
@@ -44,7 +49,9 @@ export default function CertificateModal({ isOpen, onClose, adoption }) {
               <h3 className="font-bold text-base text-ink">
                 {/* Bukan "kredit karbon": program ini tidak menerbitkan kredit
                     karbon tersertifikasi (temuan F04 laporan uji UI/UX). */}
-                {lang === "en" ? "Tree Adoption Certificate" : "Sertifikat Adopsi Pohon"}
+                {basicTier
+                  ? (lang === "en" ? "Collective Support Certificate" : "Sertifikat Dukungan Kolektif")
+                  : (lang === "en" ? "Tree Adoption Certificate" : "Sertifikat Adopsi Pohon")}
               </h3>
             </div>
             <div className="flex items-center gap-3">
@@ -97,6 +104,20 @@ export default function CertificateModal({ isOpen, onClose, adoption }) {
               </div>
             )}
 
+            {/* Penanda belum diverifikasi — tercetak bersama dokumen. */}
+            {menunggu && (
+              <div className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none">
+                <div className="-rotate-[18deg] border-[6px] border-amber-600/40 rounded-xl px-8 py-4">
+                  <p className="text-3xl md:text-5xl font-extrabold tracking-[0.12em] text-amber-700/40 text-center">
+                    {t("cert_pending_stamp")}
+                  </p>
+                  <p className="text-center text-sm md:text-base font-bold tracking-widest text-amber-700/40 mt-1">
+                    {t("cert_pending_stamp_sub")}
+                  </p>
+                </div>
+              </div>
+            )}
+
             {/* Decorative Corner Ornaments */}
             <div className={`absolute top-3 left-3 w-8 h-8 border-t-2 border-l-2 ${kedaluwarsa ? "border-neutral-400" : "border-gold-600"}`} />
             <div className={`absolute top-3 right-3 w-8 h-8 border-t-2 border-r-2 ${kedaluwarsa ? "border-neutral-400" : "border-gold-600"}`} />
@@ -122,7 +143,7 @@ export default function CertificateModal({ isOpen, onClose, adoption }) {
                   Giricahyo Community Carbon Program
                 </p>
                 <h1 className="text-2xl md:text-4xl font-extrabold text-forest-950 mt-1 uppercase tracking-wider">
-                  CERTIFICATE OF ADOPTION
+                  {basicTier ? "CERTIFICATE OF SUPPORT" : "CERTIFICATE OF ADOPTION"}
                 </h1>
                 <p className="text-xs font-mono text-gold-700 mt-1 font-bold">
                   NO: {adoption.certificate_no || `GJR-CERT-${adoption.id}`}
@@ -139,10 +160,10 @@ export default function CertificateModal({ isOpen, onClose, adoption }) {
 
               {basicTier ? (
                 <p className="text-xs md:text-sm text-forest-800 max-w-xl mx-auto leading-relaxed">
-                  Atas kontribusi aktif mendukung carbon fund komunitas Giricahyo melalui tingkat{" "}
+                  Atas dukungan kolektif untuk Dana Karbon komunitas Giricahyo melalui tingkat{" "}
                   <strong className="text-forest-950">{basicTier.name}</strong> senilai{" "}
-                  <span className="font-mono font-bold text-gold-700">{formatRupiahShort(basicTier.price)}</span> — mendukung
-                  petani penjaga pohon dan program karbon di Hutan Giricahyo.
+                  <span className="font-mono font-bold text-gold-700">{formatRupiahShort(basicTier.price)}</span> — untuk
+                  petani penjaga pohon di Hutan Giricahyo. Dukungan ini tidak terikat pada satu pohon.
                 </p>
               ) : (
                 <p className="text-xs md:text-sm text-forest-800 max-w-xl mx-auto leading-relaxed">
@@ -152,6 +173,7 @@ export default function CertificateModal({ isOpen, onClose, adoption }) {
 
               {/* Metrics Badge Box */}
               {basicTier ? (
+                <>
                 <div className="grid grid-cols-3 gap-4 max-w-md mx-auto my-6 bg-white/80 p-4 rounded-xl border border-cream-300 font-sans shadow-sm">
                   <div>
                     <span className="text-xs print:text-[11px] text-forest-700/60 uppercase font-semibold block flex items-center justify-center gap-1">
@@ -160,7 +182,7 @@ export default function CertificateModal({ isOpen, onClose, adoption }) {
                     <span className="text-sm md:text-base font-extrabold text-forest-900">{basicTier.name}</span>
                   </div>
                   <div>
-                    <span className="text-xs print:text-[11px] text-forest-700/60 uppercase font-semibold block">Masa Berlaku</span>
+                    <span className="text-xs print:text-[11px] text-forest-700/60 uppercase font-semibold block">Masa Paket</span>
                     <span className="text-xs md:text-sm font-bold text-forest-900">
                       {formatDuration(basicTier.months, lang)}
                     </span>
@@ -172,6 +194,11 @@ export default function CertificateModal({ isOpen, onClose, adoption }) {
                     </span>
                   </div>
                 </div>
+                {/* Dampak komunitas — BUKAN CO₂ satu pohon: sertifikat ini tidak terikat pohon. */}
+                <div className="max-w-md mx-auto text-left font-sans">
+                  <RingkasanKomunitas className="print:text-[11px] text-forest-800" />
+                </div>
+                </>
               ) : (
                 // DETAIL POHON — isi yang diminta rapat koperasi: nama jenis,
                 // nama latin, lokasi GPS, dan jumlah total karbon pohon ini

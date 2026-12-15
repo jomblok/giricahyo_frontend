@@ -22,6 +22,14 @@ const GROUP_ICON = {
   certificates: Award,
 };
 
+// "Lokasi 3", "lokasi3", dan "L3" sama-sama berarti lokasi survei nomor 3.
+// Kode lokasi dipakai di ID pohon (GJR-L3-001) dan kelompok petani ("Lokasi L3"),
+// tapi orang mengetiknya dengan cara berbeda-beda.
+function kodeLokasi(needle) {
+  const m = /^(?:lokasi\s*l?|l)\s*(\d{1,2})$/.exec(needle);
+  return m ? `l${Number(m[1])}` : null;
+}
+
 export default function SearchPalette({ open, onClose }) {
   const { t } = useLanguage();
   const { user } = useAuth();
@@ -68,8 +76,11 @@ export default function SearchPalette({ open, onClose }) {
     if (pages.length) out.push({ group: "pages", items: pages.slice(0, 5) });
 
     if (needle) {
+      const lok = kodeLokasi(needle);
+      const dalamLokasi = (teks) => lok && new RegExp(`(^|[^a-z0-9])${lok}([^0-9]|$)`).test(String(teks ?? "").toLowerCase());
       const tr = (trees ?? [])
         .filter((x) =>
+          dalamLokasi(x.id) ||
           String(x.id).toLowerCase().includes(needle) ||
           String(x.species ?? "").toLowerCase().includes(needle) ||
           String(x.farmer_name ?? x.farmerName ?? "").toLowerCase().includes(needle))
@@ -83,6 +94,8 @@ export default function SearchPalette({ open, onClose }) {
 
       const fm = (farmers ?? [])
         .filter((x) => String(x.name ?? "").toLowerCase().includes(needle) ||
+                       String(x.group_coop ?? x.groupCoop ?? "").toLowerCase().includes(needle) ||
+                       dalamLokasi(x.group_coop ?? x.groupCoop) ||
                        String(x.id ?? "").toLowerCase().includes(needle))
         .slice(0, 4)
         .map((x) => ({

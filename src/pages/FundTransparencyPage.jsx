@@ -77,7 +77,9 @@ export default function FundTransparencyPage() {
                       />
                     </div>
                     <p className="mt-1 text-xs tabular-nums text-ink-faint">
-                      {b.period} · {formatRupiah(b.amount)}
+                      {/* Nominal dihitung server: dana masuk tahun ini x persentase.
+                          Label periode dari seeder (mis. 2026-Q2) tidak ditampilkan. */}
+                      {data.year} · {formatRupiah(b.amount)}
                     </p>
                   </li>
                 ))}

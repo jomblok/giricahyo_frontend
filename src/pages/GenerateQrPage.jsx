@@ -10,8 +10,10 @@ import { treeApi, farmerApi, speciesApi } from "../lib/api";
 import { useApi } from "../lib/useApi.jsx";
 import DateField from "../components/ui/DateField";
 import { Select } from "../components/ui";
-import { Leaf, ClipboardEdit, Eye, CheckCircle2, Download, Printer, RotateCcw, ChevronRight, ChevronLeft, AlertCircle, AlertTriangle, TreePine, User, MapPin, Ruler, Calculator, Wind, Plus, Search, X } from "lucide-react";
-import { tautanPohon, alamatSementara, asalPublik } from "../lib/tautanPublik";
+import { Leaf, ClipboardEdit, Eye, CheckCircle2, Download, Printer, RotateCcw, ChevronRight, ChevronLeft, AlertCircle, TreePine, User, MapPin, Ruler, Calculator, Wind, Plus, Search, X } from "lucide-react";
+import { tautanPohon } from "../lib/tautanPublik";
+import AlamatSementaraBanner from "../components/AlamatSementaraBanner";
+import { formatNumber } from "../lib/format";
 
 function hitungKarbon({ dbhCm, heightM, densityRho }) {
   const D=Number(dbhCm), H=Number(heightM), rho=Number(densityRho);
@@ -61,9 +63,9 @@ const inputCls = (err) => `w-full text-base bg-surface-sub border rounded-lg px-
 // menyisakan ruang kosong saat labelnya pendek. Ini juga pola yang lazim untuk
 // teks bantuan formulir. Saat ada error, error yang tampil menggantikan hint —
 // dua baris keterangan sekaligus hanya menambah kebisingan.
-function Field({ label, hint, error, required, children }) {
+function Field({ label, hint, error, required, children, fieldKey }) {
   return (
-    <div className="min-w-0">
+    <div className="min-w-0" id={fieldKey ? `field-${fieldKey}` : undefined}>
       <label className="block text-sm font-medium text-ink-muted mb-1.5 break-words">
         {label}{required&&<span className="text-bad ml-0.5">*</span>}
       </label>
@@ -102,10 +104,13 @@ function SpeciesCardSelector({ speciesList, selectedSpecies, onSelect, error, on
     : list;
 
   return (
-    <div>
+    <div id="field-species">
       <label className="block text-sm font-medium text-ink-muted mb-1.5">
-        Jenis Pohon<span className="text-bad ml-0.5">*</span>
+        {t("tree_species_label")}<span className="text-bad ml-0.5">*</span>
       </label>
+      {/* Pesan galat DI ATAS deretan kartu, tepat di bawah labelnya: dulu ia
+          ada di bawah 26 kartu, jauh di luar layar. */}
+      {error && <p role="alert" className="text-sm text-bad mb-2.5 flex items-center gap-1.5"><AlertCircle size={15} className="shrink-0"/>{error}</p>}
 
       {/* Search filter */}
       {list.length > 6 && (
@@ -163,7 +168,7 @@ function SpeciesCardSelector({ speciesList, selectedSpecies, onSelect, error, on
               )}
               {density != null && (
                 <span className="text-xs text-ink-muted tabular font-medium">
-                  {Number(density).toFixed(2)} g/cm³
+                  {fmt(Number(density))} g/cm³
                 </span>
               )}
             </button>
@@ -187,7 +192,6 @@ function SpeciesCardSelector({ speciesList, selectedSpecies, onSelect, error, on
         <p className="text-sm text-ink-faint mt-3 text-center">Tidak ada jenis pohon cocok untuk &quot;{search}&quot;</p>
       )}
 
-      {error && <p className="text-xs text-bad mt-2 flex items-center gap-1"><AlertCircle size={13}/>{error}</p>}
     </div>
   );
 }
@@ -304,20 +308,29 @@ export default function GenerateQrPage() {
 
   function validate() {
     const e={};
-    if (!form.farmerId) e.farmerId="Pilih petani pemilik";
-    if (!form.species) e.species="Pilih jenis pohon";
-    if (!form.dbhCm||isNaN(form.dbhCm)||Number(form.dbhCm)<=0) e.dbhCm="Isi diameter batang";
-    if (!form.heightM||isNaN(form.heightM)||Number(form.heightM)<=0) e.heightM="Isi tinggi pohon";
-    if (!form.densityRho||isNaN(form.densityRho)||Number(form.densityRho)<=0) e.densityRho="Isi kepadatan kayu";
-    if (!form.latitude||isNaN(form.latitude)) e.latitude="Isi lintang dengan benar";
-    if (!form.longitude||isNaN(form.longitude)) e.longitude="Isi bujur dengan benar";
-    if (!form.plantedDate) e.plantedDate="Isi tanggal tanam";
+    if (!form.farmerId) e.farmerId=t("val_farmer");
+    if (!form.species) e.species=t("val_species");
+    if (!form.dbhCm||isNaN(form.dbhCm)||Number(form.dbhCm)<=0) e.dbhCm=t("val_dbh");
+    if (!form.heightM||isNaN(form.heightM)||Number(form.heightM)<=0) e.heightM=t("val_height");
+    if (!form.densityRho||isNaN(form.densityRho)||Number(form.densityRho)<=0) e.densityRho=t("val_density");
+    if (!form.latitude||isNaN(form.latitude)) e.latitude=t("val_latitude");
+    if (!form.longitude||isNaN(form.longitude)) e.longitude=t("val_longitude");
+    if (!form.plantedDate) e.plantedDate=t("val_planted_date");
     return e;
   }
 
   function handleNext() {
     const e = validate();
-    if (Object.keys(e).length) { setErrors(e); return; }
+    if (Object.keys(e).length) {
+      setErrors(e);
+      // Bawa pandangan ke isian yang pertama bermasalah. Jenis pohon ada di
+      // deretan kartu yang panjang di bagian atas; tanpa ini pesannya ada di
+      // luar layar dan tombol seolah tidak bereaksi.
+      const urut = ["species", "plantedDate", "farmerId", "latitude", "longitude", "dbhCm", "heightM", "densityRho"];
+      const pertama = urut.find((k) => e[k]);
+      requestAnimationFrame(() => document.getElementById(`field-${pertama}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+      return;
+    }
     setStep(1);
   }
 
@@ -369,8 +382,7 @@ export default function GenerateQrPage() {
       <AppShell title={t("nav_generate_qr")} showPeriod={false}>
         <div className="mx-auto max-w-xl px-4 py-12 text-center space-y-3">
           <p className="text-sm text-ink-muted">
-            Pohon baru didaftarkan oleh Kopdes. Akun Koperasi GJR hanya memantau,
-            jadi formulir ini tidak tersedia.
+            {t("register_tree_kopdes_only")}
           </p>
           <Link to="/pohon" className="inline-block text-sm font-semibold text-brand hover:underline">
             {t("nav_trees")}
@@ -507,13 +519,13 @@ export default function GenerateQrPage() {
                     ))}
                   </div>
                 </Field>
-                <Field label="Tanggal Tanam" error={errors.plantedDate} required>
+                <Field label="Tanggal Tanam" fieldKey="plantedDate" error={errors.plantedDate} required>
                   <DateField value={form.plantedDate} onChange={(e)=>handleField("plantedDate",e.target.value)} error={errors.plantedDate} required/>
                 </Field>
               </FormSection>
 
               <FormSection icon={<User size={18}/>} title="Petani Pemilik">
-                <Field label="Pilih Petani" error={errors.farmerId} required>
+                <Field label="Pilih Petani" fieldKey="farmerId" error={errors.farmerId} required>
                   <Select
                     value={form.farmerId}
                     onChange={(e)=>handleField("farmerId",e.target.value)}
@@ -532,7 +544,7 @@ export default function GenerateQrPage() {
               <FormSection icon={<MapPin size={18}/>} title="Lokasi GPS">
                 <p className="text-sm text-ink-muted -mt-2 mb-1">Pakai GPS ponsel, atau salin dari Google Maps.</p>
                 <div className="grid grid-cols-2 gap-3">
-                  <Field label="Lintang" error={errors.latitude} required>
+                  <Field label="Lintang" fieldKey="latitude" error={errors.latitude} required>
                     <input type="number" step="any" placeholder="-7.9847" value={form.latitude} onChange={(e)=>handleField("latitude",e.target.value)} className={inputCls(errors.latitude)+" font-mono-id"}/>
                   </Field>
                   <Field label="Bujur" error={errors.longitude} required>
@@ -544,7 +556,7 @@ export default function GenerateQrPage() {
               <FormSection icon={<Ruler size={18}/>} title="Ukuran Pohon">
                 <p className="text-sm text-ink-muted -mt-2 mb-1">Dipakai untuk menghitung serapan karbon.</p>
                 <div className="grid grid-cols-2 gap-3">
-                  <Field label="Diameter batang (cm)" hint="DBH, diukur setinggi dada" error={errors.dbhCm} required>
+                  <Field label="Diameter batang (cm)" fieldKey="dbhCm" hint="DBH, diukur setinggi dada" error={errors.dbhCm} required>
                     <input type="number" min="1" step="0.1" placeholder="13.0" value={form.dbhCm} onChange={(e)=>handleField("dbhCm",e.target.value)} className={inputCls(errors.dbhCm)}/>
                   </Field>
                   <Field label="Tinggi (m)" error={errors.heightM} required>
@@ -571,8 +583,7 @@ export default function GenerateQrPage() {
                 {form.densityRho && !errors.densityRho ? (
                   <p className="mt-2.5 flex flex-wrap items-baseline gap-x-1.5 text-sm text-ink-muted">
                     <span>Kepadatan kayu</span>
-                    <span className="font-mono-id font-semibold text-ink">{form.densityRho} g/cm³</span>
-                    <span>g/cm³</span>
+                    <span className="font-mono-id font-semibold text-ink">{formatNumber(Number(form.densityRho), 2)} g/cm³</span>
                     <span className="text-ink-faint">— otomatis dari jenis {form.species || "pohon"}</span>
                   </p>
                 ) : !form.species ? (
@@ -607,7 +618,12 @@ export default function GenerateQrPage() {
             {Object.keys(errors).length>0&&(
               <div className="mt-6 flex items-start gap-2.5 bg-bad-soft text-bad text-sm rounded-xl p-4">
                 <AlertCircle size={18} className="shrink-0 mt-0.5"/>
-                <p className="font-medium">Lengkapi semua isian yang wajib.</p>
+                <div>
+                  <p className="font-medium">{t("fill_required_fields")}</p>
+                  <ul className="mt-1 list-disc pl-5 space-y-0.5">
+                    {Object.entries(errors).filter(([, m]) => m).map(([k, m]) => <li key={k}>{m}</li>)}
+                  </ul>
+                </div>
               </div>
             )}
             <button onClick={handleNext} className="w-full mt-7 flex items-center justify-center gap-2 bg-forest-900 hover:bg-forest-800 text-cream-50 font-bold text-base rounded-xl py-4 transition-colors">
@@ -630,8 +646,8 @@ export default function GenerateQrPage() {
                 {[
                   [Leaf,   "Jenis Pohon", form.species],
                   [User,   "Petani",      selectedFarmer?.name ?? form.farmerId],
-                  [MapPin, "Koordinat",   `${Number(form.latitude).toFixed(5)}, ${Number(form.longitude).toFixed(5)}`],
-                  [Ruler,  "Ukuran",      `Diameter ${form.dbhCm} cm · Tinggi ${form.heightM} m · Kepadatan ${form.densityRho}`],
+                  [MapPin, "Koordinat",   `${formatNumber(Number(form.latitude), 5)}, ${formatNumber(Number(form.longitude), 5)}`],
+                  [Ruler,  "Ukuran",      `Diameter ${formatNumber(Number(form.dbhCm), 1)} cm · Tinggi ${formatNumber(Number(form.heightM), 1)} m · Kepadatan ${formatNumber(Number(form.densityRho), 2)} g/cm³`],
                 ].map(([Icon, l, v]) => (
                   <div key={l} className="flex gap-2">
                     <span className="text-ink-faint text-xs w-32 shrink-0 flex items-center gap-1.5"><Icon size={12} className="shrink-0" />{l}</span>
@@ -682,21 +698,9 @@ export default function GenerateQrPage() {
               </div>
               <p className="font-mono-id text-xs print:text-[11px] text-ink-faint break-all text-center max-w-xs">{qrValue}</p>
             </div>
+            <AlamatSementaraBanner className="mb-4" />
             <div className="flex gap-3 mb-3 print:hidden">
               <button onClick={handleDownload} className="flex-1 flex items-center justify-center gap-2 bg-brand hover:opacity-90 text-surface font-semibold text-sm rounded-xl py-2.5 transition-colors"><Download size={15}/>Unduh QR</button>
-              {alamatSementara() && (
-                <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-warn/40 bg-warn-soft px-4 py-3 print:hidden">
-                  <AlertTriangle size={16} className="mt-0.5 shrink-0 text-warn" />
-                  <div className="min-w-0 text-xs leading-relaxed text-ink">
-                    <p className="font-semibold">Alamat ini sementara — jangan dipakai untuk label yang dipaku ke pohon.</p>
-                    <p className="mt-0.5 text-ink-muted">
-                      QR akan menunjuk ke <span className="font-mono-id break-all">{asalPublik()}</span>, yang hanya
-                      berlaku selama sesi pengembangan ini. Untuk label permanen, isi dulu{" "}
-                      <span className="font-mono-id">VITE_PUBLIC_BASE_URL</span> dengan domain produksi.
-                    </p>
-                  </div>
-                </div>
-              )}
               <button onClick={()=>window.print()} className="flex-1 flex items-center justify-center gap-2 bg-forest-900 hover:bg-forest-800 text-cream-50 font-semibold text-sm rounded-xl py-2.5 transition-colors"><Printer size={15}/>Cetak Label</button>
             </div>
             <Link to={`/pohon/${savedTreeId}`} className="block text-center w-full text-xs text-brand hover:opacity-80 font-medium mb-5 print:hidden">Lihat Kartu Pohon →</Link>

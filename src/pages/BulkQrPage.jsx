@@ -13,13 +13,14 @@
 
 import { useMemo, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { Printer, QrCode, Search, CheckSquare, Square, AlertTriangle } from "lucide-react";
+import { Printer, QrCode, Search, CheckSquare, Square } from "lucide-react";
 import AppShell from "../components/AppShell";
 import { useApi, ApiState } from "../lib/useApi.jsx";
 import { treeApi, farmerApi } from "../lib/api";
 import { useLanguage } from "../lib/LanguageContext";
 import { Card, CardHeader, Button, Select, EmptyState, SkeletonTable } from "../components/ui";
-import { tautanPohon, alamatSementara, asalPublik } from "../lib/tautanPublik";
+import { tautanPohon } from "../lib/tautanPublik";
+import AlamatSementaraBanner from "../components/AlamatSementaraBanner";
 
 export default function BulkQrPage() {
   const { t } = useLanguage();
@@ -82,19 +83,7 @@ export default function BulkQrPage() {
   return (
     <AppShell title={t("nav_bulk_qr")} wide showPeriod={false}>
       <div className="space-y-5 print:hidden">
-            {alamatSementara() && (
-              <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-warn/40 bg-warn-soft px-4 py-3 print:hidden">
-                <AlertTriangle size={16} className="mt-0.5 shrink-0 text-warn" />
-                <div className="min-w-0 text-xs leading-relaxed text-ink">
-                  <p className="font-semibold">Alamat ini sementara — jangan dipakai untuk label yang dipaku ke pohon.</p>
-                  <p className="mt-0.5 text-ink-muted">
-                    QR akan menunjuk ke <span className="font-mono-id break-all">{asalPublik()}</span>, yang hanya
-                    berlaku selama sesi pengembangan ini. Untuk label permanen, isi dulu{" "}
-                    <span className="font-mono-id">VITE_PUBLIC_BASE_URL</span> dengan domain produksi.
-                  </p>
-                </div>
-              </div>
-            )}
+            <AlamatSementaraBanner className="mb-4" />
         <Card>
           {/* level=2: halaman ini tidak punya SectionHeader, jadi kartunya
                 berada langsung di bawah judul halaman (h1). */}

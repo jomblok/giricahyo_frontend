@@ -1,21 +1,23 @@
 import { useState, useEffect } from "react";
-import { Leaf, Wind, Award, TreeDeciduous, FileCheck, Camera, Eye, ImageOff, User, Sprout, Clock, Check, Calendar, Ruler, MapPin } from "lucide-react";
+import { Leaf, Wind, Award, TreeDeciduous, FileCheck, Camera, Eye, ImageOff, User, Sprout, Clock, Check, Calendar, Ruler, MapPin, ShieldQuestion } from "lucide-react";
 import AppShell from "../components/AppShell";
 import CertificateModal from "../components/CertificateModal";
 import AdoptTreeModal from "../components/AdoptTreeModal";
 import TreeGrowthChart from "../components/TreeGrowthChart";
 import FarmerBadgeCard from "../components/FarmerBadgeCard";
 import CertificateLifecycleBadge from "../components/CertificateLifecycleBadge";
+import RingkasanKomunitas from "../components/RingkasanKomunitas";
 import CarbonEquivalents from "../components/CarbonEquivalents";
 import { useAuth } from "../lib/AuthContext";
 import { useApi, ApiState } from "../lib/useApi.jsx";
 import { buyerApi, treeApi } from "../lib/api";
 import { formatNumber, formatDate, formatUkuran } from "../lib/format";
 import { useLanguage } from "../lib/LanguageContext";
-import { parseBasicCarbonTier, getCertificateLifecycle, formatRupiahShort, formatDuration } from "../lib/basicCarbon";
+import { parseBasicCarbonTier, getCertificateLifecycle, menungguVerifikasi, formatRupiahShort } from "../lib/basicCarbon";
 import { labelPaketAdopsi } from "../lib/packageCatalog";
 import { Card, HealthBadge, StatCard, EmptyState, SkeletonCards } from "../components/ui";
 import { pakaiFotoTidakAda } from "../lib/fotoTidakAda";
+import { alamatFoto } from "../lib/alamatFoto";
 import { gambarJenis } from "../lib/fotoJenis";
 
 // Katalog pohon yang belum diadopsi.
@@ -201,7 +203,7 @@ function PhotoTimeline({ photos = [] }) {
             {/* Versi kecil 320 px (±15 KB, lihat PhotoStorage di backend); versi
                 besar baru diunduh saat foto ini dipilih. */}
             <img
-              src={p.thumb_url ?? p.photo_url}
+              src={alamatFoto(p.thumb_url ?? p.photo_url)}
               alt={p.caption || "Foto pohon"}
               loading="lazy"
               decoding="async"
@@ -219,7 +221,7 @@ function PhotoTimeline({ photos = [] }) {
       {expanded !== null && photos[expanded] && (
         <div className="bg-surface border border-line rounded-2xl p-4 space-y-3 shadow-sm gjr-content-in">
           <img
-            src={photos[expanded].photo_url}
+            src={alamatFoto(photos[expanded].photo_url)}
             alt={photos[expanded].caption || "Foto pohon"}
             decoding="async"
             className="w-full h-auto rounded-xl shadow-sm border border-line"
@@ -247,39 +249,49 @@ function PhotoTimeline({ photos = [] }) {
   );
 }
 
-// Kartu untuk sertifikat Basic Carbon — kontribusi UMUM ke carbon fund
-// komunitas, bukan dukungan ke satu pohon tertentu. Berbeda dari kartu Tree
-// Adoption di bawah: tidak menampilkan spesies/foto pohon (buyer tidak
-// memilih pohon itu — dipilihkan otomatis di balik layar, lihat
-// lib/basicCarbon.js), fokus ke tingkatan, manfaat, dan masa berlaku.
+// Kartu untuk sertifikat Basic Carbon — dukungan KOLEKTIF ke Dana Karbon, bukan
+// dukungan ke satu pohon. Tidak ada pohon, spesies, foto, maupun CO₂ satu pohon
+// di sini (sertifikatnya memang tidak terikat pohon); yang tampil adalah
+// tingkat, manfaat, masa berlaku dari server (expires_at), dan gambaran dampak
+// komunitas.
 function BasicCarbonBuyerCard({ adoption, tier, onViewCertificate }) {
   const { t, lang } = useLanguage();
+  // Kartu ini memakai expires_at dari server (sudah digeser perpanjangan),
+  // BUKAN durasi paket. Jangan menulis durasi paket di sebelah tanggalnya:
+  // setelah diperpanjang angkanya tidak lagi cocok dengan tanggalnya.
   const lifecycle = getCertificateLifecycle(adoption);
+  const menunggu = menungguVerifikasi(adoption);
 
   return (
     <Card className="space-y-4">
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
           <div className="bg-brand-soft rounded-xl p-2 shrink-0">
             <Sprout size={18} className="text-brand-ink" />
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="font-bold text-ink text-base">{lang === "en" ? tier.nameEn ?? tier.name : tier.name}</p>
-            <p className="text-xs text-ink-muted">{t("basic_carbon_contribution_label")}</p>
+            <p className="text-xs text-ink-muted">{t("collective_support")}</p>
           </div>
         </div>
         <p className="text-sm font-bold text-warn tabular shrink-0">{formatRupiahShort(tier.price)}</p>
       </div>
 
-      {lifecycle && (
+      <p className="text-xs text-ink-muted leading-relaxed">{t("collective_support_desc")}</p>
+
+      {(lifecycle || menunggu) && (
         <div className="flex flex-wrap items-center gap-2">
           <CertificateLifecycleBadge adoption={adoption} size="md" />
-          <span className="text-xs text-ink-faint flex items-center gap-1">
-            <Clock size={11} />
-            {t("valid_until")} {formatDate(lifecycle.expiresAt)} · {formatDuration(tier.months, lang)}
-          </span>
+          {lifecycle && !menunggu && (
+            <span className="text-xs text-ink-faint flex items-center gap-1">
+              <Clock size={11} />
+              {t("valid_until")} {formatDate(lifecycle.expiresAt)}
+            </span>
+          )}
         </div>
       )}
+
+      <RingkasanKomunitas />
 
       <div>
         <p className="text-xs font-bold text-ink-faint mb-1.5">
@@ -296,19 +308,19 @@ function BasicCarbonBuyerCard({ adoption, tier, onViewCertificate }) {
       </div>
 
       {adoption.certificate_no && (
-        <div className="flex items-center justify-between bg-warn-soft border border-line rounded-xl p-3">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 bg-warn-soft border border-line rounded-xl p-3">
+          <div className="flex items-center gap-2 min-w-0">
             <FileCheck size={16} className="text-warn shrink-0" />
-            <div>
+            <div className="min-w-0">
               <p className="text-xs text-warn font-semibold">
                 {t("official_certificate")}
               </p>
-              <p className="font-mono-id text-xs font-bold text-ink">{adoption.certificate_no}</p>
+              <p className="font-mono-id text-xs font-bold text-ink whitespace-nowrap">{adoption.certificate_no}</p>
             </div>
           </div>
           <button
             onClick={onViewCertificate}
-            className="flex items-center gap-1 px-3 py-1.5 bg-forest-900 hover:bg-forest-800 text-cream-50 font-semibold text-xs rounded-xl transition-colors"
+            className="flex items-center gap-1 px-3 py-1.5 bg-forest-900 hover:bg-forest-800 text-cream-50 font-semibold text-xs rounded-xl transition-colors shrink-0"
           >
             <Eye size={13} />
             <span>{t("view_certificate")}</span>
@@ -367,7 +379,15 @@ export default function BuyerDashboardPage() {
   }
 
   const adoptions = data?.adoptions ?? [];
+  // Angka dampak dihitung server dari sertifikat yang SUDAH diverifikasi dan
+  // berpohon (Tree Adoption). Basic Carbon tidak punya pohon, dan sertifikat
+  // yang menunggu verifikasi belum menambah apa pun. Cadangan di sisi klien
+  // hanya untuk server lama yang belum mengirim angka ini.
+  const terverifikasi = adoptions.filter((a) => a.verified_at);
   const totalCo2 = data?.total_co2_kg ?? 0;
+  const jumlahPohon = data?.trees_supported ?? terverifikasi.filter((a) => a.tree).length;
+  const sertifikatAktif = data?.active_certificates ?? terverifikasi.length;
+  const menungguCount = data?.pending_certificates ?? (adoptions.length - terverifikasi.length);
 
   // Buyer yang belum punya adopsi tetap melihat katalog dan modalnya. Tanpa
   // ini, layar ini jadi jalan buntu: satu-satunya jalan ke katalog adalah
@@ -443,7 +463,7 @@ export default function BuyerDashboardPage() {
               <ImpactCard
                 icon={TreeDeciduous}
                 label={t("trees_supported")}
-                value={adoptions.length}
+                value={jumlahPohon}
                 sub={t("active_carbon_trees")}
                 accent="sage"
               />
@@ -457,11 +477,17 @@ export default function BuyerDashboardPage() {
               <ImpactCard
                 icon={Award}
                 label={t("active_certificates")}
-                value={adoptions.length}
+                value={sertifikatAktif}
                 sub={t("verified_carbon_credits")}
                 accent="gold"
               />
             </div>
+            {menungguCount > 0 && (
+              <p className="mt-3 flex items-start gap-1.5 px-1 text-xs text-warn">
+                <ShieldQuestion size={13} className="mt-0.5 shrink-0" />
+                <span>{t("pending_certs_note").replace("{n}", menungguCount)}</span>
+              </p>
+            )}
           </ApiState>
         </section>
 
@@ -505,15 +531,20 @@ export default function BuyerDashboardPage() {
                             {t("farmer")}: {farmer?.name ?? "—"}{farmer?.group_coop ? ` · ${farmer.group_coop}` : ""}
                           </p>
                         </div>
-                        {hs && <HealthBadge status={hs} label={t(`health_${hs}`)} />}
+                        <div className="flex flex-col items-end gap-1.5 shrink-0">
+                          {hs && <HealthBadge status={hs} label={t(`health_${hs}`)} />}
+                          <CertificateLifecycleBadge adoption={a} />
+                        </div>
                       </div>
 
                       {/* Tree Stats */}
-                      <div className="grid grid-cols-3 gap-3">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         {[
                           [t("co2_absorbed"), `${tree ? formatNumber(tree.co2_eq_kg ?? tree.co2EqKg, 1) : "—"} kg`],
                           [t("adoption_date"), a.adopted_date ? formatDate(a.adopted_date) : "—"],
                           [t("adoption_package"), labelPaketAdopsi(a.package_name, a.package_tier)],
+                          // Tanggal dari expires_at server, bukan durasi paket.
+                          [t("valid_until"), getCertificateLifecycle(a) ? formatDate(getCertificateLifecycle(a).expiresAt) : "—"],
                         ].map(([lbl, val]) => (
                           <div key={lbl} className="bg-surface-sub rounded-xl p-3 text-center">
                             <p className="text-xs font-semibold text-ink-faint mb-1">{lbl}</p>
@@ -571,14 +602,14 @@ export default function BuyerDashboardPage() {
 
                       {/* Certificate */}
                       {a.certificate_no && (
-                        <div className="flex items-center justify-between bg-warn-soft border border-line rounded-xl p-3">
+                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 bg-warn-soft border border-line rounded-xl p-3">
                           <div className="flex items-center gap-2">
                             <FileCheck size={16} className="text-warn shrink-0" />
                             <div>
                               <p className="text-xs text-warn font-semibold">
                                 {t("official_certificate")}
                               </p>
-                              <p className="font-mono-id text-xs font-bold text-ink">{a.certificate_no}</p>
+                              <p className="font-mono-id text-xs font-bold text-ink whitespace-nowrap">{a.certificate_no}</p>
                             </div>
                           </div>
                           <button

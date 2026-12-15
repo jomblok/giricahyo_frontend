@@ -1,17 +1,15 @@
 // src/lib/basicCarbon.js
 //
 // Basic Carbon Contribution — Package 1 dari PDF "Penguatan Manajemen Bisnis
-// Karbon". Tiga tingkatan kontribusi UMUM ke carbon fund komunitas, tidak
-// terikat satu pohon tertentu (beda dari Tree Adoption). Karena skema
-// `tree_adoptions` tidak punya kolom nominal/harga/masa berlaku, tier & harga
-// disimpan dengan cara di-encode ke `package_name` yang sudah ada
+// Karbon". Tiga tingkatan kontribusi UMUM ke Dana Karbon komunitas, TIDAK
+// terikat satu pohon (tree_id di sertifikatnya kosong; beda dari Tree
+// Adoption). Tier & harga di-encode ke `package_name`
 // ("Basic Carbon Contribution — Basic Standard (Rp50.000)"), dan masa
-// berlaku DIHITUNG dari `adopted_date` + durasi tetap per tier — bukan
-// disimpan sebagai kolom baru. Satu sumber kebenaran ini dipakai bersama
-// oleh form sertifikat, halaman Dana Karbon, dashboard buyer, sertifikat
-// cetak, dan notifikasi — lihat rencana lengkapnya di artifact plan.
+// berlaku dibaca dari `expires_at` server. Satu sumber kebenaran ini dipakai
+// bersama oleh form sertifikat, halaman Dana Karbon, dashboard pendukung,
+// sertifikat cetak, dan notifikasi.
 
-import { parseTanggal } from "./format";
+import { parseTanggal, sisaHari } from "./format";
 
 export const BASIC_CARBON_LABEL = "Basic Carbon Contribution";
 
@@ -79,19 +77,27 @@ export function parseBasicCarbonTier(packageName) {
 const DAY_MS = 86_400_000;
 const EXPIRING_SOON_MS = 3 * DAY_MS;
 
+// Sertifikat yang sudah diterbitkan tapi BELUM diverifikasi admin belum aktif.
+// Hanya dianggap menunggu kalau sumber datanya memang membawa kolom
+// verified_at (bernilai kosong) — sumber lama yang tidak membawanya tidak
+// boleh tiba-tiba semuanya tampil "menunggu".
+export function menungguVerifikasi(adoption) {
+  return Boolean(adoption) && "verified_at" in adoption && !adoption.verified_at;
+}
+
 // Info masa-berlaku lengkap untuk satu sertifikat, atau null kalau bukan
 // Basic Carbon / tier-nya tidak bisa dikenali (lihat parseBasicCarbonTier).
 export function getCertificateLifecycle(adoption, now = Date.now()) {
   if (!adoption) return null;
 
   // Sumber utama: expires_at dari server, yang DITETAPKAN saat sertifikat
-  // dibuat (lihat TreeAdoption::resolveExpiry di backend). Ini berlaku untuk
-  // SEMUA paket — bukan hanya Basic Carbon seperti sebelumnya.
+  // dibuat dan digeser saat diperpanjang (lihat TreeAdoption::resolveExpiry
+  // dan renew di backend). Berlaku untuk SEMUA paket.
   //
   // Cadangan di bawahnya menghitung ulang dari nama paket, khusus untuk
-  // sertifikat lama yang dibuat sebelum kolom expires_at ada. Cadangan itu
-  // sengaja dipertahankan supaya data lama tidak mendadak kehilangan masa
-  // berlakunya, tapi TIDAK dipakai kalau server sudah memberi tanggalnya.
+  // sertifikat lama yang dibuat sebelum kolom expires_at ada. Setiap sumber
+  // data yang menampilkan kartu sertifikat WAJIB membawa expires_at; kalau
+  // tidak, kartunya menampilkan tanggal lama setelah diperpanjang.
   const raw = adoption.expires_at ?? adoption.expiresAt;
   const tier = parseBasicCarbonTier(adoption.package_name);
   let expiresAt = raw ? parseTanggal(raw) : null;
@@ -104,6 +110,9 @@ export function getCertificateLifecycle(adoption, now = Date.now()) {
     expiresAt.setMonth(expiresAt.getMonth() + tier.months);
   }
 
+  // Sisa hari: fungsi tunggal sisaHari (selisih tanggal kalender lokal).
+  const daysLeft = sisaHari(expiresAt, new Date(now));
+
   // Berlaku sampai AKHIR hari kedaluwarsa — sertifikat yang berakhir hari ini
   // tidak boleh mendadak tidak berlaku sejak lewat tengah malam.
   expiresAt.setHours(23, 59, 59, 999);
@@ -111,50 +120,19 @@ export function getCertificateLifecycle(adoption, now = Date.now()) {
   const msRemaining = expiresAt.getTime() - now;
   const status = msRemaining <= 0 ? "expired" : msRemaining <= EXPIRING_SOON_MS ? "soon" : "active";
 
-  return { tier, expiresAt, msRemaining, status };
+  return { tier, expiresAt, msRemaining, daysLeft, status };
 }
 
 export const LIFECYCLE_TONE = { active: "good", soon: "warn", expired: "neutral" };
 export const LIFECYCLE_LABEL_KEY = { active: "status_active", soon: "status_expiring_soon", expired: "status_expired" };
 
-// "23 hari lagi" · "14 jam lagi" · "5 hari lalu" — hari selagi sisa ≥ 1 hari,
-// pindah ke jam begitu sisa < 1 hari, dan "X hari lalu" begitu sudah berakhir.
-export function formatCountdown(msRemaining, t) {
-  const abs = Math.abs(msRemaining);
-  if (msRemaining <= 0) {
-    const days = Math.max(1, Math.round(abs / DAY_MS));
-    return `${days} ${t("days_ago_suffix")}`;
-  }
-  if (abs >= DAY_MS) {
-    const days = Math.ceil(abs / DAY_MS);
-    return `${days} ${t("days_left_suffix")}`;
-  }
-  const hours = Math.max(1, Math.ceil(abs / 3_600_000));
+// "23 hari lagi" · "14 jam lagi" · "5 hari lalu". Jumlah hari SELALU dari
+// lifecycle.daysLeft (selisih tanggal kalender), sama dengan semua kartu lain.
+// Hari terakhir (0 hari) dinyatakan dalam jam sisa.
+export function formatCountdown(lifecycle, t) {
+  const { daysLeft, msRemaining } = lifecycle;
+  if (daysLeft < 0) return `${-daysLeft} ${t("days_ago_suffix")}`;
+  if (daysLeft >= 1) return `${daysLeft} ${t("days_left_suffix")}`;
+  const hours = Math.max(1, Math.ceil(Math.max(0, msRemaining) / 3_600_000));
   return `${hours} ${t("hours_left_suffix")}`;
-}
-
-// Basic Carbon = kontribusi umum, tidak terikat 1 pohon. Karena tree_id di
-// tree_adoptions wajib terisi (foreign key), frontend memilihkan satu pohon
-// di balik layar — pengguna tidak melihat/memilih ini. Solusi sisi-frontend
-// murni untuk memenuhi batasan skema yang ada sekarang; lihat "Asumsi
-// teknis" di plan.
-//
-// PENTING (ditemukan lewat percobaan nyata ke backend, bukan lewat sandbox):
-// kolom tree_id di tabel tree_adoptions itu UNIK secara GLOBAL — migration-nya
-// literal `$table->string('tree_id', 20)->unique(); // 1 pohon hanya 1 adopsi
-// aktif`, dan divalidasi lagi di TreeAdoptionController@store dengan
-// `unique:tree_adoptions,tree_id`. Artinya satu pohon cuma boleh muncul SATU
-// KALI di seluruh tabel, APAPUN jenis paketnya — bukan cuma dibatasi sesama
-// Basic Carbon. Versi sebelumnya (`pickLeastAssignedTree`) cuma menghitung
-// sertifikat Basic Carbon sebagai "terpakai", jadi pohon yang sudah dipakai
-// Tree Adoption/Tourism/ESG masih dianggap "kosong" dan dipilih lagi ->
-// ditolak backend: "The tree id has already been taken." Diperbaiki: pilih
-// pohon yang BELUM PERNAH punya adopsi SAMA SEKALI (paket apapun). Kalau
-// semua pohon terdaftar sudah punya adopsi, mengembalikan null — pemanggil
-// WAJIB menampilkan pesan jelas ke admin (bukan biarkan submit lalu gagal
-// dengan error mentah dari backend).
-export function pickAvailableTree(trees, adoptions) {
-  if (!trees || trees.length === 0) return null;
-  const used = new Set((adoptions ?? []).map((a) => a?.tree_id));
-  return trees.find((tr) => !used.has(tr.id)) ?? null;
 }

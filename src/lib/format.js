@@ -43,6 +43,20 @@ export function parseTanggal(nilai) {
   return new Date(nilai);
 }
 
+// Sisa hari menuju sebuah TANGGAL KALENDER, dihitung dari selisih tanggal lokal
+// (bukan selisih milidetik). SATU-SATUNYA fungsi hitung sisa hari di aplikasi:
+// dulu kartu yang satu membulatkan ke atas dari akhir hari dan kartu lain dari
+// tengah malam, sehingga angkanya beda sehari (32 vs 31). Hari ini = 0,
+// kemarin = -1. Mengembalikan null kalau tanggalnya tidak terbaca.
+export function sisaHari(tanggal, sekarang = new Date()) {
+  if (!tanggal) return null;
+  const t = parseTanggal(tanggal);
+  if (Number.isNaN(t.getTime())) return null;
+  const a = Date.UTC(t.getFullYear(), t.getMonth(), t.getDate());
+  const b = Date.UTC(sekarang.getFullYear(), sekarang.getMonth(), sekarang.getDate());
+  return Math.round((a - b) / 86_400_000);
+}
+
 // Hari ini menurut jam perangkat sebagai "YYYY-MM-DD", untuk isian tanggal
 // bawaan form. new Date().toISOString() memakai UTC, jadi antara 00:00 dan
 // 07:00 WIB hasilnya tanggal kemarin.
