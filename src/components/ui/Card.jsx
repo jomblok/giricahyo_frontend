@@ -51,7 +51,7 @@ export function CardHeader({ icon: Icon, title, count, actions, level = 3, class
             membungkus, alih-alih mendorong hitungan di sebelahnya keluar. */}
         <Judul className="min-w-0 break-words font-semibold text-ink text-sm">{title}</Judul>
         {count != null && (
-          <span className="text-[11px] text-ink-faint tabular shrink-0">({count})</span>
+          <span className="text-xs text-ink-faint tabular shrink-0">({count})</span>
         )}
       </div>
       {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}

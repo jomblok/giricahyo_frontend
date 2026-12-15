@@ -64,7 +64,7 @@ const inputCls = (err) => `w-full text-base bg-surface-sub border rounded-lg px-
 function Field({ label, hint, error, required, children }) {
   return (
     <div className="min-w-0">
-      <label className="block text-sm font-medium text-ink-muted mb-1.5 truncate">
+      <label className="block text-sm font-medium text-ink-muted mb-1.5 break-words">
         {label}{required&&<span className="text-bad ml-0.5">*</span>}
       </label>
       {children}
@@ -78,7 +78,7 @@ function Field({ label, hint, error, required, children }) {
 function FormSection({ icon, title, children }) {
   return (
     <div>
-      <div className="flex items-center gap-2 text-ink-muted mb-4">{icon}<span className="text-sm font-bold uppercase tracking-wider">{title}</span></div>
+      <div className="flex items-center gap-2 text-ink-muted mb-4">{icon}<span className="text-sm font-bold ">{title}</span></div>
       <div className="space-y-4">{children}</div>
     </div>
   );
@@ -163,7 +163,7 @@ function SpeciesCardSelector({ speciesList, selectedSpecies, onSelect, error, on
               )}
               {density != null && (
                 <span className="text-xs text-ink-muted tabular font-medium">
-                  ρ {Number(density).toFixed(2)}
+                  {Number(density).toFixed(2)} g/cm³
                 </span>
               )}
             </button>
@@ -200,10 +200,10 @@ function AddSpeciesForm({ onSave, onCancel, saving }) {
 
   function validate() {
     const e = {};
-    if (!form.nama_lokal.trim()) e.nama_lokal = "Nama lokal wajib diisi";
-    if (!form.nama_ilmiah.trim()) e.nama_ilmiah = "Nama ilmiah wajib diisi";
+    if (!form.nama_lokal.trim()) e.nama_lokal = "Isi nama lokal";
+    if (!form.nama_ilmiah.trim()) e.nama_ilmiah = "Isi nama ilmiah";
     if (!form.wood_density || isNaN(form.wood_density) || Number(form.wood_density) < 0.1 || Number(form.wood_density) > 1.5)
-      e.wood_density = "Densitas kayu wajib 0.1 – 1.5";
+      e.wood_density = "Kepadatan kayu harus 0,1 – 1,5";
     return e;
   }
 
@@ -241,7 +241,7 @@ function AddSpeciesForm({ onSave, onCancel, saving }) {
           <input type="text" placeholder="Contoh: Tectona grandis" value={form.nama_ilmiah} onChange={(e) => handleField("nama_ilmiah", e.target.value)} className={inputCls(errors.nama_ilmiah) + " italic"} />
         </Field>
       </div>
-      <Field label="Densitas Kayu (ρ)" hint="0.1 – 1.5 g/cm³" error={errors.wood_density} required>
+      <Field label="Kepadatan Kayu" hint="0.1 – 1.5 g/cm³" error={errors.wood_density} required>
         <input type="number" min="0.1" max="1.5" step="0.01" placeholder="0.65" value={form.wood_density} onChange={(e) => handleField("wood_density", e.target.value)} className={inputCls(errors.wood_density) + " max-w-[200px]"} />
       </Field>
       <div className="flex gap-2 pt-1">
@@ -251,7 +251,7 @@ function AddSpeciesForm({ onSave, onCancel, saving }) {
         <button type="button" onClick={handleSubmit} disabled={saving}
           className="flex-1 py-2 text-xs font-semibold rounded-lg bg-brand text-surface hover:opacity-90 disabled:opacity-60 transition-colors flex items-center justify-center gap-1.5">
           {saving ? <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <CheckCircle2 size={13} />}
-          {saving ? "Menyimpan..." : "Simpan Jenis Pohon"}
+          {saving ? "Menyimpan…" : "Simpan Jenis Pohon"}
         </button>
       </div>
     </div>
@@ -306,12 +306,12 @@ export default function GenerateQrPage() {
     const e={};
     if (!form.farmerId) e.farmerId="Pilih petani pemilik";
     if (!form.species) e.species="Pilih jenis pohon";
-    if (!form.dbhCm||isNaN(form.dbhCm)||Number(form.dbhCm)<=0) e.dbhCm="DBH wajib diisi";
-    if (!form.heightM||isNaN(form.heightM)||Number(form.heightM)<=0) e.heightM="Tinggi wajib diisi";
-    if (!form.densityRho||isNaN(form.densityRho)||Number(form.densityRho)<=0) e.densityRho="Densitas wajib diisi";
-    if (!form.latitude||isNaN(form.latitude)) e.latitude="Koordinat lintang tidak valid";
-    if (!form.longitude||isNaN(form.longitude)) e.longitude="Koordinat bujur tidak valid";
-    if (!form.plantedDate) e.plantedDate="Tanggal tanam wajib diisi";
+    if (!form.dbhCm||isNaN(form.dbhCm)||Number(form.dbhCm)<=0) e.dbhCm="Isi diameter batang";
+    if (!form.heightM||isNaN(form.heightM)||Number(form.heightM)<=0) e.heightM="Isi tinggi pohon";
+    if (!form.densityRho||isNaN(form.densityRho)||Number(form.densityRho)<=0) e.densityRho="Isi kepadatan kayu";
+    if (!form.latitude||isNaN(form.latitude)) e.latitude="Isi lintang dengan benar";
+    if (!form.longitude||isNaN(form.longitude)) e.longitude="Isi bujur dengan benar";
+    if (!form.plantedDate) e.plantedDate="Isi tanggal tanam";
     return e;
   }
 
@@ -369,8 +369,8 @@ export default function GenerateQrPage() {
       <AppShell title={t("nav_generate_qr")} showPeriod={false}>
         <div className="mx-auto max-w-xl px-4 py-12 text-center space-y-3">
           <p className="text-sm text-ink-muted">
-            Pohon baru didaftarkan oleh Koperasi Desa (Kopdes). Koperasi GJR memantau dan
-            memutuskan, jadi formulir ini tidak tersedia untuk akun Anda.
+            Pohon baru didaftarkan oleh Kopdes. Akun Koperasi GJR hanya memantau,
+            jadi formulir ini tidak tersedia.
           </p>
           <Link to="/pohon" className="inline-block text-sm font-semibold text-brand hover:underline">
             {t("nav_trees")}
@@ -497,7 +497,7 @@ export default function GenerateQrPage() {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-7 lg:gap-10">
                <div className="space-y-7">
               <FormSection icon={<Leaf size={18}/>} title="Kondisi & Waktu Tanam">
-                <Field label="Status Kesehatan">
+                <Field label="Kondisi Pohon">
                   <div className="flex gap-2.5">
                     {["baik","sedang","buruk"].map(s=>(
                       <button key={s} type="button" onClick={()=>handleField("healthStatus",s)}
@@ -530,21 +530,21 @@ export default function GenerateQrPage() {
 
                <div className="space-y-7">
               <FormSection icon={<MapPin size={18}/>} title="Lokasi GPS">
-                <p className="text-sm text-ink-muted -mt-2 mb-1">Gunakan GPS dari perangkat, atau ambil dari Google Maps.</p>
+                <p className="text-sm text-ink-muted -mt-2 mb-1">Pakai GPS ponsel, atau salin dari Google Maps.</p>
                 <div className="grid grid-cols-2 gap-3">
-                  <Field label="Lintang (Latitude)" error={errors.latitude} required>
+                  <Field label="Lintang" error={errors.latitude} required>
                     <input type="number" step="any" placeholder="-7.9847" value={form.latitude} onChange={(e)=>handleField("latitude",e.target.value)} className={inputCls(errors.latitude)+" font-mono-id"}/>
                   </Field>
-                  <Field label="Bujur (Longitude)" error={errors.longitude} required>
+                  <Field label="Bujur" error={errors.longitude} required>
                     <input type="number" step="any" placeholder="110.4734" value={form.longitude} onChange={(e)=>handleField("longitude",e.target.value)} className={inputCls(errors.longitude)+" font-mono-id"}/>
                   </Field>
                 </div>
               </FormSection>
 
-              <FormSection icon={<Ruler size={18}/>} title="Dimensi Fisik Pohon">
-                <p className="text-sm text-ink-muted -mt-2 mb-1">Digunakan untuk menghitung estimasi serapan karbon.</p>
+              <FormSection icon={<Ruler size={18}/>} title="Ukuran Pohon">
+                <p className="text-sm text-ink-muted -mt-2 mb-1">Dipakai untuk menghitung serapan karbon.</p>
                 <div className="grid grid-cols-2 gap-3">
-                  <Field label="DBH (cm)" hint="Diameter setinggi dada" error={errors.dbhCm} required>
+                  <Field label="Diameter batang (cm)" hint="DBH, diukur setinggi dada" error={errors.dbhCm} required>
                     <input type="number" min="1" step="0.1" placeholder="13.0" value={form.dbhCm} onChange={(e)=>handleField("dbhCm",e.target.value)} className={inputCls(errors.dbhCm)}/>
                   </Field>
                   <Field label="Tinggi (m)" error={errors.heightM} required>
@@ -570,8 +570,8 @@ export default function GenerateQrPage() {
                     satu pun cara untuk diperbaiki. */}
                 {form.densityRho && !errors.densityRho ? (
                   <p className="mt-2.5 flex flex-wrap items-baseline gap-x-1.5 text-sm text-ink-muted">
-                    <span>Densitas kayu</span>
-                    <span className="font-mono-id font-semibold text-ink">ρ {form.densityRho}</span>
+                    <span>Kepadatan kayu</span>
+                    <span className="font-mono-id font-semibold text-ink">{form.densityRho} g/cm³</span>
                     <span>g/cm³</span>
                     <span className="text-ink-faint">— otomatis dari jenis {form.species || "pohon"}</span>
                   </p>
@@ -581,11 +581,11 @@ export default function GenerateQrPage() {
                   // form yang baru dibuka langsung berbunyi "tidak terisi
                   // otomatis — isi manual" (temuan F22 laporan uji UI/UX).
                   <p className={`mt-2.5 text-sm ${errors.densityRho ? "text-bad" : "text-ink-faint"}`}>
-                    Densitas kayu (ρ) terisi otomatis setelah jenis pohon dipilih.
+                    Kepadatan kayu terisi otomatis setelah jenis pohon dipilih.
                   </p>
                 ) : (
                   <div className="mt-3">
-                    <Field label="Densitas (ρ)" hint="tidak tersedia di katalog jenis ini — isi manual, 0.1 – 1.5 g/cm³" error={errors.densityRho} required>
+                    <Field label="Kepadatan kayu" hint="Belum ada di katalog — isi sendiri, 0,1 – 1,5 g/cm³" error={errors.densityRho} required>
                       <input type="number" min="0.1" max="1.5" step="0.01" placeholder="0.65" value={form.densityRho} onChange={(e)=>handleField("densityRho",e.target.value)} className={inputCls(errors.densityRho)}/>
                     </Field>
                   </div>
@@ -594,8 +594,8 @@ export default function GenerateQrPage() {
                   <div className="mt-4 bg-brand-soft border border-brand/20 rounded-xl p-4 flex items-center gap-3.5">
                     <Wind size={26} className="text-brand shrink-0"/>
                     <div>
-                      <p className="text-xs text-brand font-semibold uppercase tracking-wide">Estimasi CO₂ (preview)</p>
-                      <p className="text-2xl font-bold text-ink tabular leading-tight">{fmt(carbon.co2EqKg)} <span className="text-base font-semibold text-ink-muted">kg CO₂e</span></p>
+                      <p className="text-xs text-brand font-semibold ">Perkiraan serapan karbon</p>
+                      <p className="text-2xl font-bold text-ink tabular leading-tight">{fmt(carbon.co2EqKg)} <span className="text-base font-semibold text-ink-muted">kg CO₂</span></p>
                     </div>
                   </div>
                 )}
@@ -607,11 +607,11 @@ export default function GenerateQrPage() {
             {Object.keys(errors).length>0&&(
               <div className="mt-6 flex items-start gap-2.5 bg-bad-soft text-bad text-sm rounded-xl p-4">
                 <AlertCircle size={18} className="shrink-0 mt-0.5"/>
-                <p className="font-medium">Harap lengkapi semua field yang wajib diisi.</p>
+                <p className="font-medium">Lengkapi semua isian yang wajib.</p>
               </div>
             )}
             <button onClick={handleNext} className="w-full mt-7 flex items-center justify-center gap-2 bg-forest-900 hover:bg-forest-800 text-cream-50 font-bold text-base rounded-xl py-4 transition-colors">
-              Preview &amp; Hitung Karbon<ChevronRight size={20}/>
+              Periksa &amp; Hitung<ChevronRight size={20}/>
             </button>
           </div>
         )}
@@ -619,19 +619,19 @@ export default function GenerateQrPage() {
         {/* STEP 1 */}
         {step===1&&(
           <div className="bg-surface rounded-2xl border border-line p-6 shadow-sm transition-colors">
-            <div className="flex items-center gap-2 mb-5"><Eye size={18} className="text-brand"/><h2 className="font-semibold text-ink">Langkah 2 — Preview &amp; Kalkulasi Karbon</h2></div>
-            <p className="text-xs text-ink-muted mb-5">Periksa data sebelum QR digenerate. ID pohon akan dibuat otomatis oleh sistem.</p>
+            <div className="flex items-center gap-2 mb-5"><Eye size={18} className="text-brand"/><h2 className="font-semibold text-ink">Langkah 2 — Periksa &amp; Hitung</h2></div>
+            <p className="text-xs text-ink-muted mb-5">Periksa data Anda. ID pohon dibuat otomatis.</p>
             <div className="border border-line rounded-xl overflow-hidden mb-4">
               <div className="bg-forest-900 px-4 py-3 flex items-center justify-between">
-                <span className="font-mono-id text-gold-500 text-xs">ID akan di-generate otomatis</span>
-                <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${HEALTH_CHIP_ON_DARK[form.healthStatus]}`}>{t(`health_${form.healthStatus}`)}</span>
+                <span className="font-mono-id text-gold-500 text-xs">ID dibuat otomatis</span>
+                <span className={`text-xs print:text-[11px] font-semibold px-2 py-0.5 rounded-full ${HEALTH_CHIP_ON_DARK[form.healthStatus]}`}>{t(`health_${form.healthStatus}`)}</span>
               </div>
               <div className="p-4 space-y-3 text-sm">
                 {[
                   [Leaf,   "Jenis Pohon", form.species],
                   [User,   "Petani",      selectedFarmer?.name ?? form.farmerId],
                   [MapPin, "Koordinat",   `${Number(form.latitude).toFixed(5)}, ${Number(form.longitude).toFixed(5)}`],
-                  [Ruler,  "Dimensi",     `DBH ${form.dbhCm} cm · Tinggi ${form.heightM} m · ρ ${form.densityRho}`],
+                  [Ruler,  "Ukuran",      `Diameter ${form.dbhCm} cm · Tinggi ${form.heightM} m · Kepadatan ${form.densityRho}`],
                 ].map(([Icon, l, v]) => (
                   <div key={l} className="flex gap-2">
                     <span className="text-ink-faint text-xs w-32 shrink-0 flex items-center gap-1.5"><Icon size={12} className="shrink-0" />{l}</span>
@@ -642,26 +642,26 @@ export default function GenerateQrPage() {
             </div>
             {carbon&&(
               <div className="bg-surface-sub rounded-xl p-4 mb-4">
-                <div className="flex items-center gap-2 mb-3"><Calculator size={14} className="text-brand"/><p className="text-xs font-semibold text-ink uppercase tracking-wide">Rincian Kalkulasi Karbon</p></div>
+                <div className="flex items-center gap-2 mb-3"><Calculator size={14} className="text-brand"/><p className="text-xs font-semibold text-ink ">Rincian Hitungan Karbon</p></div>
                 <div className="space-y-2">
-                  {[["AGB",carbon.agbKg,"kg"],["BGB",carbon.bgbKg,"kg"],["Total Biomassa",carbon.tbKg,"kg"],["Stok Karbon",carbon.cKg,"kg C"]].map(([l,v,u])=>(
+                  {[["Biomassa atas tanah",carbon.agbKg,"kg"],["Biomassa akar",carbon.bgbKg,"kg"],["Total Biomassa",carbon.tbKg,"kg"],["Stok Karbon",carbon.cKg,"kg C"]].map(([l,v,u])=>(
                     <div key={l} className="flex justify-between"><span className="text-xs text-ink-muted">{l}</span><span className="text-xs font-semibold tabular">{fmt(v)} {u}</span></div>
                   ))}
                   <div className="pt-2 border-t border-line flex justify-between items-baseline">
                     <span className="text-xs font-bold text-ink">Total CO₂</span>
-                    <span className="text-base font-bold text-warn tabular">{fmt(carbon.co2EqKg)} kg CO₂e</span>
+                    <span className="text-base font-bold text-warn tabular">{fmt(carbon.co2EqKg)} kg CO₂</span>
                   </div>
                 </div>
-                <p className="text-[11px] text-ink-faint mt-3">AGB = 0.0673×(ρ×D²×H)^0.976 · BGB = AGB×0.26 · C = TB×0.5 · CO₂ = C×44/12</p>
+                <p className="text-xs print:text-[11px] text-ink-faint mt-3">AGB = 0.0673×(ρ×D²×H)^0.976 · BGB = AGB×0.26 · C = TB×0.5 · CO₂ = C×44/12</p>
               </div>
             )}
             {saveError&&<div className="mb-3 flex items-center gap-2 bg-bad-soft text-bad text-xs rounded-xl px-3 py-2.5"><AlertCircle size={13} className="shrink-0"/>{saveError}</div>}
             <div className="flex gap-3">
-              <button onClick={()=>setStep(0)} className="flex-1 flex items-center justify-center gap-2 bg-surface-sub hover:bg-surface-hover text-ink font-medium text-sm rounded-xl py-2.5 transition-colors"><ChevronLeft size={14}/>Kembali Edit</button>
+              <button onClick={()=>setStep(0)} className="flex-1 flex items-center justify-center gap-2 bg-surface-sub hover:bg-surface-hover text-ink font-medium text-sm rounded-xl py-2.5 transition-colors"><ChevronLeft size={14}/>Ubah Data</button>
               <button onClick={handleConfirmAndGenerate} disabled={saving}
                 className="flex-1 flex items-center justify-center gap-2 bg-forest-900 hover:bg-forest-800 disabled:opacity-60 text-cream-50 font-semibold text-sm rounded-xl py-2.5 transition-colors">
                 {saving?<span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"/>:<ChevronRight size={16}/>}
-                {saving?"Menyimpan...":"Simpan & Buat QR"}
+                {saving?"Menyimpan…":"Simpan & Buat QR"}
               </button>
             </div>
           </div>
@@ -670,8 +670,8 @@ export default function GenerateQrPage() {
         {/* STEP 2 */}
         {step===2&&(
           <div className="bg-surface rounded-2xl border border-line p-6 shadow-sm transition-colors">
-            <div className="flex items-center gap-2 mb-2 text-brand"><CheckCircle2 size={18}/><h2 className="font-semibold text-ink">QR Code Siap &amp; Tersimpan</h2></div>
-            <p className="text-xs text-ink-muted mb-6">Pohon berhasil disimpan ke database. QR code siap di-print dan ditempel ke batang pohon.</p>
+            <div className="flex items-center gap-2 mb-2 text-brand"><CheckCircle2 size={18}/><h2 className="font-semibold text-ink">Kode QR Siap &amp; Tersimpan</h2></div>
+            <p className="text-xs text-ink-muted mb-6">Pohon tersimpan. Cetak kode QR, lalu tempelkan di batang pohon.</p>
             <div ref={qrRef} className="print-area print-area--label flex flex-col items-center gap-4 py-8 px-6 bg-surface-sub rounded-2xl border border-line mb-5">
               <div className="flex items-center gap-2 mb-1"><Leaf size={14} className="text-ink"/><span className="text-xs font-semibold text-ink uppercase tracking-wider">Inventarisasi Pohon Karbon Giricahyo</span></div>
               <QRCodeSVG value={qrValue} size={220} fgColor="#15392e" bgColor="#f6f3ea" level="M" marginSize={2}/>
@@ -680,10 +680,10 @@ export default function GenerateQrPage() {
                 <p className="text-xs text-ink-muted">{form.species} · {selectedFarmer?.name}</p>
                 {carbon&&<p className="text-xs font-semibold text-brand">{fmt(carbon.co2EqKg)} kg CO₂e</p>}
               </div>
-              <p className="font-mono-id text-[11px] text-ink-faint break-all text-center max-w-xs">{qrValue}</p>
+              <p className="font-mono-id text-xs print:text-[11px] text-ink-faint break-all text-center max-w-xs">{qrValue}</p>
             </div>
             <div className="flex gap-3 mb-3 print:hidden">
-              <button onClick={handleDownload} className="flex-1 flex items-center justify-center gap-2 bg-brand hover:opacity-90 text-surface font-semibold text-sm rounded-xl py-2.5 transition-colors"><Download size={15}/>Unduh SVG</button>
+              <button onClick={handleDownload} className="flex-1 flex items-center justify-center gap-2 bg-brand hover:opacity-90 text-surface font-semibold text-sm rounded-xl py-2.5 transition-colors"><Download size={15}/>Unduh QR</button>
               {alamatSementara() && (
                 <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-warn/40 bg-warn-soft px-4 py-3 print:hidden">
                   <AlertTriangle size={16} className="mt-0.5 shrink-0 text-warn" />
@@ -697,9 +697,9 @@ export default function GenerateQrPage() {
                   </div>
                 </div>
               )}
-              <button onClick={()=>window.print()} className="flex-1 flex items-center justify-center gap-2 bg-forest-900 hover:bg-forest-800 text-cream-50 font-semibold text-sm rounded-xl py-2.5 transition-colors"><Printer size={15}/>Print Label</button>
+              <button onClick={()=>window.print()} className="flex-1 flex items-center justify-center gap-2 bg-forest-900 hover:bg-forest-800 text-cream-50 font-semibold text-sm rounded-xl py-2.5 transition-colors"><Printer size={15}/>Cetak Label</button>
             </div>
-            <Link to={`/pohon/${savedTreeId}`} className="block text-center w-full text-xs text-brand hover:opacity-80 font-medium mb-5 print:hidden">Lihat kartu identitas publik pohon ini →</Link>
+            <Link to={`/pohon/${savedTreeId}`} className="block text-center w-full text-xs text-brand hover:opacity-80 font-medium mb-5 print:hidden">Lihat Kartu Pohon →</Link>
             <button onClick={handleReset} className="w-full flex items-center justify-center gap-2 bg-surface-sub hover:bg-surface-hover text-ink font-medium text-sm rounded-xl py-2.5 transition-colors print:hidden"><RotateCcw size={14}/>Tambah Pohon Lain</button>
           </div>
         )}

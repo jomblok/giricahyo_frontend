@@ -178,7 +178,7 @@ export default function SearchPalette({ open, onClose }) {
               const Icon = GROUP_ICON[group.group] ?? FileText;
               return (
                 <div key={group.group} className="px-2 pb-1">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-ink-faint px-3 pt-2 pb-1">
+                  <p className="text-xs font-bold text-ink-faint px-3 pt-2 pb-1">
                     {t(`search_group_${group.group}`)}
                   </p>
                   {group.items.map((item) => {
@@ -198,10 +198,10 @@ export default function SearchPalette({ open, onClose }) {
                       >
                         <Icon size={15} className={active ? "text-brand-ink shrink-0" : "text-ink-faint shrink-0"} />
                         <span className="min-w-0 flex-1">
-                          <span className={`block text-[13px] font-semibold text-ink truncate ${item.mono ? "font-mono-id" : ""}`}>
+                          <span className={`block text-sm font-semibold text-ink truncate ${item.mono ? "font-mono-id" : ""}`}>
                             {item.label}
                           </span>
-                          <span className="block text-[11px] text-ink-faint truncate">{item.sub}</span>
+                          <span className="block text-xs text-ink-faint truncate">{item.sub}</span>
                         </span>
                         {active && <CornerDownLeft size={13} className="text-ink-faint shrink-0" />}
                       </button>
@@ -213,7 +213,7 @@ export default function SearchPalette({ open, onClose }) {
           )}
         </div>
 
-        <div className="flex items-center gap-4 px-4 py-2 border-t border-line text-[11px] text-ink-faint">
+        <div className="flex items-center gap-4 px-4 py-2 border-t border-line text-xs text-ink-faint">
           <span><kbd className="font-mono-id">↑↓</kbd> {t("search_nav_hint")}</span>
           <span><kbd className="font-mono-id">↵</kbd> {t("search_open_hint")}</span>
           <span className="ml-auto"><kbd className="font-mono-id">esc</kbd></span>

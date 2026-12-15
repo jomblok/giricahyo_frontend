@@ -45,7 +45,7 @@ export default function NotificationsBell() {
       >
         <Bell size={16} />
         {unreadCount > 0 && (
-          <span className="absolute top-1 right-1 min-w-[15px] h-[15px] px-1 rounded-full bg-bad text-[11px] font-bold text-surface flex items-center justify-center tabular">
+          <span className="absolute top-1 right-1 min-w-[15px] h-[15px] px-1 rounded-full bg-bad text-xs font-bold text-surface flex items-center justify-center tabular">
             {unreadCount}
           </span>
         )}
@@ -59,7 +59,7 @@ export default function NotificationsBell() {
               <button
                 type="button"
                 onClick={markAllRead}
-                className="text-[11px] font-semibold text-brand hover:underline inline-flex items-center gap-1"
+                className="text-xs font-semibold text-brand hover:underline inline-flex items-center gap-1"
               >
                 <Check size={12} />
                 {t("notif_mark_read")}
@@ -89,12 +89,12 @@ export default function NotificationsBell() {
                       <Icon size={14} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[13px] font-semibold text-ink flex items-center gap-2">
+                      <p className="text-sm font-semibold text-ink flex items-center gap-2">
                         {g.title ?? t(`notif_${g.id}`)}
                         <Badge tone={g.tone}>{g.count}</Badge>
                       </p>
-                      <p className="text-[11px] text-ink-muted mt-0.5">{g.desc ?? t(`notif_${g.id}_desc`)}</p>
-                      <p className="text-[11px] text-ink-faint mt-1 font-mono-id truncate">
+                      <p className="text-xs text-ink-muted mt-0.5">{g.desc ?? t(`notif_${g.id}_desc`)}</p>
+                      <p className="text-xs text-ink-faint mt-1 font-mono-id break-words">
                         {g.preview ?? (
                           g.trees.slice(0, 3).map((tr) => tr.id).join(" · ") +
                           (g.trees.length > 3 ? ` +${g.trees.length - 3}` : "")

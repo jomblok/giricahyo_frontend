@@ -53,12 +53,12 @@ export function CarbonEquivalents({ totalCo2, className = "" }) {
                 {formatNumber(totalCo2 / divide, decimals)}
                 {unitKey && <span className="text-xs font-medium text-ink-muted ml-1">{t(unitKey)}</span>}
               </p>
-              <p className="text-[11px] text-ink-muted mt-0.5 leading-snug">{t(key)}</p>
+              <p className="text-xs text-ink-muted mt-0.5 leading-snug">{t(key)}</p>
             </div>
           </div>
         ))}
       </div>
-      <p className="text-[11px] text-ink-faint mt-4">{t("equivalents_disclaimer")}</p>
+      <p className="text-xs text-ink-faint mt-4">{t("equivalents_disclaimer")}</p>
     </Card>
   );
 }

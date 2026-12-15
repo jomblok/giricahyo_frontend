@@ -133,7 +133,7 @@ function KartuLaporan({ laporan, onSelesai, bisaReview, t, toast }) {
       toast.success(res?.message ?? t("saved"));
       onSelesai();
     } catch (err) {
-      setGalat(err?.message ?? "Gagal menyimpan keputusan.");
+      setGalat(err?.message ?? "Keputusan belum tersimpan. Coba lagi.");
     } finally {
       setSibuk(false);
     }
@@ -161,9 +161,9 @@ function KartuLaporan({ laporan, onSelesai, bisaReview, t, toast }) {
           {pohonBaru ? (
             <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2.5 text-sm">
               <Baris label={t("species")} nilai={p.species} />
-              <Baris label="DBH" nilai={`${formatNumber(p.dbh_cm)} cm`} />
+              <Baris label="Diameter" nilai={`${formatNumber(p.dbh_cm)} cm`} />
               <Baris label={t("height")} nilai={`${formatNumber(p.height_m)} m`} />
-              <Baris label="ρ" nilai={p.density_rho ? formatNumber(p.density_rho) : "—"} />
+              <Baris label="Kepadatan kayu" nilai={p.density_rho ? formatNumber(p.density_rho) : "—"} />
               <Baris
                 label={<><MapPin size={11} className="inline" /> {t("coordinates")}</>}
                 nilai={`${Number(p.latitude).toFixed(5)}, ${Number(p.longitude).toFixed(5)}`}
@@ -259,7 +259,7 @@ function KartuLaporan({ laporan, onSelesai, bisaReview, t, toast }) {
 function Baris({ label, nilai }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[11px] uppercase tracking-wide text-ink-faint">{label}</dt>
+      <dt className="text-xs font-semibold text-ink-faint">{label}</dt>
       <dd className="truncate text-ink tabular-nums">{nilai}</dd>
     </div>
   );

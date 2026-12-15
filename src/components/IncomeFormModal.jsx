@@ -77,7 +77,7 @@ export default function IncomeFormModal({ income, onClose, onSuccess }) {
                 pun sudah terisi otomatis). Menaruh tanggal di depan berarti
                 meminta hal yang paling tidak perlu dipikirkan lebih dulu. */}
             <FormStep n={1} label={t("source")} wajib>
-              <input type="text" placeholder="Donor, hibah, Basic Carbon, Tree Adoption..." value={source}
+              <input type="text" placeholder="Mis. donor, hibah, Basic Carbon" value={source}
                 onChange={(e) => setSource(e.target.value)} maxLength={120} className={inputCls} />
             </FormStep>
 
@@ -88,11 +88,11 @@ export default function IncomeFormModal({ income, onClose, onSuccess }) {
             <FormStep n={3} label={t("amount_step_label")}>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] text-ink-faint mb-1">{t("qty")}</label>
+                  <label className="block text-xs text-ink-faint mb-1">{t("qty")}</label>
                   <input type="number" min="1" value={qty} onChange={(e) => setQty(e.target.value)} className={inputCls} />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-ink-faint mb-1">{t("unit_price_label")}</label>
+                  <label className="block text-xs text-ink-faint mb-1">{t("unit_price_label")}</label>
                   <input type="number" min="0" value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} className={inputCls} />
                 </div>
               </div>
@@ -107,7 +107,7 @@ export default function IncomeFormModal({ income, onClose, onSuccess }) {
             <button type="submit" disabled={loading}
               className="w-full flex items-center justify-center gap-2 bg-forest-900 hover:bg-forest-800 disabled:opacity-60 text-cream-50 font-semibold text-sm rounded-xl py-3 transition-colors">
               {loading && <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
-              {loading ? "Menyimpan..." : t("save")}
+              {loading ? "Menyimpan…" : t("save")}
             </button>
           </form>
         </div>

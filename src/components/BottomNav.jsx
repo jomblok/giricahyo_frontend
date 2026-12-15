@@ -33,7 +33,7 @@ export default function BottomNav() {
             onTouchStart={() => pramuat(item.to)}
             onMouseEnter={() => pramuat(item.to)}
             className={({ isActive }) =>
-              `flex-1 flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-14 text-[10px] font-medium transition-colors ${
+              `flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-2 min-h-14 text-xs font-medium transition-colors ${
                 isActive ? "text-brand-ink" : "text-ink-faint"
               }`
             }
@@ -41,7 +41,11 @@ export default function BottomNav() {
             {({ isActive }) => (
               <>
                 <item.icon size={19} strokeWidth={isActive ? 2.4 : 1.9} />
-                <span className="truncate max-w-full px-1">{t(item.key)}</span>
+                {/* Tanpa `truncate`: dengan teks 14px, "Pohon Dukungan" butuh ±95px sementara
+                    tiap kolom 93px. Label navigasi yang terpotong membuat pengguna
+                    menebak tujuannya — lebih baik membungkus dua baris. min-w-0 di
+                    tautan membuat keempat kolom tetap sama lebar. */}
+                <span className="max-w-full px-0.5 text-center leading-tight break-words">{t(item.key)}</span>
               </>
             )}
           </NavLink>

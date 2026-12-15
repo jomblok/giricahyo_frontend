@@ -81,7 +81,7 @@ function TreeMap({ height = 320, showControls = false }) {
           <button
             type="button"
             onClick={() => setStatusFilter("semua")}
-            className={`min-h-8 text-[11px] font-semibold px-2.5 py-1 rounded-lg border transition-colors ${
+            className={`min-h-8 text-xs font-semibold px-2.5 py-1 rounded-lg border transition-colors ${
               statusFilter === "semua"
                 ? "border-brand bg-brand-soft text-brand-ink"
                 : "border-line bg-surface-sub text-ink-muted hover:text-ink"
@@ -95,7 +95,7 @@ function TreeMap({ height = 320, showControls = false }) {
               type="button"
               onClick={() => setStatusFilter(s)}
               disabled={counts[s] === 0}
-              className={`min-h-8 inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-lg border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+              className={`min-h-8 inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                 statusFilter === s
                   ? "border-brand bg-brand-soft text-brand-ink"
                   : "border-line bg-surface-sub text-ink-muted hover:text-ink"
@@ -109,10 +109,10 @@ function TreeMap({ height = 320, showControls = false }) {
             <button
               type="button"
               onClick={() => setStatusFilter("buruk")}
-              className="ml-auto min-h-8 inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-bad-soft text-bad transition-colors hover:brightness-95"
+              className="ml-auto min-h-8 inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-bad-soft text-bad transition-colors hover:brightness-95"
             >
               <Crosshair size={12} />
-              {lang === "en" ? "Focus on critical trees" : "Fokus ke pohon kritis"}
+              {lang === "en" ? "Poor condition only" : "Hanya kondisi buruk"}
             </button>
           )}
         </div>
@@ -147,7 +147,7 @@ function TreeMap({ height = 320, showControls = false }) {
           dirinya, dan di layar sentuh tidak ada "sorot" untuk memunculkan
           tooltip — jadi penjelasannya harus tertulis. */}
       {points.length > 0 && (
-        <p className="px-3 py-2 border-t border-line text-[11px] leading-relaxed text-ink-muted">
+        <p className="px-3 py-2 border-t border-line text-xs leading-relaxed text-ink-muted">
           {t("map_legend")}
         </p>
       )}

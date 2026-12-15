@@ -68,7 +68,7 @@ export const ROLE_LABEL = {
   admin:  { id: "Koperasi GJR", en: "GJR Cooperative" },
   kopdes: { id: "Kopdes", en: "Village Coop" },
   farmer: { id: "Petani", en: "Farmer" },
-  buyer:  { id: "Buyer",  en: "Buyer"  },
+  buyer:  { id: "Pendukung", en: "Supporter" },
 };
 
 export const ROLE_TONE = {

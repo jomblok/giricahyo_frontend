@@ -71,9 +71,9 @@ async function bacaPesan(res) {
     const data = await res.json();
     const perKolom = data?.errors && typeof data.errors === "object" ? Object.values(data.errors).flat() : [];
     if (perKolom.length) return perKolom.join(" • ");
-    return data?.message || `Ditolak server (${res.status}).`;
+    return data?.message || `Ditolak server (kode ${res.status}).`;
   } catch {
-    return `Ditolak server (${res.status}).`;
+    return `Ditolak server (kode ${res.status}).`;
   }
 }
 

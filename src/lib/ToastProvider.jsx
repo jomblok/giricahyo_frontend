@@ -71,7 +71,7 @@ function Toast({ toast, onDismiss }) {
       className="gjr-toast-in pointer-events-auto flex items-start gap-2.5 bg-surface border border-line rounded-xl shadow-lg px-3.5 py-2.5 max-w-[min(22rem,calc(100vw-2rem))]"
     >
       <span className={`rounded-lg p-1.5 shrink-0 ${cls}`}><Icon size={14} /></span>
-      <p className="text-[13px] text-ink leading-snug min-w-0 flex-1">{toast.message}</p>
+      <p className="text-sm text-ink leading-snug min-w-0 flex-1">{toast.message}</p>
       <button
         type="button"
         onClick={() => onDismiss(toast.id)}

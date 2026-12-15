@@ -50,7 +50,7 @@ export default function MyAdoptedTreesCard() {
                 </div>
                 <div className="min-w-0 text-right">
                   <p className="truncate text-xs font-semibold text-ink">{a.buyer_name}</p>
-                  <p className="text-[11px] tabular-nums text-ink-faint">{formatDate(a.adopted_date)}</p>
+                  <p className="text-xs tabular-nums text-ink-faint">{formatDate(a.adopted_date)}</p>
                 </div>
                 {a.health_status && (
                   <HealthBadge status={a.health_status} label={t(`health_${a.health_status}`)} />

@@ -61,12 +61,12 @@ function FormPeriode({ onSimpan, onBatal, menyimpan }) {
 
       <div className="space-y-4">
         <FormStep n={1} label={t("cycle_name")} wajib>
-          <input className={kelasInput} value={f.name} onChange={isi("name")} placeholder="Pengukuran Semester 2 2026" />
+          <input className={kelasInput} value={f.name} onChange={isi("name")} placeholder="Mis. Ukur Semester 2 2026" />
         </FormStep>
 
         <FormStep n={2} label={t("cycle_period_code")} wajib>
           <input className={kelasInput} value={f.period} onChange={isi("period")} placeholder="2026-S2" />
-          <p className="mt-1.5 text-[11px] text-ink-faint">{t("cycle_period_hint")}</p>
+          <p className="mt-1.5 text-xs text-ink-faint">{t("cycle_period_hint")}</p>
         </FormStep>
 
         <FormStep n={3} label={`${t("cycle_starts")} — ${t("cycle_ends")}`} wajib>
@@ -203,7 +203,7 @@ export default function MeasurementCyclesPage() {
 
                     <BatangKemajuan persen={p.persen ?? 0} selesai={tuntas} />
 
-                    <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 text-[11px] text-ink-faint">
+                    <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 text-xs text-ink-faint">
                       <span className="tabular-nums">
                         {formatNumber(p.sudah ?? 0)} / {formatNumber(p.total ?? 0)} ·{" "}
                         <span className="font-semibold text-ink-muted">{formatNumber(p.persen ?? 0, 1)}%</span>

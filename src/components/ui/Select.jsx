@@ -253,7 +253,7 @@ export function Select({
                   >
                     <span className="min-w-0 flex-1 truncate">{o.label}</span>
                     {o.hint && (
-                      <span className={`shrink-0 text-[11px] tabular-nums ${dipilih ? "opacity-80" : "text-ink-faint"}`}>
+                      <span className={`shrink-0 text-xs tabular-nums ${dipilih ? "opacity-80" : "text-ink-faint"}`}>
                         {o.hint}
                       </span>
                     )}

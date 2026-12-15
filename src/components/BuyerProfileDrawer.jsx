@@ -18,7 +18,7 @@ function Stat({ icon: Icon, label, value }) {
     <div className="bg-surface-sub rounded-xl p-3">
       <div className="flex items-center gap-1.5 text-ink-faint mb-1">
         <Icon size={12} />
-        <span className="text-[11px] font-bold uppercase tracking-wider">{label}</span>
+        <span className="text-xs font-bold ">{label}</span>
       </div>
       <p className="text-lg font-bold text-ink tabular leading-tight">{value}</p>
     </div>
@@ -42,7 +42,7 @@ export default function BuyerProfileDrawer({ buyerId, onClose }) {
         <aside ref={panelRef} className="gjr-drawer-r relative w-full max-w-md bg-surface border-l border-line shadow-2xl flex flex-col">
           <div className="flex items-center justify-between gap-3 p-5 border-b border-line shrink-0">
             <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-ink-faint">
+              <p className="text-xs font-bold text-ink-faint">
                 {t("buyer_donor")}
               </p>
               <h3 className="font-bold text-ink truncate">{buyer?.name ?? buyerId}</h3>
@@ -67,7 +67,7 @@ export default function BuyerProfileDrawer({ buyerId, onClose }) {
                     <span className="truncate">{buyer.email}</span>
                   </p>
                 )}
-                <p className="font-mono-id text-[11px] text-ink-faint pt-1">{buyer?.id ?? buyerId}</p>
+                <p className="font-mono-id text-xs text-ink-faint pt-1">{buyer?.id ?? buyerId}</p>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
@@ -77,7 +77,7 @@ export default function BuyerProfileDrawer({ buyerId, onClose }) {
               </div>
 
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-ink-faint mb-2">
+                <p className="text-xs font-bold text-ink-faint mb-2">
                   {t("nav_my_support")}
                 </p>
                 {adoptions.length === 0 ? (
@@ -93,8 +93,8 @@ export default function BuyerProfileDrawer({ buyerId, onClose }) {
                           className="flex items-center justify-between gap-3 bg-surface-sub rounded-xl px-3 py-2.5"
                         >
                           <div className="min-w-0">
-                            <p className="font-mono-id text-[12px] font-bold text-ink">{tree.id ?? "—"}</p>
-                            <p className="text-[11px] text-ink-muted truncate">
+                            <p className="font-mono-id text-xs font-bold text-ink">{tree.id ?? "—"}</p>
+                            <p className="text-xs text-ink-muted truncate">
                               {tree.species ?? "—"}
                               {a.adopted_date ? ` · ${formatDate(a.adopted_date)}` : ""}
                             </p>

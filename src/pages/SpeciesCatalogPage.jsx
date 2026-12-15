@@ -27,7 +27,7 @@ const inputCls = (err) =>
 function Field({ label, hint, error, required, children }) {
   return (
     <div className="min-w-0">
-      <label className="block text-sm font-medium text-ink-muted mb-1.5 truncate">
+      <label className="block text-sm font-medium text-ink-muted mb-1.5 break-words">
         {label}
         {required && <span className="text-bad ml-0.5">*</span>}
       </label>
@@ -70,7 +70,7 @@ function AddSpeciesForm({ onSave, onCancel, saving, t, awal = null }) {
     // nama latin — nama latin dicetak di sertifikat pembeli.
     if (!form.scientific_name.trim()) e.scientific_name = "Nama latin wajib diisi";
     if (!form.density_rho || isNaN(form.density_rho) || Number(form.density_rho) < 0.1 || Number(form.density_rho) > 1.5)
-      e.density_rho = "Densitas kayu wajib 0.1 – 1.5";
+      e.density_rho = "Kepadatan kayu harus 0,1 – 1,5";
     return e;
   }
 
@@ -190,7 +190,7 @@ function SpeciesCard({ species, treeCount, co2TotalKg, t, onDelete, onEdit }) {
               ada — justru nama itu. Pemotongan menurun seperti ini sempat
               lolos dari audit, yang dulu hanya membandingkan lebar sehingga
               buta terhadap line-clamp; lihat pemeriksa "terpotong". */}
-          <h3 className="font-bold text-ink text-sm leading-tight line-clamp-3">{name}</h3>
+          <h3 className="font-bold text-ink text-sm leading-tight line-clamp-3 break-words">{name}</h3>
           {/* Ikut membungkus, dengan alasan yang lebih kuat lagi daripada
               nama umum di atas. Nama binomial adalah penanda PRESISI sebuah
               jenis: "Anacardium occidentale" yang terpotong jadi "Anacardium
@@ -241,7 +241,7 @@ function SpeciesCard({ species, treeCount, co2TotalKg, t, onDelete, onEdit }) {
 
       <div className="grid grid-cols-2 gap-2">
         <div className="bg-surface-sub rounded-xl p-2.5 border border-line">
-          <span className="text-[11px] text-ink-faint block mb-0.5">{t("species_wood_density")}</span>
+          <span className="text-xs text-ink-faint block mb-0.5">{t("species_wood_density")}</span>
           <span className="text-sm font-bold font-mono-id text-ink tabular">{formatNumber(rho, 2)} g/cm³</span>
           {/* Sumbernya ditulis TEPAT DI BAWAH angkanya, dan ketiadaannya
               ditandai jelas. Densitas tanpa rujukan bukan cacat kecil: ia
@@ -251,21 +251,21 @@ function SpeciesCard({ species, treeCount, co2TotalKg, t, onDelete, onEdit }) {
                 belum punya sumber rujukan — dipotong, peringatannya justru
                 yang hilang lebih dulu. Membungkus dua baris jauh lebih baik
                 daripada menyembunyikan separuh kalimatnya. */
-            className={`mt-1 block text-[11px] leading-tight ${sumber ? "text-ink-faint" : "text-warn"}`}
+            className={`mt-1 block text-xs leading-tight ${sumber ? "text-ink-faint" : "text-warn"}`}
             title={sumber || t("density_source_missing")}
           >
             {sumber || t("density_source_missing")}
           </span>
         </div>
         <div className="bg-surface-sub rounded-xl p-2.5 border border-line">
-          <span className="text-[11px] text-ink-faint block mb-0.5">{t("species_tree_count")}</span>
+          <span className="text-xs text-ink-faint block mb-0.5">{t("species_tree_count")}</span>
           <span className="text-sm font-bold text-ink tabular">{formatNumber(treeCount)}</span>
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5 text-[11px] text-good bg-good-soft rounded-lg px-2.5 py-2">
-        <Wind size={13} className="shrink-0" />
-        <span className="truncate">
+      <div className="flex items-start gap-1.5 text-xs text-good bg-good-soft rounded-lg px-2.5 py-2">
+        <Wind size={13} className="mt-0.5 shrink-0" />
+        <span className="min-w-0 break-words">
           {t("species_co2_total")}: <strong className="tabular">{formatNumber(co2TotalKg / 1000, 2)} ton</strong>
         </span>
       </div>
@@ -388,7 +388,7 @@ export default function SpeciesCatalogPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <StatCard icon={Leaf} label={t("species_catalog")} value={formatNumber((speciesList ?? []).length)} sub={`${identifiedCount} ${t("species_identified_suffix")}`} accent="sage" />
           <StatCard icon={TreePine} label={t("species_tree_count")} value={formatNumber(totalTreesTracked)} accent="forest" />
-          <StatCard icon={Wind} label={t("species_co2_total")} value={formatNumber(totalCo2Kg / 1000, 1)} suffix="ton CO₂e" accent="gold" />
+          <StatCard icon={Wind} label={t("species_co2_total")} value={formatNumber(totalCo2Kg / 1000, 1)} suffix="ton CO₂" accent="gold" />
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
@@ -463,11 +463,11 @@ export default function SpeciesCatalogPage() {
       {speciesToDelete && (
         <ConfirmDialog
           title={t("delete_species")}
-          message={`Hapus "${speciesToDelete.name}" dari katalog? Tindakan ini tidak bisa dibatalkan.`}
+          message={`Hapus "${speciesToDelete.name}" dari katalog? Tidak bisa dibatalkan.`}
           consequences={[
-            "Jenis ini belum dipakai pohon mana pun, jadi tidak ada data pohon yang terpengaruh.",
-            `Kerapatan kayu ρ ${formatNumber(speciesToDelete.density_rho, 2)} g/cm³ tidak lagi terisi otomatis di form Tambah Pohon.`,
-            "Bisa ditambahkan lagi kapan saja lewat tombol Tambah Jenis Pohon.",
+            "Belum ada pohon dengan jenis ini.",
+            `Kepadatan kayu ${formatNumber(speciesToDelete.density_rho, 2)} g/cm³ tidak lagi terisi otomatis di Tambah Pohon.`,
+            "Bisa ditambahkan lagi lewat Tambah Jenis Pohon.",
           ]}
           confirmLabel={t("delete")}
           cancelLabel={t("cancel")}

@@ -59,7 +59,7 @@ export default function KartuJenis({ jenis, aktif, onPilih }) {
                   boleh lewat tanpa keterangan: di sistem MRV, gambar tanpa
                   penanda akan dibaca sebagai dokumentasi lapangan. */}
               {gambar.sementara && (
-                <span className="pointer-events-none absolute right-1.5 top-1.5 rounded-full bg-ink/70 px-1.5 py-0.5 text-[11px] font-semibold text-surface">
+                <span className="pointer-events-none absolute right-1.5 top-1.5 rounded-full bg-ink/70 px-1.5 py-0.5 text-xs font-semibold text-surface">
                   {t("illustration")}
                 </span>
               )}
@@ -80,19 +80,19 @@ export default function KartuJenis({ jenis, aktif, onPilih }) {
                   "Anacardium occ…" kehilangan justru bagian yang
                   membedakannya dari kerabat semarganya. */}
               {j.latin && (
-                <p className="mt-0.5 break-words text-[11px] italic leading-tight text-ink-muted">
+                <p className="mt-0.5 break-words text-xs italic leading-tight text-ink-muted">
                   {j.latin}
                 </p>
               )}
 
-              <p className="mt-1.5 text-[11px] text-ink-muted">
+              <p className="mt-1.5 text-xs text-ink-muted">
                 <span className={`tabular-nums text-sm font-bold ${warna}`}>
                   {formatNumber(j.jumlah)}
                 </span>{" "}
                 {t("trees").toLowerCase()}
               </p>
 
-              <p className="mt-0.5 tabular-nums text-[11px] text-ink-muted">
+              <p className="mt-0.5 tabular-nums text-xs text-ink-muted">
                 {formatNumber(j.co2, 0)} kg CO₂
               </p>
             </div>
@@ -117,7 +117,7 @@ export default function KartuJenis({ jenis, aktif, onPilih }) {
         (lisensi null), jadi bagian ini hilang sendiri begitu seluruh foto
         diganti foto lapangan. */}
     {kredit.length > 0 && (
-      <details className="mt-2 text-[11px] text-ink-faint">
+      <details className="mt-2 text-xs text-ink-faint">
         <summary className="cursor-pointer list-none marker:hidden">
           <span className="underline decoration-dotted underline-offset-2">
             {t("photo_credit")} {kredit.length} {t("photo_credit_sources")}

@@ -37,7 +37,7 @@ export function useApi(fetcher, deps = []) {
       }
     } catch (e) {
       if (mountedRef.current) {
-        setError(e.message || "Gagal memuat data.");
+        setError(e.message || "Data belum bisa dimuat. Coba lagi.");
         setLoading(false);
       }
     }

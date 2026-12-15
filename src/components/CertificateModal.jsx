@@ -119,7 +119,7 @@ export default function CertificateModal({ isOpen, onClose, adoption }) {
 
               <div>
                 <p className="text-xs uppercase tracking-[0.3em] text-forest-700 font-sans font-bold">
-                  Giricahyo Carbon Offset Program
+                  Giricahyo Community Carbon Program
                 </p>
                 <h1 className="text-2xl md:text-4xl font-extrabold text-forest-950 mt-1 uppercase tracking-wider">
                   CERTIFICATE OF ADOPTION
@@ -154,19 +154,19 @@ export default function CertificateModal({ isOpen, onClose, adoption }) {
               {basicTier ? (
                 <div className="grid grid-cols-3 gap-4 max-w-md mx-auto my-6 bg-white/80 p-4 rounded-xl border border-cream-300 font-sans shadow-sm">
                   <div>
-                    <span className="text-[11px] text-forest-700/60 uppercase font-semibold block flex items-center justify-center gap-1">
+                    <span className="text-xs print:text-[11px] text-forest-700/60 uppercase font-semibold block flex items-center justify-center gap-1">
                       <Sprout size={11} />Tingkat
                     </span>
                     <span className="text-sm md:text-base font-extrabold text-forest-900">{basicTier.name}</span>
                   </div>
                   <div>
-                    <span className="text-[11px] text-forest-700/60 uppercase font-semibold block">Masa Berlaku</span>
+                    <span className="text-xs print:text-[11px] text-forest-700/60 uppercase font-semibold block">Masa Berlaku</span>
                     <span className="text-xs md:text-sm font-bold text-forest-900">
                       {formatDuration(basicTier.months, lang)}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[11px] text-forest-700/60 uppercase font-semibold block">Berlaku Hingga</span>
+                    <span className="text-xs print:text-[11px] text-forest-700/60 uppercase font-semibold block">Berlaku Hingga</span>
                     <span className="text-xs md:text-sm font-bold text-forest-900">
                       {lifecycle ? formatDate(lifecycle.expiresAt) : "—"}
                     </span>
@@ -193,7 +193,7 @@ export default function CertificateModal({ isOpen, onClose, adoption }) {
                       </span>],
                   ].map(([label, nilai]) => (
                     <div key={label} className="contents">
-                      <dt className="text-[11px] uppercase tracking-wide font-semibold text-forest-700/70 self-center">{label}</dt>
+                      <dt className="text-xs print:text-[11px] uppercase tracking-wide font-semibold text-forest-700/70 self-center">{label}</dt>
                       <dd>{nilai}</dd>
                     </div>
                   ))}
@@ -203,11 +203,11 @@ export default function CertificateModal({ isOpen, onClose, adoption }) {
               {/* Footer / Signatures & QR */}
               <div className="pt-6 border-t border-cream-300 flex items-center justify-between text-left font-sans text-xs">
                 <div className="space-y-1">
-                  <p className="text-[11px] uppercase text-forest-700/60 font-semibold">Diotorisasi Oleh:</p>
+                  <p className="text-xs print:text-[11px] uppercase text-forest-700/60 font-semibold">Diotorisasi Oleh:</p>
                   <div className="h-10 border-b border-forest-900 w-36 flex items-end pb-1 font-semibold italic text-forest-900">
                     Tim Karbon Giricahyo
                   </div>
-                  <p className="text-[11px] font-bold text-forest-900">Ketiga Pengelola Program</p>
+                  <p className="text-xs print:text-[11px] font-bold text-forest-900">Ketua Pengelola Program</p>
                 </div>
 
                 {/* QR Verification Code */}
@@ -218,7 +218,7 @@ export default function CertificateModal({ isOpen, onClose, adoption }) {
                     fgColor="#15392e"
                     bgColor="#FAF8F5"
                   />
-                  <span className="text-[11px] font-mono text-forest-700/60">Verifikasi QR</span>
+                  <span className="text-xs print:text-[11px] font-mono text-forest-700/60">Verifikasi QR</span>
                 </div>
               </div>
             </div>

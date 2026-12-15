@@ -161,7 +161,7 @@ function CarbonFundSection() {
           <span>{t("filter_carbon_fund")}</span>
         </div>
 
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
           <Select
             value={selectedMonth}
             onChange={(e) => setSelectedMonth(e.target.value)}
@@ -178,7 +178,7 @@ function CarbonFundSection() {
             options={[{ value: "", label: t("all_years") }, ...yearOptions.map((y) => ({ value: y, label: y }))]}
             ariaLabel={t("all_years")}
             size="sm"
-            className="w-32"
+            className="w-40"
           />
         </div>
       </Card>
@@ -206,7 +206,7 @@ function CarbonFundSection() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-[11px] uppercase tracking-wide text-ink-faint text-left border-b border-line">
+                    <tr className="text-xs font-semibold text-ink-faint text-left border-b border-line">
                       <th scope="col" className="py-2 px-2 font-semibold">{t("date")}</th>
                       <th scope="col" className="py-2 px-2 font-semibold">{t("source")}</th>
                       <th scope="col" className="py-2 px-2 font-semibold text-right">{t("qty")}</th>
@@ -248,7 +248,7 @@ function CarbonFundSection() {
                                   onClick={() => toggleRincian(g.kunci)}
                                   aria-expanded={terbuka}
                                   title={terbuka ? t("income_hide_entries") : t("income_show_entries")}
-                                  className="inline-flex items-center gap-1 rounded-lg px-1.5 py-1 text-[11px] text-ink-faint transition-colors hover:bg-brand-soft hover:text-brand-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
+                                  className="inline-flex items-center gap-1 rounded-lg px-1.5 py-1 text-xs text-ink-faint transition-colors hover:bg-brand-soft hover:text-brand-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
                                 >
                                   <ChevronDown
                                     size={12}
@@ -259,7 +259,7 @@ function CarbonFundSection() {
                               ) : satu.tree_adoption_id ? (
                                 <span
                                   title={t("income_locked_note")}
-                                  className="inline-flex items-center gap-1 text-[11px] text-ink-faint"
+                                  className="inline-flex items-center gap-1 text-xs text-ink-faint"
                                 >
                                   <FileCheck size={11} className="shrink-0" />
                                   {t("linked_to_certificate")}
@@ -348,7 +348,7 @@ function CarbonFundSection() {
                         border: "1px solid var(--line-strong)",
                         borderRadius: "8px",
                         color: "var(--ink)",
-                        fontSize: "12px",
+                        fontSize: "14px",
                       }}
                     />
                   </PieChart>
@@ -371,7 +371,7 @@ function CarbonFundSection() {
                         {/* Jumlah transaksi ikut ditulis: Rp 60.000 dari tiga
                             sertifikat kecil berbeda artinya dengan Rp 60.000
                             dari satu sertifikat besar. */}
-                        <span className="block text-[11px] tabular text-ink-faint">
+                        <span className="block text-xs tabular text-ink-faint">
                           {x.count}&times; &middot; {totalPaket > 0 ? Math.round((x.total / totalPaket) * 100) : 0}%
                         </span>
                       </div>
@@ -386,7 +386,7 @@ function CarbonFundSection() {
                     filter bulan/tahun diganti. */}
                 {distribution.length > 0 && (
                   <div className="mt-4 border-t border-line pt-3">
-                    <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-ink-faint">
+                    <p className="mb-2 text-xs font-bold text-ink-faint">
                       {t("fund_distribution")}
                     </p>
                     <div className="space-y-1.5">
@@ -423,17 +423,17 @@ function CarbonFundSection() {
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-surface-sub rounded-xl p-4">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-ink-faint mb-1">{t("total")}</p>
+                <p className="text-xs font-bold text-ink-faint mb-1">{t("total")}</p>
                 <p className="text-xl font-bold text-ink tabular">{formatRupiah(drillComponent.amount ?? 0)}</p>
               </div>
               <div className="bg-surface-sub rounded-xl p-4">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-ink-faint mb-1">{t("fund_distribution")}</p>
+                <p className="text-xs font-bold text-ink-faint mb-1">{t("fund_distribution")}</p>
                 <p className="text-xl font-bold text-ink tabular">{drillComponent.percentage}%</p>
               </div>
             </div>
 
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-ink-faint mb-2">
+              <p className="text-xs font-bold text-ink-faint mb-2">
                 {t("income_fund_records")}
               </p>
               {(incomeRows ?? []).length === 0 ? (
@@ -442,7 +442,7 @@ function CarbonFundSection() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm min-w-[420px]">
                     <thead>
-                      <tr className="text-[11px] uppercase tracking-wide text-ink-faint text-left border-b border-line">
+                      <tr className="text-xs font-semibold text-ink-faint text-left border-b border-line">
                         <th scope="col" className="py-2 px-2 font-semibold">{t("date")}</th>
                         <th scope="col" className="py-2 px-2 font-semibold">{t("source")}</th>
                         <th scope="col" className="py-2 px-2 font-semibold text-right">{t("total")}</th>
@@ -466,9 +466,8 @@ function CarbonFundSection() {
                   </table>
                 </div>
               )}
-              <p className="text-[11px] text-ink-faint mt-3">
-                Kolom terakhir adalah porsi tiap pemasukan yang jatuh ke komponen ini,
-                dihitung dari persentase distribusi yang berlaku.
+              <p className="text-xs text-ink-faint mt-3">
+                Kolom terakhir: bagian tiap pemasukan untuk komponen ini.
               </p>
             </div>
           </div>
@@ -487,7 +486,7 @@ function CarbonFundSection() {
         <ConfirmDialog
           title={t("delete_income")}
           message={`${incomeToDelete.source} — ${formatRupiah(incomeToDelete.total_amount ?? incomeToDelete.totalAmount ?? 0)}, ${formatDate(incomeToDelete.date)}.`}
-          consequences={["Total Carbon Fund dan porsi distribusinya ikut berkurang."]}
+          consequences={["Total Dana Karbon dan pembagiannya ikut berkurang."]}
           confirmLabel={t("delete")}
           cancelLabel={t("cancel")}
           loading={deletingIncome}

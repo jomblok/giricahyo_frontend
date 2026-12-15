@@ -66,7 +66,7 @@ function PhotoTimeline({ photos = [] }) {
 
         {/* Counter */}
         {photos.length > 1 && (
-          <span className="absolute bottom-2 right-2 text-[11px] bg-forest-950/70 text-cream-50 px-2 py-0.5 rounded-full font-semibold backdrop-blur-sm">
+          <span className="absolute bottom-2 right-2 text-xs bg-forest-950/70 text-cream-50 px-2 py-0.5 rounded-full font-semibold backdrop-blur-sm">
             {active + 1} / {photos.length}
           </span>
         )}
@@ -77,12 +77,12 @@ function PhotoTimeline({ photos = [] }) {
         {current.caption && (
           <p className="text-sm font-semibold text-ink">{current.caption}</p>
         )}
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-ink-muted">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
           {current.measurement_date && (
             <span className="inline-flex items-center gap-1"><Calendar size={11} />{formatDate(current.measurement_date)}</span>
           )}
           {current.dbh_cm && (
-            <span className="inline-flex items-center gap-1"><Ruler size={11} />DBH: {formatUkuran(current.dbh_cm)} cm</span>
+            <span className="inline-flex items-center gap-1"><Ruler size={11} />Diameter: {formatUkuran(current.dbh_cm)} cm</span>
           )}
           {current.height_m && (
             <span className="inline-flex items-center gap-1"><TreeDeciduous size={11} />Tinggi: {formatUkuran(current.height_m)} m</span>
@@ -166,7 +166,7 @@ export default function ScanResultModal({ treeId, role, onClose }) {
         {/* Header */}
         <div className="bg-forest-900 px-6 py-4 flex items-center justify-between shrink-0">
           <div>
-            <p className="text-[11px] text-cream-50/50 uppercase tracking-wider">Detail Pohon</p>
+            <p className="text-xs text-cream-50/50 font-semibold ">Detail Pohon</p>
             <p className="font-mono-id text-gold-400 text-base font-bold">{treeId}</p>
           </div>
           <button
@@ -213,16 +213,16 @@ export default function ScanResultModal({ treeId, role, onClose }) {
                 <div className="space-y-2">
                   {(role === "admin" || role === "kopdes" || role === "farmer") && (
                     <>
-                      <InfoRow icon={Wind}          label="CO₂ Diserap"   value={`${formatNumber(tree.co2_eq_kg ?? tree.co2EqKg, 2)} kg CO₂e`} />
-                      <InfoRow icon={TreeDeciduous} label="DBH / Tinggi"  value={`${formatUkuran(tree.dbh_cm ?? tree.dbhCm)} cm / ${formatUkuran(tree.height_m ?? tree.heightM)} m`} />
-                      <InfoRow icon={User}          label="Tgl. Tanam"    value={formatDate(tree.planted_date ?? tree.plantedDate)} />
+                      <InfoRow icon={Wind}          label="Serapan Karbon"   value={`${formatNumber(tree.co2_eq_kg ?? tree.co2EqKg, 2)} kg CO₂`} />
+                      <InfoRow icon={TreeDeciduous} label="Diameter / Tinggi"  value={`${formatUkuran(tree.dbh_cm ?? tree.dbhCm)} cm / ${formatUkuran(tree.height_m ?? tree.heightM)} m`} />
+                      <InfoRow icon={User}          label="Tanggal Tanam"    value={formatDate(tree.planted_date ?? tree.plantedDate)} />
                     </>
                   )}
                   {role === "buyer" && adoption && (
                     <>
-                      <InfoRow icon={Wind}        label="CO₂ Diserap"  value={`${formatNumber(tree.co2_eq_kg ?? tree.co2EqKg, 2)} kg CO₂e`} />
+                      <InfoRow icon={Wind}        label="Serapan Karbon"  value={`${formatNumber(tree.co2_eq_kg ?? tree.co2EqKg, 2)} kg CO₂`} />
                       <InfoRow icon={ShieldCheck} label="Sertifikat"   value={adoption.certificate_no} mono />
-                      <InfoRow icon={User}        label="Tgl. Adopsi"  value={formatDate(adoption.adopted_date)} />
+                      <InfoRow icon={User}        label="Tanggal Adopsi"  value={formatDate(adoption.adopted_date)} />
                     </>
                   )}
                 </div>
@@ -247,7 +247,7 @@ export default function ScanResultModal({ treeId, role, onClose }) {
                   <Camera size={16} className="text-brand shrink-0" />
                   <h3 className="font-semibold text-sm text-ink">Foto Perkembangan Pohon</h3>
                   {photos.length > 0 && (
-                    <span className="ml-auto text-[11px] bg-brand-soft text-brand-ink px-2 py-0.5 rounded-full font-semibold">
+                    <span className="ml-auto text-xs bg-brand-soft text-brand-ink px-2 py-0.5 rounded-full font-semibold">
                       {photos.length} foto
                     </span>
                   )}
@@ -300,13 +300,13 @@ function MiniMap({ lat, lng, label }) {
           href={gmapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[11px] text-brand hover:opacity-80 font-semibold underline underline-offset-2"
+          className="text-xs text-brand hover:opacity-80 font-semibold underline underline-offset-2"
         >
           Buka di Google Maps ↗
         </a>
       </div>
       {/* Koordinat */}
-      <p className="text-[11px] text-ink-faint font-mono px-0.5">
+      <p className="text-xs text-ink-faint font-mono px-0.5">
         {Number(lat).toFixed(6)}, {Number(lng).toFixed(6)}
       </p>
       {/* Peta embed */}
@@ -342,7 +342,7 @@ function InfoRow({ icon: Icon, label, value, mono }) {
     <div className="flex items-start gap-3 bg-surface-sub rounded-xl px-3.5 py-2.5">
       <Icon size={14} className="text-ink-faint shrink-0 mt-0.5" />
       <div>
-        <p className="text-[11px] uppercase tracking-wide text-ink-faint">{label}</p>
+        <p className="text-xs font-semibold text-ink-faint">{label}</p>
         <p className={`text-sm font-medium text-ink ${mono ? "font-mono-id" : ""}`}>{value ?? "—"}</p>
       </div>
     </div>
@@ -383,7 +383,7 @@ function HealthUpdater({ treeId, current, onUpdate }) {
 
   return (
     <div className="border-t border-line pt-4 space-y-3">
-      <p className="text-xs font-semibold text-ink-muted">Update Status Kesehatan</p>
+      <p className="text-xs font-semibold text-ink-muted">Ubah Kondisi</p>
       <div className="flex gap-2">
         {["baik", "sedang", "buruk"].map((s) => (
           <button key={s} onClick={() => setStatus(s)}
@@ -397,7 +397,7 @@ function HealthUpdater({ treeId, current, onUpdate }) {
       <button onClick={handleSave} disabled={saving || status === current}
         className="w-full flex items-center justify-center gap-2 bg-brand hover:opacity-90 disabled:opacity-50 text-surface font-semibold text-sm rounded-xl py-2.5 transition-colors">
         {saving && <Loader2 size={14} className="animate-spin" />}
-        {saving ? "Menyimpan..." : "Simpan Perubahan"}
+        {saving ? "Menyimpan…" : "Simpan Perubahan"}
       </button>
     </div>
   );
@@ -427,8 +427,8 @@ function QrCodeDisplay({ treeId }) {
     <div className="border-t border-line pt-4 space-y-3">
       <div className="flex items-center justify-between">
          <p className="text-xs font-semibold text-ink-muted">Kode QR Pohon</p>
-         <button onClick={handleDownload} className="text-[11px] flex items-center gap-1.5 text-brand hover:opacity-80 font-semibold bg-brand-soft transition-colors px-2.5 py-1.5 rounded-md">
-            <Download size={14} /> Download QR
+         <button onClick={handleDownload} className="text-xs flex items-center gap-1.5 text-brand hover:opacity-80 font-semibold bg-brand-soft transition-colors px-2.5 py-1.5 rounded-md">
+            <Download size={14} /> Unduh QR
          </button>
       </div>
       {/* Latar putih sengaja tetap, bukan token — QR code butuh kontras tinggi

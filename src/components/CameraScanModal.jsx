@@ -58,26 +58,24 @@ function friendlyError(err) {
   // bisa diperbaiki dari situ — dan membuatnya mengira perangkatnya rusak.
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
     return (
-      "Kamera butuh koneksi aman (HTTPS). Halaman ini dibuka lewat alamat biasa, " +
-      "jadi peramban menutup akses kamera — bukan karena izin, dan tidak bisa " +
-      "diaktifkan dari pengaturan. Buka lewat alamat https://, atau langsung di " +
-      "komputer lewat localhost."
+      "Kamera butuh koneksi aman. Buka aplikasi lewat alamat https://, " +
+      "atau langsung di komputer lewat localhost."
     );
   }
 
   if (msg.includes("notallowed") || msg.includes("permission denied")) {
-    return "Izin kamera ditolak. Klik ikon kunci/kamera di address bar browser → pilih 'Izinkan' → tutup modal dan coba lagi.";
+    return "Izin kamera ditolak. Ketuk ikon kunci di kolom alamat, pilih Izinkan, lalu coba lagi.";
   }
   if (msg.includes("notfound") || msg.includes("device not found") || msg.includes("no cameras")) {
-    return "Kamera tidak ditemukan di perangkat ini. Pastikan kamera terpasang dan tidak digunakan aplikasi lain.";
+    return "Kamera tidak ditemukan. Pastikan kamera terpasang dan tidak dipakai aplikasi lain.";
   }
   if (msg.includes("notreadable") || msg.includes("could not start video")) {
-    return "Kamera sedang dipakai aplikasi lain (misal: Zoom, Teams, atau tab browser lain). Tutup aplikasi tersebut, lalu coba lagi.";
+    return "Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu, lalu coba lagi.";
   }
   if (msg.includes("overconstrained") || msg.includes("constraint")) {
-    return "Konfigurasi kamera tidak didukung perangkat ini. Coba klik Coba Lagi.";
+    return "Kamera ini tidak didukung. Tekan Coba Lagi.";
   }
-  return "Tidak bisa membuka kamera. Pastikan izin kamera sudah diberikan di browser.";
+  return "Kamera tidak bisa dibuka. Pastikan izin kamera sudah diberikan.";
 }
 
 /**
@@ -400,11 +398,11 @@ export default function CameraScanModal({ onResult, onClose }) {
               <ScanLine size={14} className="text-gold-400" />
             </div>
             <div>
-              <p className="text-sm font-semibold leading-tight">Scan Barcode Pohon</p>
-              <p className="text-[11px] text-cream-50/75 leading-tight mt-0.5">
-                {phase === "starting" && "Menginisialisasi kamera…"}
-                {phase === "scanning" && "Kamera aktif — arahkan ke QR code"}
-                {phase === "error"    && "Kamera tidak dapat diakses"}
+              <p className="text-sm font-semibold leading-tight">Pindai Kode Pohon</p>
+              <p className="text-xs text-cream-50/75 leading-tight mt-0.5">
+                {phase === "starting" && "Menyiapkan kamera…"}
+                {phase === "scanning" && "Arahkan kamera ke kode QR"}
+                {phase === "error"    && "Kamera tidak bisa dibuka"}
               </p>
             </div>
           </div>
@@ -419,8 +417,8 @@ export default function CameraScanModal({ onResult, onClose }) {
 
         <div className="p-5 overflow-y-auto">
           <p className="text-xs text-ink-muted mb-3 leading-relaxed">
-            Arahkan kamera ke QR code yang tertempel pada pohon.
-            Browser akan meminta izin akses kamera saat pertama kali.
+            Arahkan kamera ke kode QR di batang pohon.
+            Izinkan akses kamera jika diminta.
           </p>
 
           {/* ── Area kamera ──────────────────────────────────────────────── */}
@@ -464,7 +462,7 @@ export default function CameraScanModal({ onResult, onClose }) {
                     strokeWidth={1.5}
                   />
                 </div>
-                <p className="text-cream-50/50 text-xs">Memulai kamera…</p>
+                <p className="text-cream-50/50 text-xs">Menyiapkan kamera…</p>
               </div>
             )}
 
@@ -550,7 +548,7 @@ export default function CameraScanModal({ onResult, onClose }) {
                 className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-medium text-ink-muted bg-surface-sub hover:bg-surface-hover transition-colors border border-line"
               >
                 <SwitchCamera size={13} />
-                Balik Kamera
+                Putar Kamera
               </button>
             )}
             <button

@@ -41,7 +41,7 @@ export default function CertificateExpiryCard({ bisaPerpanjang = false, days = 9
       toast.success(res?.message ?? t("renew_success"));
       refetch();
     } catch (err) {
-      toast.error(err?.message ?? "Perpanjangan gagal.");
+      toast.error(err?.message ?? "Belum diperpanjang. Coba lagi.");
     } finally {
       setSibukId(null);
     }
@@ -97,7 +97,7 @@ export default function CertificateExpiryCard({ bisaPerpanjang = false, days = 9
                     </div>
 
                     <div className="text-right">
-                      <p className="text-[11px] uppercase tracking-wide text-ink-faint">
+                      <p className="text-xs font-semibold text-ink-faint">
                         {t("expires_on")}
                       </p>
                       <p className="text-sm tabular-nums text-ink">{formatDate(a.expires_at)}</p>

@@ -55,7 +55,7 @@ export default function MyCertificatesSheetPage() {
                 <p className="mt-0.5 text-xs text-ink-muted">
                   {data?.buyer?.name ?? "—"} · {t("printed_on")} {formatDate(new Date().toISOString())}
                 </p>
-                <p className="mt-0.5 text-[11px] text-ink-faint">
+                <p className="mt-0.5 text-xs print:text-[11px] text-ink-faint">
                   Koperasi Griya Jati Rasa · Desa Giricahyo, Purwosari, Gunungkidul
                 </p>
               </header>
@@ -63,7 +63,7 @@ export default function MyCertificatesSheetPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-line text-[11px] uppercase tracking-wide text-ink-faint">
+                    <tr className="border-b border-line text-xs print:text-[11px] uppercase tracking-wide text-ink-faint">
                       <th className="py-2 pr-3 font-semibold">{t("certificate_no")}</th>
                       <th className="py-2 pr-3 font-semibold">{t("tree_id")}</th>
                       <th className="py-2 pr-3 font-semibold">{t("adoption_package")}</th>
@@ -75,8 +75,8 @@ export default function MyCertificatesSheetPage() {
                   <tbody className="divide-y divide-line">
                     {adopsi.map((a) => (
                       <tr key={a.certificate_no ?? a.id}>
-                        <td className="py-2 pr-3 font-mono-id text-[11px] text-brand">{a.certificate_no ?? "—"}</td>
-                        <td className="py-2 pr-3 font-mono-id text-[11px] text-ink">{a.tree_id ?? "—"}</td>
+                        <td className="py-2 pr-3 font-mono-id text-xs print:text-[11px] text-brand">{a.certificate_no ?? "—"}</td>
+                        <td className="py-2 pr-3 font-mono-id text-xs print:text-[11px] text-ink">{a.tree_id ?? "—"}</td>
                         <td className="py-2 pr-3 text-ink">{labelPaketAdopsi(a.package_name, a.package_tier)}</td>
                         <td className="py-2 pr-3 whitespace-nowrap text-ink-muted">{formatDate(a.adopted_date)}</td>
                         <td className="py-2 pr-3 text-right tabular-nums text-ink">
@@ -103,7 +103,7 @@ export default function MyCertificatesSheetPage() {
               {/* Keterangan metodologi ikut tercetak. Lembar yang dilampirkan ke
                   laporan CSR dibaca orang yang tidak membuka aplikasi ini, dan
                   angka karbon tanpa rumusnya adalah klaim tanpa dasar. */}
-              <p className="mt-4 border-t border-line pt-3 text-[11px] leading-relaxed text-ink-faint">
+              <p className="mt-4 border-t border-line pt-3 text-xs print:text-[11px] leading-relaxed text-ink-faint">
                 {t("sheet_methodology")}
               </p>
             </Card>

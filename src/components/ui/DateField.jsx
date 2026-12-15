@@ -507,7 +507,7 @@ export default function DateField({
                   {HARI[lang].map((h) => (
                     <div
                       key={h}
-                      className="flex h-7 items-center justify-center text-[11px] font-semibold uppercase tracking-wide text-ink-faint"
+                      className="flex h-7 items-center justify-center text-xs font-semibold uppercase tracking-wide text-ink-faint"
                     >
                       {h}
                     </div>

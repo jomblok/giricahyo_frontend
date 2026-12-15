@@ -28,15 +28,15 @@ export default function NotFoundPage() {
         <p className="font-mono-id text-5xl font-bold text-ink-faint mb-3 tabular">404</p>
 
         <h1 className="text-lg font-bold text-ink mb-2">
-          {id ? "Halaman ini tidak ada" : "This page doesn't exist"}
+          {id ? "Halaman tidak ditemukan" : "This page doesn't exist"}
         </h1>
         <p className="text-sm text-ink-muted leading-relaxed">
           {id
-            ? "Alamat yang kamu buka tidak cocok dengan halaman mana pun."
+            ? "Alamat yang Anda buka tidak ada. Periksa lagi alamatnya."
             : "The address you opened doesn't match any page."}
         </p>
 
-        <p className="mt-3 inline-block font-mono-id text-[11px] text-ink-faint bg-surface-sub border border-line rounded-lg px-2.5 py-1 max-w-full truncate">
+        <p className="mt-3 inline-block font-mono-id text-xs text-ink-faint bg-surface-sub border border-line rounded-lg px-2.5 py-1 max-w-full truncate">
           {pathname}
         </p>
 
@@ -46,7 +46,7 @@ export default function NotFoundPage() {
             className="inline-flex items-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl bg-brand text-surface hover:opacity-90 transition-opacity"
           >
             <ArrowLeft size={15} />
-            {id ? "Kembali ke Dashboard" : "Back to Dashboard"}
+            {id ? "Ke Ringkasan" : "Back to Overview"}
           </Link>
         </div>
       </div>

@@ -7,7 +7,7 @@ function MiniStat({ icon: Icon, value, label, accent }) {
     <div className="bg-surface-sub rounded-xl p-4 text-center transition-colors">
       <Icon size={18} className={`${accent} mx-auto mb-1.5`} />
       <p className="text-2xl font-bold text-ink tabular">{value}</p>
-      <p className="text-[11px] text-ink-faint">{label}</p>
+      <p className="text-xs text-ink-faint">{label}</p>
     </div>
   );
 }
@@ -33,7 +33,7 @@ export default function SupportSummaryCard({ totalCertificates = 0, totalBuyers 
         />
       </div>
       <div className="flex-1" />
-      <p className="text-[11px] text-ink-faint mt-4">
+      <p className="text-xs text-ink-faint mt-4">
         {t("manage_certificates_text")}{" "}
         <span className="font-medium text-ink-muted">{t("manage_certificates_menu")}</span>{" "}
         {t("above_text")}

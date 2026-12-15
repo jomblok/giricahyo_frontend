@@ -48,7 +48,7 @@ export const ANIMASI_SERI = {
 };
 
 export const AXIS_PROPS = {
-  tick: { fontSize: 11, fill: CHART.axis },
+  tick: { fontSize: 13, fill: CHART.axis },
   axisLine: false,
   tickLine: false,
 };

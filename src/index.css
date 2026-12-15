@@ -93,6 +93,24 @@
      memakai .gjr-display; kalau keduanya nanti ingin serif kembali, cukup
      kembalikan baris ini dan pakai kelas tersendiri di sana. */
   --font-display: "Work Sans", "Inter", system-ui, sans-serif;
+
+  /* SKALA TEKS RAMAH LANSIA. Pengguna utama aplikasi ini orang tua (petani,
+     pengurus koperasi desa), jadi tiga ukuran terkecil dinaikkan SATU anak
+     tangga dari bawaan Tailwind (12 / 14 / 16px):
+       text-xs   0,875rem = 14px  (bawaan 12px; juga menampung semua ukuran
+                                   arbitrer 8-12px yang dulu tersebar)
+       text-sm   1rem     = 16px  (bawaan 14px; menampung 12,5-13px)
+       text-base 1,125rem = 18px  (bawaan 16px)
+     text-lg dan di atasnya TIDAK diubah (judul sudah cukup besar), sehingga
+     text-base kini sama besar dengan text-lg; judul dibedakan oleh bobotnya.
+     Tinggi baris dilonggarkan ke ~1,45-1,55 supaya baris tidak berdempet.
+     Ukuran CETAK dikembalikan ke nilai lama di blok @media print di bawah. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.125rem;
+  --text-base--line-height: 1.55;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -110,14 +128,16 @@
   --line-strong:   #e4dcc8;   /* border yang lebih tegas  */
 
   --ink:           #0e2a21;   /* teks utama               */
-  --ink-muted:     #4c6156;   /* teks sekunder            */
-  /* Digelapkan dari #7d8d84. Nilai lama hanya mencapai rasio 3,49 di atas
-     --surface dan 3,15 di atas --surface-sub — dua-duanya di bawah ambang
-     WCAG AA 4,5 untuk teks biasa, dan token ini dipakai justru untuk teks
-     TERKECIL di aplikasi (label 9-11px). Nilai baru terukur 5,30 di atas
-     putih dan 4,78 di atas krem, dan tetap lebih terang dari --ink-muted
-     sehingga urutan hierarkinya tidak berubah. */
-  --ink-faint:     #5f6f66;   /* label, keterangan kecil  */
+  /* Digelapkan dari #4c6156 (6,66 di atas --surface) untuk pengguna lansia:
+     kini 8,39 di atas putih, 7,56 di atas krem, 7,12 di atas --surface-hover
+     — di atas ambang AAA 7. */
+  --ink-muted:     #3e5247;   /* teks sekunder            */
+  /* Dua kali digelapkan. Mula-mula #7d8d84 (3,49 di atas putih — gagal AA),
+     lalu #5f6f66 (5,30 putih / 4,78 krem / 4,51 hover / 4,38 --line, pas di
+     batas AA). Sekarang #4a5c52: 7,13 di atas putih, 6,43 di atas krem,
+     6,05 di atas --surface-hover, 5,78 di atas --brand-soft. Tetap lebih
+     terang dari --ink-muted (hierarki tidak berubah). */
+  --ink-faint:     #4a5c52;   /* label, keterangan kecil  */
 
   --brand:         #2f6e51;   /* aksen utama (sage-600)   */
 
@@ -153,7 +173,7 @@
   --chart-4:       #275c49;
   --chart-5:       #a43828;
   --chart-grid:    #efe9d8;
-  --chart-axis:    #7d8d84;
+  --chart-axis:    #4a5c52;
 
   /* ── Warna aksen per jenis pohon ───────────────────────────────────────
      Mengikuti rancangan PKM, yang memberi tiap jenis warna sendiri sehingga
@@ -187,8 +207,11 @@ html.dark {
   --line-strong:   #275c49;
 
   --ink:           #f6f3ea;
-  --ink-muted:     #b6c4ba;
-  --ink-faint:     #8ba093;
+  /* Dicerahkan untuk lansia. Rasio di atas --surface / --ground / --surface-hover:
+     muted #b6c4ba -> #c8d4cb  (7,00/8,45/5,53 -> 8,29/10,01/6,56)
+     faint #8ba093 -> #a9bbb0  (4,56/5,50/3,60 -> 6,29/7,60/4,97) */
+  --ink-muted:     #c8d4cb;
+  --ink-faint:     #a9bbb0;
 
   --brand:         #6aab82;
   --brand-soft:    #1a3d2a;
@@ -211,7 +234,7 @@ html.dark {
   --chart-4:       #3f8862;
   --chart-5:       #c4503e;
   --chart-grid:    #1d4a3b;
-  --chart-axis:    #8ba093;
+  --chart-axis:    #a9bbb0;
 
   /* Versi terang untuk tema gelap — lihat catatan di blok terang.
      Rasio terendah 6,37 di atas latar kartu gelap. */
@@ -286,32 +309,9 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* ───────────────────────────────────────────────────────────────────────────
-   TEKS 10px DINAIKKAN DI LAYAR KECIL
-
-   Diukur di seluruh aplikasi pada lebar 375px: 537 dari 541 teks di bawah
-   11px berasal dari SATU kelas, `text-[10px]`, yang dipakai 110 kali di 37
-   berkas untuk label, kode ID, dan keterangan kecil.
-
-   10px masih wajar di layar besar dengan jarak baca 50-60 cm. Di ponsel yang
-   dipegang sambil berdiri di kebun, di bawah sinar matahari, oleh pengurus
-   yang mungkin sudah berumur, ia terlalu kecil.
-
-   DIPASANG DI SINI, BUKAN DICARI-GANTI DI 37 BERKAS. Alasannya niatnya
-   memang spesifik layar: ukurannya tidak salah, hanya tidak cocok untuk
-   lebar ini. Satu aturan bermedia menyatakan persis itu, dan membiarkan
-   kerapatan tampilan desktop apa adanya. Kalau suatu saat 10px memang perlu
-   dipertahankan di satu tempat tertentu, tempat itu yang diberi pengecualian
-   — bukan aturan ini yang dihapus.
-
-   Tidak menyentuh blok cetak: tidak satu pun dari 110 kejadian itu berada di
-   dalam varian `print:`, jadi hasil cetak tidak berubah. */
-@media (max-width: 640px) {
-  .text-\[10px\],
-  .text-\[9px\] {
-    font-size: 11px;
-  }
-}
+/* (Aturan lama yang menaikkan text-[10px]/text-[9px] ke 11px di layar <=640px
+   DIHAPUS: kelas arbitrer 8-12px sudah tidak dipakai lagi — semuanya kini
+   text-xs, yang bernilai 14px di semua lebar layar lewat --text-xs di @theme.) */
 
 /* Fokus keyboard yang terlihat di seluruh aplikasi. */
 :focus-visible {
@@ -523,6 +523,8 @@ html.dark .leaflet-tile-pane {
 .leaflet-control-attribution {
   background: color-mix(in srgb, var(--surface) 82%, transparent);
   color: var(--ink-faint);
+  /* Atribusi OSM: 10px sengaja dipertahankan — wajib tampil, tapi tidak boleh
+     menutupi peta (Fase A: dikecualikan dari kenaikan ukuran). */
   font-size: 10px;
   border-radius: 8px 0 0 0;
 }
@@ -609,6 +611,22 @@ html.presenting body {
   @page sertifikat { size: A4 landscape; margin: 0; }
 }
 
+/* Ukuran cetak TETAP. Skala teks ramah-lansia di @theme (14/16/18px) hanya
+   untuk layar; sertifikat, label QR dan laporan cetak dirancang di skala
+   Tailwind bawaan (12/14/16px), jadi saat mencetak ketiga token dikembalikan.
+   Elemen yang dulu ber-ukuran arbitrer 11px di area cetak diberi
+   `print:text-[11px]` di JSX supaya ukurannya juga tidak bergeser. */
+@media print {
+  :root {
+    --text-xs: 0.75rem;
+    --text-xs--line-height: calc(1 / 0.75);
+    --text-sm: 0.875rem;
+    --text-sm--line-height: calc(1.25 / 0.875);
+    --text-base: 1rem;
+    --text-base--line-height: calc(1.5 / 1);
+  }
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════
    5. GELEMBUNG CLUSTER PETA
    Digambar lewat L.divIcon di ClusteredTreeMarkers.jsx, jadi kelasnya harus
@@ -630,7 +648,7 @@ html.presenting body {
   background: color-mix(in srgb, var(--c) 55%, #0e2a21);
   color: #fff;
   font-family: var(--font-sans);
-  font-size: 12px;
+  font-size: 12px;               /* badge peta: sengaja tetap 12px (Fase A) — dikunci ke ukuran gelembung */
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   border: 2px solid var(--surface);

@@ -115,7 +115,7 @@ export function DataTable({
       <div className="overflow-x-auto overflow-y-auto max-h-[70vh] -mx-1">
         <table className="w-full text-sm" style={{ minWidth }}>
           <thead className="sticky top-0 z-10 bg-surface">
-            <tr className="text-[11px] uppercase tracking-wide text-ink-faint text-left border-b border-line">
+            <tr className="text-xs font-semibold text-ink-faint text-left border-b border-line">
               {visibleColumns.map((c) => {
                 const active = sort?.key === c.key;
                 const Arrow = !active ? ChevronsUpDown : sort.dir === "asc" ? ArrowUp : ArrowDown;
@@ -131,7 +131,7 @@ export function DataTable({
                         type="button"
                         onClick={() => toggleSort(c.key)}
                         title={`${t("sort_by")}: ${c.header}`}
-                        className={`inline-flex items-center gap-1 uppercase tracking-wide font-semibold transition-colors hover:text-ink ${
+                        className={`inline-flex items-center gap-1 font-semibold transition-colors hover:text-ink ${
                           active ? "text-ink" : ""
                         } ${c.align === "right" ? "flex-row-reverse" : ""}`}
                       >
@@ -173,7 +173,7 @@ export function DataTable({
 
       {/* Kaki tabel: jumlah baris, ekspor, dan navigasi halaman */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <p className="text-[11px] text-ink-faint tabular">
+        <p className="text-xs text-ink-faint tabular">
           {t("showing_rows")} {sorted.length === 0 ? 0 : safePage * pageSize + 1}–
           {Math.min((safePage + 1) * pageSize, sorted.length)} {t("of")} {sorted.length}
         </p>
@@ -228,7 +228,7 @@ export function DataTable({
             <div className="flex items-center gap-1">
               <IconButton icon={ChevronLeft} label={t("prev_page")} size="sm" variant="secondary"
                           onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={safePage === 0} />
-              <span className="text-[11px] text-ink-muted tabular px-1.5">
+              <span className="text-xs text-ink-muted tabular px-1.5">
                 {safePage + 1} / {pageCount}
               </span>
               <IconButton icon={ChevronRight} label={t("next_page")} size="sm" variant="secondary"

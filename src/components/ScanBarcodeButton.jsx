@@ -25,8 +25,8 @@ export default function ScanBarcodeButton() {
       <button
         id="btn-scan-barcode"
         onClick={() => setCameraOpen(true)}
-        title="Scan Barcode"
-        aria-label="Scan Barcode"
+        title="Pindai QR"
+        aria-label="Pindai QR"
         // Teksnya disembunyikan di layar ponsel. Dengan label, tombol ini
         // memakan 107px dari 375px yang tersedia — hampir sepertiga topbar —
         // dan mendorong judul halaman serta tombol Keluar keluar layar.
@@ -34,7 +34,7 @@ export default function ScanBarcodeButton() {
         className="flex items-center gap-2 bg-gold-500 hover:bg-gold-600 active:scale-95 text-forest-950 text-sm font-semibold rounded-lg px-2.5 xl:px-3.5 py-2 transition-all duration-150"
       >
         <ScanLine size={15} className="shrink-0" />
-        <span className="hidden xl:inline">Scan Barcode</span>
+        <span className="hidden xl:inline">Pindai QR</span>
       </button>
 
       {/* Modal kamera — hanya di-mount saat dibutuhkan supaya kamera

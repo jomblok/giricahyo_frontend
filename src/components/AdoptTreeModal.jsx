@@ -141,7 +141,7 @@ export default function AdoptTreeModal({ isOpen, onClose, tree, onAdopted }) {
 
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-[11px] uppercase tracking-wide text-ink-faint">
+                <p className="text-xs font-semibold text-ink-faint">
                   {t("total_payment")}
                 </p>
                 <p className="text-xl font-bold tabular-nums text-warn">

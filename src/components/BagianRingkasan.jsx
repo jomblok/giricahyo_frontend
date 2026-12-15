@@ -42,7 +42,7 @@ export default function BagianRingkasan({ judul, keterangan, children }) {
         onClick={() => setBuka((b) => !b)}
         className="flex w-full items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-left transition-colors hover:bg-surface-hover"
       >
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">{judul}</h2>
+        <h2 className="text-xs font-semibold text-ink-muted">{judul}</h2>
         <ChevronDown
           size={18}
           className={`shrink-0 text-ink-faint transition-transform ${buka ? "rotate-180" : ""}`}

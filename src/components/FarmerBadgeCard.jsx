@@ -41,7 +41,7 @@ export default function FarmerBadgeCard({ farmerId, farmerName }) {
         <User size={15} className="shrink-0 text-brand" />
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-semibold text-ink">{t("supported_by_farmer")}</span>
-          <span className="block truncate text-[11px] text-ink-muted">{farmerName ?? farmerId}</span>
+          <span className="block truncate text-xs text-ink-muted">{farmerName ?? farmerId}</span>
         </span>
         {buka ? <ChevronUp size={15} className="text-ink-faint" /> : <ChevronDown size={15} className="text-ink-faint" />}
       </button>
@@ -53,7 +53,7 @@ export default function FarmerBadgeCard({ farmerId, farmerName }) {
               <div className="rounded-xl bg-surface p-3.5">
                 <p className="text-sm font-semibold text-ink">{data.name}</p>
                 {[data.group_coop, data.address].some(Boolean) && (
-                  <p className="mt-0.5 text-[11px] text-ink-muted">
+                  <p className="mt-0.5 text-xs text-ink-muted">
                     {[data.group_coop, data.address].filter(Boolean).join(" \u00b7 ")}
                   </p>
                 )}
@@ -67,7 +67,7 @@ export default function FarmerBadgeCard({ farmerId, farmerName }) {
                     <div key={label} className="rounded-lg bg-surface-sub p-2 text-center">
                       <Icon size={13} className="mx-auto mb-1 text-ink-faint" />
                       <p className="text-sm font-bold tabular-nums text-ink">{value}</p>
-                      <p className="text-[11px] leading-tight text-ink-faint">{label}</p>
+                      <p className="text-xs leading-tight text-ink-faint">{label}</p>
                     </div>
                   ))}
                 </div>

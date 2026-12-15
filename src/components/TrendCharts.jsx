@@ -58,7 +58,7 @@ function YearDrilldown({ year, onClose }) {
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[560px]">
               <thead>
-                <tr className="text-[11px] uppercase tracking-wide text-ink-faint text-left border-b border-line">
+                <tr className="text-xs font-semibold text-ink-faint text-left border-b border-line">
                   <th scope="col" className="py-2 px-3 font-semibold">{t("tree_id")}</th>
                   <th scope="col" className="py-2 px-3 font-semibold">{t("species")}</th>
                   <th scope="col" className="py-2 px-3 font-semibold">{t("farmer")}</th>
@@ -72,7 +72,7 @@ function YearDrilldown({ year, onClose }) {
                   const status = tr.health_status ?? tr.healthStatus;
                   return (
                     <tr key={tr.id} className="border-b border-line/60 last:border-0">
-                      <td className="py-2 px-3 font-mono-id text-[12px] text-ink">{tr.id}</td>
+                      <td className="py-2 px-3 font-mono-id text-xs text-ink">{tr.id}</td>
                       <td className="py-2 px-3 text-ink">{tr.species}</td>
                       <td className="py-2 px-3 text-ink-muted">{tr.farmer_name ?? tr.farmerName ?? "—"}</td>
                       <td className="py-2 px-3"><HealthBadge status={status} label={t(`health_${status}`)} /></td>
@@ -151,7 +151,7 @@ function TrendCharts() {
         ) : (
         <div className={`grid grid-cols-1 gap-4 ${lihatSertifikat ? "md:grid-cols-2" : ""}`}>
           <Card>
-            <p className="text-xs font-semibold text-ink-faint uppercase tracking-wide mb-4">
+            <p className="text-xs font-semibold text-ink-faint mb-4">
               {t("co2_absorbed_ton_year")}
             </p>
             <ResponsiveContainer width="100%" height={180}>
@@ -160,17 +160,17 @@ function TrendCharts() {
                 <XAxis dataKey="year" {...AXIS_PROPS} />
                 <YAxis {...AXIS_PROPS} />
                 <Tooltip cursor={{ fill: "var(--surface-hover)" }} content={<ChartTooltip unit={t("unit_ton")} />} />
-                {compare && <Legend wrapperStyle={{ fontSize: 10, color: "var(--ink-faint)" }} iconType="circle" iconSize={7} />}
+                {compare && <Legend wrapperStyle={{ fontSize: 13, color: "var(--ink-faint)" }} iconType="circle" iconSize={7} />}
                 {compare && <Bar {...ANIMASI_SERI} dataKey="prevCo2Ton" name={t("vs_previous")} fill={CHART.grid} radius={[4, 4, 0, 0]} />}
                 <Bar {...ANIMASI_SERI} dataKey="totalCo2Ton" name={t("co2_absorbed_ton_year")} fill={CHART.c1} radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
-            <p className="text-[11px] text-ink-faint mt-2">{lang === "en" ? "Click a bar to see the trees behind it." : "Klik batang untuk melihat pohon di baliknya."}</p>
+            <p className="text-xs text-ink-faint mt-2">{lang === "en" ? "Click a bar to see the trees behind it." : "Klik batang untuk melihat pohon di baliknya."}</p>
           </Card>
 
           {lihatSertifikat && (
           <Card>
-            <p className="text-xs font-semibold text-ink-faint uppercase tracking-wide mb-4">
+            <p className="text-xs font-semibold text-ink-faint mb-4">
               {t("certificates_sold_cumulative")}
             </p>
             <ResponsiveContainer width="100%" height={180}>
@@ -179,7 +179,7 @@ function TrendCharts() {
                 <XAxis dataKey="year" {...AXIS_PROPS} />
                 <YAxis {...AXIS_PROPS} />
                 <Tooltip cursor={{ stroke: "var(--line-strong)" }} content={<ChartTooltip unit={t("unit_certificate")} />} />
-                {compare && <Legend wrapperStyle={{ fontSize: 10, color: "var(--ink-faint)" }} iconType="circle" iconSize={7} />}
+                {compare && <Legend wrapperStyle={{ fontSize: 13, color: "var(--ink-faint)" }} iconType="circle" iconSize={7} />}
                 {compare && (
                   <Line {...ANIMASI_SERI} dataKey="prevCerts" name={t("vs_previous")} stroke={CHART.axis}
                         strokeWidth={1.6} strokeDasharray="4 3" dot={false} />

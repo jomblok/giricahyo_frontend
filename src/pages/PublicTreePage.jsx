@@ -137,7 +137,7 @@ export default function PublicTreePage() {
                   onClick={loadData}
                   className="mt-5 inline-flex items-center justify-center rounded-xl bg-sage-500/20 px-5 py-2.5 text-sm font-semibold text-sage-300 hover:bg-sage-500/30 transition-colors"
                 >
-                  Coba lagi
+                  Coba Lagi
                 </button>
               </>
             )}
@@ -150,11 +150,11 @@ export default function PublicTreePage() {
             <div className="p-6 space-y-5">
               <div className="text-center pb-4 border-b border-cream-100">
                 <h1 className="text-2xl font-bold text-forest-950">{tree.species}</h1>
-                <span className={`inline-block mt-2 text-[11px] font-medium px-2.5 py-1 rounded-full ${health.color}`}>
+                <span className={`inline-block mt-2 text-xs font-medium px-2.5 py-1 rounded-full ${health.color}`}>
                   {t(health.key)}
                 </span>
               </div>
-              <InfoRow icon={User}   label="Petani Pemilik"         value={farmer?.name ?? "—"} />
+              <InfoRow icon={User}   label="Petani"         value={farmer?.name ?? "—"} />
               {/* toFixed(3), bukan (5). Backend SENGAJA membulatkan koordinat
                   publik ke 3 desimal (TreeController::showPublic) supaya titik
                   persis pohon milik petani tidak tersiar; menampilkannya dengan
@@ -168,7 +168,7 @@ export default function PublicTreePage() {
                   sekarang.) */}
               <InfoRow
                 icon={MapPin}
-                label="Lokasi Koordinat"
+                label="Lokasi"
                 value={
                   tree.latitude == null || tree.longitude == null
                     ? "—"
@@ -176,7 +176,7 @@ export default function PublicTreePage() {
                 }
                 mono
               />
-              <InfoRow icon={Cloud}  label="Estimasi Serapan Karbon" value={`${formatNumber(tree.co2_eq_kg || tree.co2EqKg || 0, 2)} kg CO₂e`} highlight />
+              <InfoRow icon={Cloud}  label="Serapan Karbon" value={`${formatNumber(tree.co2_eq_kg || tree.co2EqKg || 0, 2)} kg CO₂`} highlight />
 
               {/* Padanan yang mudah dibayangkan — angka kilogram saja tidak
                   memberi rasa skala bagi pengunjung awam. */}
@@ -192,17 +192,17 @@ export default function PublicTreePage() {
               <GrowthStrip photos={photos} />
               
               <div className="pt-4 border-t border-cream-100 mt-4">
-                <p className="text-[11px] uppercase tracking-wider text-forest-700 font-bold mb-3 text-center">Spesifikasi Pohon</p>
+                <p className="text-xs text-forest-700 font-bold mb-3 text-center">Data Pohon</p>
                 <div className="grid grid-cols-2 gap-2">
                   <MetricCard label="Diameter (DBH)" value={`${formatNumber(tree.dbh_cm || tree.dbhCm || 0, 1)} cm`} />
                   <MetricCard label="Tinggi" value={`${formatNumber(tree.height_m || tree.heightM || 0, 1)} m`} />
                   <MetricCard label="Tahun Tanam" value={new Date(tree.planted_date || tree.plantedDate).getFullYear()} />
-                  <MetricCard label="Update Terakhir" value={new Date(tree.last_updated || tree.lastUpdated).toLocaleDateString('id-ID', { month: 'short', year: 'numeric' })} />
+                  <MetricCard label="Terakhir Diperbarui" value={new Date(tree.last_updated || tree.lastUpdated).toLocaleDateString('id-ID', { month: 'short', year: 'numeric' })} />
                 </div>
               </div>
             </div>
             <div className="bg-cream-100 px-6 py-3 text-center">
-              <p className="text-[11px] text-forest-700">Dukung petani penjaga pohon ini melalui Koperasi Griya Jati Rasa</p>
+              <p className="text-xs text-forest-700">Dukung petani penjaga pohon ini lewat Koperasi Griya Jati Rasa</p>
             </div>
           </div>
         )}
@@ -212,17 +212,17 @@ export default function PublicTreePage() {
           <div className="mt-6 bg-forest-900 border border-sage-500/20 rounded-3xl p-6 shadow-xl gjr-content-in">
             <div className="flex items-center gap-2 mb-4">
               <Stethoscope size={16} className="text-gold-400" />
-              <h3 className="text-sm font-bold text-cream-50 uppercase tracking-wide">Panel Petugas</h3>
+              <h3 className="text-sm font-bold text-cream-50 ">Panel Petugas</h3>
             </div>
             
             <div className="space-y-4">
               <div>
-                <p className="text-xs text-cream-50/70 mb-2 font-medium">Update Status Kesehatan:</p>
+                <p className="text-xs text-cream-50/70 mb-2 font-medium">Ubah Kondisi:</p>
                 <div className="grid grid-cols-3 gap-2">
                   {[
-                    ["baik",   "Sehat",     "bg-sage-500/20 hover:bg-sage-500/40 text-sage-400 border-sage-500/30"],
-                    ["sedang", "Perhatian", "bg-gold-500/20 hover:bg-gold-500/40 text-gold-400 border-gold-500/30"],
-                    ["buruk",  "Kritis",    "bg-clay-500/20 hover:bg-clay-500/40 text-clay-400 border-clay-500/30"],
+                    ["baik",   "Baik",     "bg-sage-500/20 hover:bg-sage-500/40 text-sage-400 border-sage-500/30"],
+                    ["sedang", "Sedang", "bg-gold-500/20 hover:bg-gold-500/40 text-gold-400 border-gold-500/30"],
+                    ["buruk",  "Buruk",    "bg-clay-500/20 hover:bg-clay-500/40 text-clay-400 border-clay-500/30"],
                   ].map(([value, label, cls]) => {
                     const isCurrent = (tree.healthStatus || tree.health_status) === value;
                     return (
@@ -249,7 +249,7 @@ export default function PublicTreePage() {
                 className="w-full py-3 bg-sage-500 hover:bg-sage-600 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-colors"
               >
                 <Camera size={18} />
-                Tambah Foto Perkembangan
+                Tambah Foto
               </button>
             </div>
           </div>
@@ -274,7 +274,7 @@ export default function PublicTreePage() {
             dan tautan ini dulu justru melempar mereka ke halaman login. */}
         {user && (
           <Link to="/" className="flex items-center justify-center gap-1.5 text-cream-50/70 text-xs mt-6 hover:text-cream-50/70 transition-colors">
-            <ArrowLeft size={12} />Kembali ke Dashboard
+            <ArrowLeft size={12} />Ke Ringkasan
           </Link>
         )}
 
@@ -286,8 +286,8 @@ export default function PublicTreePage() {
         {!user && (
           <div className="mt-6 rounded-xl border border-cream-50/15 bg-cream-50/5 px-4 py-3 text-center">
             <p className="text-xs text-cream-50/70 leading-relaxed">
-              Petani, pengurus, atau pendukung koperasi? Masuk untuk melaporkan
-              kondisi pohon dan melihat data lengkap.
+              Petani atau pengurus? Masuk untuk melapor dan melihat
+              data lengkap.
             </p>
             <Link
               to="/login"
@@ -316,7 +316,7 @@ function InfoRow({ icon: Icon, label, value, mono, highlight }) {
     <div className="flex items-start gap-3">
       <div className="bg-sage-100 rounded-lg p-2 shrink-0"><Icon size={15} className="text-sage-600" /></div>
       <div className="min-w-0">
-        <p className="text-[11px] uppercase tracking-wide text-forest-700 mb-0.5">{label}</p>
+        <p className="text-xs font-semibold text-forest-700 mb-0.5">{label}</p>
         <p className={`text-sm break-words ${mono ? "font-mono-id" : ""} ${highlight ? "font-bold text-gold-700 text-base" : "font-medium text-forest-950"}`}>
           {value}
         </p>
@@ -328,7 +328,7 @@ function InfoRow({ icon: Icon, label, value, mono, highlight }) {
 function MetricCard({ label, value }) {
   return (
     <div className="bg-sage-50/50 border border-sage-100 rounded-xl p-2.5 text-center">
-      <p className="text-[11px] text-forest-700 uppercase tracking-wider mb-0.5">{label}</p>
+      <p className="text-xs text-forest-700 font-semibold mb-0.5">{label}</p>
       <p className="font-semibold text-forest-950 text-xs">{value}</p>
     </div>
   );
@@ -346,9 +346,9 @@ function CarbonEquivalent({ kg }) {
           sage-500/10 yang terang, rasio terukur 1,12 dari ambang 4,5: praktis
           tidak terbaca. Komponen ini jelas dirancang untuk latar GELAP, lalu
           dipasang di kartu terang tanpa warnanya ikut disesuaikan. */}
-      <p className="text-[11px] leading-snug text-forest-900">
-        Setara menghapus emisi dari sekitar{" "}
-        <span className="font-bold text-forest-950">{formatNumber(km, 0)} km</span> perjalanan mobil.
+      <p className="text-xs leading-snug text-forest-900">
+        Setara emisi mobil sejauh sekitar{" "}
+        <span className="font-bold text-forest-950">{formatNumber(km, 0)} km</span>.
       </p>
     </div>
   );
@@ -379,7 +379,7 @@ function ShareButton({ treeId }) {
       className="w-full mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-cream-50/15 bg-cream-50/5 hover:bg-cream-50/10 px-4 py-2.5 text-xs font-semibold text-cream-50/80 transition-colors"
     >
       {copied ? <Check size={14} className="text-sage-400" /> : <Share2 size={14} />}
-      {copied ? "Tautan tersalin" : "Bagikan pohon ini"}
+      {copied ? "Tautan disalin" : "Bagikan Pohon"}
     </button>
   );
 }
@@ -417,7 +417,7 @@ function MiniMap({ lat, lng, species, status }) {
           fillOpacity={0.9}
         />
       </MapContainer>
-      <p className="bg-cream-100 px-3 py-2 text-[11px] text-forest-700 flex items-center gap-1.5">
+      <p className="bg-cream-100 px-3 py-2 text-xs text-forest-700 flex items-center gap-1.5">
         <MapPin size={11} className="shrink-0" />
         Perkiraan lokasi {species} · peta dari OpenStreetMap
       </p>
@@ -431,9 +431,9 @@ function GrowthStrip({ photos = [] }) {
 
   if (photos.length === 0) {
     return (
-      <div className="flex items-center gap-2 rounded-2xl bg-cream-100 px-3 py-2.5 text-[11px] text-forest-700">
+      <div className="flex items-center gap-2 rounded-2xl bg-cream-100 px-3 py-2.5 text-xs text-forest-700">
         <ImageOff size={13} className="shrink-0" />
-        <span>Belum ada foto perkembangan untuk pohon ini.</span>
+        <span>Belum ada foto perkembangan.</span>
       </div>
     );
   }
@@ -442,7 +442,7 @@ function GrowthStrip({ photos = [] }) {
 
   return (
     <div className="space-y-2">
-      <p className="text-[11px] font-bold uppercase tracking-wider text-forest-700">
+      <p className="text-xs font-bold text-forest-700">
         Perkembangan Pohon
       </p>
 
@@ -468,7 +468,7 @@ function GrowthStrip({ photos = [] }) {
               className="w-full h-12 object-cover bg-cream-200"
               onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}
             />
-            <span className="block px-1 py-0.5 bg-white text-[8px] text-forest-700/60 truncate">
+            <span className="block px-1 py-0.5 bg-white text-xs text-forest-700/60 truncate">
               {ph.measurement_date ?? "—"}
             </span>
           </button>
@@ -487,11 +487,11 @@ function GrowthStrip({ photos = [] }) {
           <p className="text-xs font-semibold text-forest-950">
             {shown.caption || "Foto perkembangan pohon"}
           </p>
-          <div className="flex flex-wrap gap-3 text-[11px] text-forest-700/60">
+          <div className="flex flex-wrap gap-3 text-xs text-forest-700/60">
             {shown.measurement_date && <span>{shown.measurement_date}</span>}
             {shown.dbh_cm && (
               <span className="inline-flex items-center gap-1">
-                <Ruler size={11} /> DBH {formatUkuran(shown.dbh_cm)} cm
+                <Ruler size={11} /> Diameter {formatUkuran(shown.dbh_cm)} cm
               </span>
             )}
             {shown.height_m && <span>Tinggi {formatUkuran(shown.height_m)} m</span>}
@@ -517,7 +517,7 @@ function HeroPhoto({ photos = [], treeId }) {
   if (!latest || failed) {
     return (
       <div className="bg-forest-900 px-6 py-5 text-center">
-        <p className="text-[11px] uppercase tracking-wider text-cream-50/75 mb-1">Kartu Identitas Pohon</p>
+        <p className="text-xs font-semibold text-cream-50/75 mb-1">Kartu Identitas Pohon</p>
         <p className="font-mono-id text-gold-500 text-sm">{treeId}</p>
       </div>
     );
@@ -535,11 +535,11 @@ function HeroPhoto({ photos = [], treeId }) {
       {/* Gradien supaya teks tetap terbaca di atas foto apa pun. */}
       <div className="absolute inset-0 bg-gradient-to-t from-forest-950/85 via-forest-950/20 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 px-6 py-4 text-center">
-        <p className="text-[11px] uppercase tracking-wider text-cream-50/70 mb-0.5">Kartu Identitas Pohon</p>
+        <p className="text-xs font-semibold text-cream-50/70 mb-0.5">Kartu Identitas Pohon</p>
         <p className="font-mono-id text-gold-400 text-sm">{treeId}</p>
       </div>
       {latest.measurement_date && (
-        <span className="absolute top-3 right-3 rounded-full bg-forest-950/70 px-2.5 py-1 text-[11px] font-medium text-cream-50/85 backdrop-blur-sm">
+        <span className="absolute top-3 right-3 rounded-full bg-forest-950/70 px-2.5 py-1 text-xs font-medium text-cream-50/85 backdrop-blur-sm">
           {latest.measurement_date}
         </span>
       )}

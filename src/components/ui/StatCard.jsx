@@ -26,7 +26,7 @@ function Delta({ value, label }) {
   const Icon = flat ? Minus : up ? TrendingUp : TrendingDown;
   const tone = flat ? "text-ink-faint" : up ? "text-good" : "text-bad";
   return (
-    <span className={`inline-flex items-center gap-1 text-[11px] font-semibold ${tone}`}>
+    <span className={`inline-flex items-center gap-1 text-xs font-semibold ${tone}`}>
       <Icon size={12} strokeWidth={2.4} />
       <span className="tabular">
         {up ? "+" : ""}{value}%
@@ -73,7 +73,7 @@ export function StatCard({
 
   const body = (
     <div className="flex flex-col gap-1 min-w-0">
-      <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-faint">
+      <span className="text-xs font-semibold text-ink-faint">
         {label}
       </span>
       {/* Ukuran mengikuti lebar KARTU (@container), bukan lebar layar.

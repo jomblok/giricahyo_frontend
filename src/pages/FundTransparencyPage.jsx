@@ -76,7 +76,7 @@ export default function FundTransparencyPage() {
                         style={{ width: `${Math.min(100, Number(b.percentage) || 0)}%` }}
                       />
                     </div>
-                    <p className="mt-1 text-[11px] tabular-nums text-ink-faint">
+                    <p className="mt-1 text-xs tabular-nums text-ink-faint">
                       {b.period} · {formatRupiah(b.amount)}
                     </p>
                   </li>

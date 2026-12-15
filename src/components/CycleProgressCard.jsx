@@ -75,7 +75,7 @@ export default function CycleProgressCard({ max = 3 }) {
 
                     <BatangKemajuan persen={p.persen ?? 0} selesai={tuntas} />
 
-                    <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 text-[11px] text-ink-faint">
+                    <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 text-xs text-ink-faint">
                       <span className="tabular-nums">
                         {tuntas && <CheckCircle2 size={11} className="mr-1 inline text-good" />}
                         {formatNumber(p.sudah ?? 0)} / {formatNumber(p.total ?? 0)} {t("trees_label").toLowerCase()}

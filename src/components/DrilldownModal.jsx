@@ -22,7 +22,7 @@ export default function DrilldownModal({ title, subtitle, icon: Icon, onClose, c
               {Icon && <Icon size={18} className="text-brand shrink-0" />}
               <div className="min-w-0">
                 <h3 className="font-bold text-ink truncate">{title}</h3>
-                {subtitle && <p className="text-[11px] text-ink-faint truncate">{subtitle}</p>}
+                {subtitle && <p className="text-xs text-ink-faint truncate">{subtitle}</p>}
               </div>
             </div>
             <IconButton icon={X} label={t("close")} onClick={onClose} variant="secondary" autoFocus />

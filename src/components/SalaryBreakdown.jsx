@@ -22,7 +22,7 @@ export default function SalaryBreakdown({ salary }) {
         <CardHeader
           icon={Award}
           title={t("salary_calculation")}
-          actions={<span className="text-[11px] text-ink-faint">{salary.period}</span>}
+          actions={<span className="text-xs text-ink-faint">{salary.period}</span>}
         />
         <div className="space-y-3">
           {[

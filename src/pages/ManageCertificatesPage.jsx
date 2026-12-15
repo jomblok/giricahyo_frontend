@@ -86,10 +86,10 @@ export default function ManageCertificatesPage() {
   function deleteConsequences(a) {
     const out = [];
     if (a.price != null) {
-      out.push(`Dana masuk ${formatRupiah(a.price)} dari sertifikat ini ikut dihapus dari Carbon Fund.`);
+      out.push(`Dana masuk ${formatRupiah(a.price)} dari sertifikat ini ikut dihapus dari Dana Karbon.`);
     }
-    out.push(`Pohon ${a.tree_id} kembali bebas dan bisa disertifikatkan lagi.`);
-    out.push(`Nomor ${a.certificate_no} tidak akan dipakai ulang — sertifikat berikutnya memakai nomor baru.`);
+    out.push(`Pohon ${a.tree_id} kembali bebas, bisa diberi sertifikat lagi.`);
+    out.push(`Nomor ${a.certificate_no} tidak dipakai lagi. Sertifikat berikutnya memakai nomor baru.`);
     return out;
   }
 
@@ -156,13 +156,13 @@ export default function ManageCertificatesPage() {
                       </Badge>
                     )}
                   </div>
-                  <span className="text-[11px] text-ink-faint tabular shrink-0">{formatDate(a.adopted_date)}</span>
+                  <span className="text-xs text-ink-faint tabular shrink-0">{formatDate(a.adopted_date)}</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
                   <InfoBlock label="Pohon"          value={`${a.tree_id} — ${a.tree?.species ?? "—"}`} mono />
                   <InfoBlock label="Petani Pemilik" value={a.tree?.farmer?.name ?? "—"} />
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-ink-faint mb-0.5">Buyer / Pendukung</p>
+                    <p className="text-xs font-bold text-ink-faint mb-0.5">Pendukung</p>
                     <button
                       type="button"
                       onClick={() => setOpenBuyerId(a.buyer_id ?? a.buyer?.id)}
@@ -198,7 +198,7 @@ export default function ManageCertificatesPage() {
                       className="flex items-center gap-1.5 px-3 py-1.5 bg-forest-900 hover:bg-forest-800 text-cream-50 font-semibold text-xs rounded-xl transition-colors"
                     >
                       <Eye size={13} />
-                      <span>Lihat / Cetak PDF</span>
+                      <span>Cetak PDF</span>
                     </button>
                     {bisaPutuskan && (
                       <IconButton
@@ -262,7 +262,7 @@ export default function ManageCertificatesPage() {
 function InfoBlock({ label, value, mono, highlight }) {
   return (
     <div>
-      <p className="text-[11px] uppercase tracking-wide text-ink-faint mb-0.5">{label}</p>
+      <p className="text-xs font-semibold text-ink-faint mb-0.5">{label}</p>
       <p className={`font-medium break-words ${mono ? "font-mono-id text-xs" : ""} ${highlight ? "text-warn font-bold" : "text-ink"}`}>{value}</p>
     </div>
   );
@@ -333,7 +333,7 @@ function NewCertificateModal({ trees, buyers, adoptions, onClose, onSuccess }) {
     let finalBuyerId = buyerId;
 
     if (mode === "new") {
-      if (!newBuyerName.trim()) { setError("Nama buyer baru wajib diisi."); return; }
+      if (!newBuyerName.trim()) { setError("Isi nama pendukung baru."); return; }
       try {
         // Email bawaan tetap dibuat kalau dikosongkan, tapi kini IKUT
         // DITAMPILKAN di layar sukses — dulu ia dibuat diam-diam, sehingga
@@ -352,7 +352,7 @@ function NewCertificateModal({ trees, buyers, adoptions, onClose, onSuccess }) {
         setError(e.message); return;
       }
     } else if (!buyerId) {
-      setError("Pilih buyer yang sudah ada, atau beralih ke 'Buyer Baru'."); return;
+      setError("Pilih pendukung yang sudah ada, atau pilih 'Pendukung Baru'."); return;
     }
 
     let finalTreeId = treeId;
@@ -369,7 +369,7 @@ function NewCertificateModal({ trees, buyers, adoptions, onClose, onSuccess }) {
       // pengguna. Dipilih pohon yang belum pernah punya adopsi sama sekali.
       const picked = pickAvailableTree(trees, adoptions);
       if (!picked) {
-        setError("Semua pohon yang terdaftar sudah punya sertifikat (adopsi/kontribusi) aktif — tidak ada pohon tersisa untuk kontribusi baru. Tambahkan pohon baru dulu di menu Pohon.");
+        setError("Semua pohon sudah punya sertifikat aktif. Tambahkan pohon baru dulu lewat menu Tambah Pohon.");
         return;
       }
       finalTreeId = picked.id;
@@ -406,17 +406,17 @@ function NewCertificateModal({ trees, buyers, adoptions, onClose, onSuccess }) {
           <CheckCircle2 size={32} className="text-brand mx-auto mb-3"/>
           <p className="font-bold text-ink mb-1">Sertifikat Berhasil Dibuat</p>
           <p className="font-mono-id text-warn text-sm mb-4">{success.certificate_no}</p>
-          <p className="text-xs text-ink-muted mb-5">Sertifikat ini sekarang dapat dilihat di dashboard masing-masing.</p>
+          <p className="text-xs text-ink-muted mb-5">Sertifikat sudah bisa dilihat di Ringkasan pendukung.</p>
           {akunBaru && (
             <div className="mb-5 rounded-xl border border-line bg-surface-sub p-3 text-left">
-              <p className="text-xs font-semibold text-ink mb-2">Akun pembeli baru</p>
-              <p className="text-[11px] text-ink-muted">Email</p>
+              <p className="text-xs font-semibold text-ink mb-2">Akun pendukung baru</p>
+              <p className="text-xs text-ink-muted">Email</p>
               <p className="font-mono-id text-sm text-ink break-all select-all mb-2">{akunBaru.email}</p>
-              <p className="text-[11px] text-ink-muted">Kata sandi awal</p>
+              <p className="text-xs text-ink-muted">Kata sandi awal</p>
               <p className="font-mono-id text-sm text-ink select-all mb-2">{akunBaru.sandi}</p>
-              <p className="text-[11px] text-warn">
-                Catat dan teruskan ke pembeli sekarang — kata sandi ini tidak
-                disimpan di mana pun dan tidak akan ditampilkan lagi.
+              <p className="text-xs text-warn">
+                Catat dan berikan ke pendukung sekarang. Kata sandi ini tidak
+                akan ditampilkan lagi.
               </p>
             </div>
           )}
@@ -453,7 +453,7 @@ function NewCertificateModal({ trees, buyers, adoptions, onClose, onSuccess }) {
         {/* min-h-0 wajib: tanpa itu anak fleks menolak menyusut lebih kecil
             daripada isinya, dan panel ikut melewati batas 88vh. */}
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 space-y-4">
-          <p className="text-xs text-ink-muted bg-surface-sub rounded-lg p-3">Gunakan ini setelah pembayaran buyer sudah dikonfirmasi diterima koperasi.</p>
+          <p className="text-xs text-ink-muted bg-surface-sub rounded-lg p-3">Buat setelah pembayaran pendukung diterima koperasi.</p>
 
           {/* ── Urutan pengisian: SIAPA → KAPAN → APA ───────────────────────
               Sebelumnya urutannya Pohon → Buyer → Paket → (kartu tingkat) →
@@ -474,12 +474,12 @@ function NewCertificateModal({ trees, buyers, adoptions, onClose, onSuccess }) {
               berkontribusi, kapan, lalu paket apa — dan keputusan terbesar
               (paket) berada persis di atas tombol simpan. */}
           <div className="grid gap-4 md:grid-cols-2">
-            <FormStep n={1} label="Buyer / Pendukung" wajib>
+            <FormStep n={1} label="Pendukung" wajib>
               <div className="flex gap-2 mb-2">
                 {(bisaBuatAkun ? ["existing","new"] : ["existing"]).map((m)=>(
                   <button key={m} onClick={()=>setMode(m)}
                     className={`flex-1 text-xs font-medium rounded-lg py-2 transition-colors ${mode===m?"bg-forest-900 text-cream-50":"bg-surface-sub text-ink-muted"}`}>
-                    {m==="existing"?"Sudah Ada":<><UserPlus size={12} className="inline mr-1"/>Buyer Baru</>}
+                    {m==="existing"?"Sudah Terdaftar":<><UserPlus size={12} className="inline mr-1"/>Pendukung Baru</>}
                   </button>
                 ))}
               </div>
@@ -488,11 +488,11 @@ function NewCertificateModal({ trees, buyers, adoptions, onClose, onSuccess }) {
                     value={buyerId}
                     onChange={(e)=>setBuyerId(e.target.value)}
                     options={buyers.map(b=>({ value: b.id, label: b.name }))}
-                    placeholder="Pilih buyer..."
-                    ariaLabel="Buyer / Pendukung"
+                    placeholder="Pilih pendukung..."
+                    ariaLabel="Pendukung"
                   />
                 : <div className="space-y-2">
-                    <input type="text" placeholder="Nama buyer (orang/perusahaan)" value={newBuyerName} onChange={(e)=>setNewBuyerName(e.target.value)} className={inputCls}/>
+                    <input type="text" placeholder="Nama pendukung (orang/perusahaan)" value={newBuyerName} onChange={(e)=>setNewBuyerName(e.target.value)} className={inputCls}/>
                     <input type="email" placeholder="Email (opsional)" value={newBuyerEmail} onChange={(e)=>setNewBuyerEmail(e.target.value)} className={inputCls}/>
                   </div>
               }
@@ -524,7 +524,7 @@ function NewCertificateModal({ trees, buyers, adoptions, onClose, onSuccess }) {
                     options={trees.map((tr)=>({
                       value: tr.id,
                       label: `${tr.id} — ${tr.species}`,
-                      hint: `${formatNumber(tr.co2_eq_kg??tr.co2EqKg??0,1)} kg CO₂e`,
+                      hint: `${formatNumber(tr.co2_eq_kg??tr.co2EqKg??0,1)} kg CO₂`,
                     }))}
                     placeholder="Pilih pohon..."
                     ariaLabel="Pohon yang Didukung"
@@ -553,7 +553,7 @@ function NewCertificateModal({ trees, buyers, adoptions, onClose, onSuccess }) {
           <button onClick={handleSubmit} disabled={loading}
             className="w-full flex items-center justify-center gap-2 bg-forest-900 hover:bg-forest-800 disabled:opacity-60 text-cream-50 font-semibold text-sm rounded-xl py-3 transition-colors">
             {loading && <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"/>}
-            {loading ? "Menyimpan..." : "Buat Sertifikat"}
+            {loading ? "Menyimpan…" : "Buat Sertifikat"}
           </button>
         </div>
       </div>

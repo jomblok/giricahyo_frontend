@@ -10,8 +10,8 @@
 // gagasannya: label yang naik menjadi keterangan begitu kolomnya terisi.
 //
 // Perbedaan penting dari versi 21st.dev: label di sini BERUBAH BENTUK, tidak
-// cuma mengecil. Saat kosong ia tampil seperti placeholder (sans, 16px, huruf
-// biasa); setelah naik ia menjadi label sungguhan (mono, 10px, kapital,
+// cuma mengecil. Saat kosong ia tampil seperti placeholder (sans, text-base 18px, huruf
+// biasa); setelah naik ia menjadi label sungguhan (mono, text-xs 14px, huruf biasa,
 // berjarak) — mengikuti perlakuan label di seluruh halaman login.
 
 import { useState } from "react";
@@ -78,7 +78,7 @@ export default function FloatingField({
           Icon ? "left-12" : "left-4"
         } ${
           floating
-            ? "top-2 font-mono text-[11px] uppercase tracking-[0.14em] " +
+            ? "top-2 font-mono text-xs tracking-wide " +
               (invalid ? "text-clay-300" : focused ? "text-sage-400" : "text-cream-50/65")
             : "top-1/2 -translate-y-1/2 text-base text-cream-50/60"
         }`}

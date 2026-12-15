@@ -141,7 +141,7 @@ export default function ClusteredTreeMarkers({ trees, healthColor, ringColor }) 
                   <p><span className="font-mono-id font-semibold">{tree.id}</span> · {tree.species}</p>
                   <p className="opacity-70">{tree.farmer_name ?? tree.farmerName}</p>
                   <p className="font-semibold" style={{ color: healthColor[status] }}>
-                    {formatNumber(tree.co2_eq_kg ?? tree.co2EqKg ?? 0, 1)} kg CO₂e
+                    {formatNumber(tree.co2_eq_kg ?? tree.co2EqKg ?? 0, 1)} kg CO₂
                   </p>
                   <p className="mt-0.5 opacity-60">{t("map_click_for_detail")}</p>
                 </div>

@@ -25,9 +25,12 @@ function BigStat({ icon: Icon, label, value, suffix, spark, color }) {
     <div className="bg-surface border border-line rounded-3xl p-7 flex flex-col gap-3">
       <div className="flex items-center gap-2.5 text-ink-faint">
         <Icon size={20} />
-        <span className="text-xs font-bold uppercase tracking-wider">{label}</span>
+        <span className="text-xs font-bold ">{label}</span>
       </div>
-      <p className="text-4xl xl:text-5xl font-bold text-ink tabular leading-none">
+      {/* flex-wrap + 2xl:text-5xl: di 1280px empat kartu hanya selebar 221px, sehingga
+            "1.535.955,3" pada 51px (321px) meluap dan tertimpa kartu sebelahnya.
+            Angka sekarang 38px sampai 1536px; satuan turun ke baris bawah bila tak muat. */}
+      <p className="flex flex-wrap items-baseline text-4xl 2xl:text-5xl font-bold text-ink tabular leading-none">
         {value}
         {suffix && <span className="text-lg font-medium text-ink-muted ml-1.5">{suffix}</span>}
       </p>
@@ -113,7 +116,7 @@ export default function PresentationView({ summary }) {
           <Leaf size={20} className="text-brand" strokeWidth={2.2} />
         </div>
         <div className="min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-ink-faint">Giricahyo Carbon</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-ink-faint">Giricahyo Carbon</p>
           <h1 className="text-xl md:text-2xl font-bold text-ink truncate">{current.title}</h1>
         </div>
         <IconButton icon={X} label={t("exit_presentation")} onClick={exit} variant="secondary" size="lg" className="ml-auto" />
@@ -136,7 +139,7 @@ export default function PresentationView({ summary }) {
           ))}
         </div>
         <IconButton icon={ChevronRight} label={t("next_page")} onClick={() => go(1)} variant="secondary" disabled={slide === slides.length - 1} />
-        <span className="text-[11px] text-ink-faint tabular ml-2">{slide + 1} {t("slide_of")} {slides.length}</span>
+        <span className="text-xs text-ink-faint tabular ml-2">{slide + 1} {t("slide_of")} {slides.length}</span>
       </footer>
     </div>
   );

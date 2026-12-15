@@ -90,7 +90,7 @@ export default function ReportConditionModal({ isOpen, onClose, tree, onSent }) 
       }
       // Pesan dari backend sudah berbahasa Indonesia dan menyebut apa yang
       // harus dilakukan — ditampilkan apa adanya, bukan diganti pesan umum.
-      setGalat(err?.message || "Laporan gagal dikirim.");
+      setGalat(err?.message || "Laporan belum terkirim. Coba lagi.");
     } finally {
       setMengirim(false);
     }
@@ -156,7 +156,7 @@ export default function ReportConditionModal({ isOpen, onClose, tree, onSent }) 
                 placeholder={t("report_note_ph")}
                 className="w-full rounded-2xl border border-line bg-surface-sub px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-brand/40 resize-none"
               />
-              <p className="mt-1 text-[11px] text-ink-faint text-right tabular-nums">{catatan.length}/500</p>
+              <p className="mt-1 text-xs text-ink-faint text-right tabular-nums">{catatan.length}/500</p>
             </FormStep>
 
             <FormStep n={4} label={t("report_photo")}>

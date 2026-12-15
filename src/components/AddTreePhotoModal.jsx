@@ -40,7 +40,7 @@ export default function AddTreePhotoModal({ isOpen, onClose, treeId, onPhotoAdde
   async function handleFileChange(file) {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      setError(lang === "en" ? "Please select an image file." : "Harap pilih file berupa gambar.");
+      setError(lang === "en" ? "Choose an image file." : "Pilih file gambar.");
       return;
     }
     setError("");
@@ -50,7 +50,7 @@ export default function AddTreePhotoModal({ isOpen, onClose, treeId, onPhotoAdde
       setPreviewUrl(compressed);
       setBase64Data(compressed);
     } catch {
-      setError(lang === "en" ? "Failed to process image." : "Gagal memproses gambar.");
+      setError(lang === "en" ? "Photo could not be processed. Try another." : "Foto gagal diproses. Coba foto lain.");
     } finally {
       setCompressing(false);
     }
@@ -65,7 +65,7 @@ export default function AddTreePhotoModal({ isOpen, onClose, treeId, onPhotoAdde
   async function handleSubmit(e) {
     e.preventDefault();
     if (!base64Data) {
-      setError(lang === "en" ? "Please take or choose a photo first." : "Harap ambil atau pilih foto terlebih dahulu.");
+      setError(lang === "en" ? "Take or choose a photo first." : "Ambil atau pilih foto dulu.");
       return;
     }
     setError("");
@@ -97,7 +97,7 @@ export default function AddTreePhotoModal({ isOpen, onClose, treeId, onPhotoAdde
         onClose();
         return;
       }
-      setError(err.message || "Gagal menyimpan foto.");
+      setError(err.message || "Foto belum tersimpan. Coba lagi.");
       toast.error(`${t("toast_failed")}: ${err.message ?? ""}`);
     } finally {
       setSaving(false);
@@ -128,7 +128,7 @@ export default function AddTreePhotoModal({ isOpen, onClose, treeId, onPhotoAdde
                 <h3 className="font-bold text-base text-ink">
                   {lang === "en" ? "Add Growth Photo" : "Tambah Foto Perkembangan"}
                 </h3>
-                <p className="text-[11px] text-ink-muted font-mono">{treeId}</p>
+                <p className="text-xs text-ink-muted font-mono">{treeId}</p>
               </div>
             </div>
             <button
@@ -157,8 +157,8 @@ export default function AddTreePhotoModal({ isOpen, onClose, treeId, onPhotoAdde
                 <p className="text-sm font-semibold text-ink">
                   {lang === "en" ? "Compressing photo…" : "Mengompresi foto…"}
                 </p>
-                <p className="text-[11px] text-ink-faint">
-                  {lang === "en" ? "Reducing file size for upload" : "Mengecilkan ukuran file agar cepat tersimpan"}
+                <p className="text-xs text-ink-faint">
+                  {lang === "en" ? "Making the file smaller" : "Memperkecil ukuran file"}
                 </p>
               </div>
             ) : !previewUrl ? (
@@ -177,10 +177,10 @@ export default function AddTreePhotoModal({ isOpen, onClose, treeId, onPhotoAdde
                       <div className="text-center">
                         <p className="font-bold text-sm text-ink flex items-center justify-center gap-1.5">
                           <Camera size={14} className="text-brand shrink-0" />
-                          {lang === "en" ? "Take Photo" : "Ambil Foto dari Kamera"}
+                          {lang === "en" ? "Take Photo" : "Ambil Foto"}
                         </p>
-                        <p className="text-ink-faint text-[11px] mt-1">
-                          {lang === "en" ? "Opens camera directly" : "Klik untuk membuka kamera HP"}
+                        <p className="text-ink-faint text-xs mt-1">
+                          {lang === "en" ? "Opens the camera" : "Membuka kamera ponsel"}
                         </p>
                       </div>
                     </button>
@@ -188,7 +188,7 @@ export default function AddTreePhotoModal({ isOpen, onClose, treeId, onPhotoAdde
                     {/* Divider */}
                     <div className="flex items-center gap-2 text-ink-faint">
                       <div className="flex-1 h-px bg-line" />
-                      <span className="text-[11px] font-medium">{lang === "en" ? "or" : "atau"}</span>
+                      <span className="text-xs font-medium">{lang === "en" ? "or" : "atau"}</span>
                       <div className="flex-1 h-px bg-line" />
                     </div>
                   </>
@@ -213,13 +213,13 @@ export default function AddTreePhotoModal({ isOpen, onClose, treeId, onPhotoAdde
                     {isMobile && <ImagePlus size={16} />}
                     <span>
                       {isMobile
-                        ? (lang === "en" ? "Choose from Gallery / File" : "Pilih dari Galeri / File")
-                        : (lang === "en" ? "Choose Photo from File" : "Pilih Foto dari File")
+                        ? (lang === "en" ? "Choose from Gallery" : "Pilih dari Galeri")
+                        : (lang === "en" ? "Choose Photo" : "Pilih Foto")
                       }
                     </span>
                     {!isMobile && (
-                      <p className="text-ink-faint text-[11px] mt-1 font-normal">
-                        {lang === "en" ? "Browse files from your computer" : "Pilih dari file di komputer Anda"}
+                      <p className="text-ink-faint text-xs mt-1 font-normal">
+                        {lang === "en" ? "Pick a file from your computer" : "Pilih file dari komputer"}
                       </p>
                     )}
                   </div>
@@ -250,20 +250,20 @@ export default function AddTreePhotoModal({ isOpen, onClose, treeId, onPhotoAdde
                 <div className="relative rounded-2xl overflow-hidden border border-line shadow-sm group">
                   <img
                     src={previewUrl}
-                    alt="Preview foto"
+                    alt="Pratinjau foto"
                     className="w-full max-h-56 object-cover"
                   />
                   {/* Tombol ganti foto */}
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="absolute top-2 right-2 p-2 bg-forest-950/70 hover:bg-forest-950/90 text-cream-50 rounded-xl backdrop-blur-sm transition-colors flex items-center gap-1.5 text-[11px] font-semibold"
+                    className="absolute top-2 right-2 p-2 bg-forest-950/70 hover:bg-forest-950/90 text-cream-50 rounded-xl backdrop-blur-sm transition-colors flex items-center gap-1.5 text-xs font-semibold"
                   >
                     <RotateCcw size={13} />
                     <span>{lang === "en" ? "Retake" : "Ganti Foto"}</span>
                   </button>
                 </div>
-                <p className="text-[11px] text-brand font-semibold text-center flex items-center justify-center gap-1.5">
+                <p className="text-xs text-brand font-semibold text-center flex items-center justify-center gap-1.5">
                   <CheckCircle2 size={13} className="shrink-0" />
                   {lang === "en" ? "Photo ready to be saved" : "Foto siap disimpan"}
                 </p>
@@ -273,11 +273,11 @@ export default function AddTreePhotoModal({ isOpen, onClose, treeId, onPhotoAdde
             {/* Catatan */}
             <div>
               <label className="block font-semibold text-ink-muted mb-1">
-                {lang === "en" ? "Caption / Notes (optional)" : "Catatan Perkembangan (opsional)"}
+                {lang === "en" ? "Notes (optional)" : "Catatan (opsional)"}
               </label>
               <input
                 type="text"
-                placeholder={lang === "en" ? "e.g: Tree looks healthy after fertilizing" : "Contoh: Pohon subur setelah pemupukan minggu lalu"}
+                placeholder={lang === "en" ? "E.g. Tree looks healthy after fertilizing" : "Contoh: Pohon subur setelah dipupuk"}
                 value={caption}
                 onChange={(e) => setCaption(e.target.value)}
                 className="w-full bg-surface-sub border border-line rounded-xl px-3 py-2.5 text-ink focus:outline-none focus:ring-2 focus:ring-brand/40"
@@ -287,14 +287,14 @@ export default function AddTreePhotoModal({ isOpen, onClose, treeId, onPhotoAdde
             {/* Tanggal */}
             <div>
               <label className="block font-semibold text-ink-muted mb-1">
-                {lang === "en" ? "Photo Date" : "Tanggal Pengambilan Foto"}
+                {lang === "en" ? "Photo Date" : "Tanggal Foto"}
               </label>
               <DateField value={date} onChange={(e) => setDate(e.target.value)} />
             </div>
 
             {/* DBH & Tinggi (opsional) — hanya kopdes */}
             {!bolehUkur && (
-              <p className="rounded-xl bg-surface-sub px-3 py-2.5 text-[11px] text-ink-muted">
+              <p className="rounded-xl bg-surface-sub px-3 py-2.5 text-xs text-ink-muted">
                 {t("photo_measure_by_kopdes")}
               </p>
             )}
@@ -302,7 +302,7 @@ export default function AddTreePhotoModal({ isOpen, onClose, treeId, onPhotoAdde
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-ink-muted mb-1">
-                    DBH Baru (cm) <span className="font-normal opacity-50">opsional</span>
+                    Diameter baru (cm) <span className="font-normal opacity-50">opsional</span>
                   </label>
                   <input
                     type="number"
@@ -315,7 +315,7 @@ export default function AddTreePhotoModal({ isOpen, onClose, treeId, onPhotoAdde
                 </div>
                 <div>
                   <label className="block font-semibold text-ink-muted mb-1">
-                    Tinggi Baru (m) <span className="font-normal opacity-50">opsional</span>
+                    Tinggi baru (m) <span className="font-normal opacity-50">opsional</span>
                   </label>
                   <input
                     type="number"

@@ -38,7 +38,7 @@ export default function PublicImpactPage() {
           {!data ? null : (
             <>
               <div className="rounded-3xl border border-line bg-surface p-7 shadow-sm">
-                <p className="text-xs uppercase tracking-wide text-ink-faint">{t("public_impact_of")}</p>
+                <p className="text-xs font-semibold text-ink-faint">{t("public_impact_of")}</p>
                 <h1 className="gjr-display mt-1 text-2xl font-bold text-ink">{data.buyer_name}</h1>
 
                 {data.since && (
@@ -51,23 +51,23 @@ export default function PublicImpactPage() {
                   <div className="rounded-2xl bg-surface-sub p-4">
                     <TreeDeciduous size={16} className="mb-1.5 text-brand" />
                     <p className="text-2xl font-bold tabular-nums text-ink">{formatNumber(data.tree_count)}</p>
-                    <p className="text-[11px] text-ink-muted">{t("trees_supported")}</p>
+                    <p className="text-xs text-ink-muted">{t("trees_supported")}</p>
                   </div>
                   <div className="rounded-2xl bg-surface-sub p-4">
                     <Wind size={16} className="mb-1.5 text-brand" />
                     <p className="text-2xl font-bold tabular-nums text-ink">{formatNumber(data.total_co2_kg, 1)}</p>
-                    <p className="text-[11px] text-ink-muted">kg CO₂</p>
+                    <p className="text-xs text-ink-muted">kg CO₂</p>
                   </div>
                 </div>
 
                 {data.species?.length > 0 && (
                   <div className="mt-4">
-                    <p className="mb-1.5 text-[11px] uppercase tracking-wide text-ink-faint">
+                    <p className="mb-1.5 text-xs font-semibold text-ink-faint">
                       {t("species_supported")}
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {data.species.map((s) => (
-                        <span key={s} className="rounded-full bg-brand-soft px-2.5 py-1 text-[11px] font-medium text-brand-ink">
+                        <span key={s} className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand-ink">
                           {s}
                         </span>
                       ))}
@@ -75,7 +75,7 @@ export default function PublicImpactPage() {
                   </div>
                 )}
 
-                <div className="mt-5 flex items-start gap-2 border-t border-line pt-4 text-[11px] text-ink-muted">
+                <div className="mt-5 flex items-start gap-2 border-t border-line pt-4 text-xs text-ink-muted">
                   <MapPin size={13} className="mt-0.5 shrink-0 text-ink-faint" />
                   <span>
                     {data.cooperative} · {data.village}
@@ -94,7 +94,7 @@ export default function PublicImpactPage() {
               {/* Metodologi ikut ditampilkan di halaman publik. Angka karbon
                   yang dibagikan ke luar tanpa rumusnya adalah klaim tanpa
                   dasar, dan halaman ini justru dibuat untuk dibagikan. */}
-              <p className="mt-4 px-1 text-[11px] leading-relaxed text-ink-faint">
+              <p className="mt-4 px-1 text-xs leading-relaxed text-ink-faint">
                 {t("sheet_methodology")}
               </p>
             </>

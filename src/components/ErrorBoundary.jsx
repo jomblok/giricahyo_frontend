@@ -39,15 +39,15 @@ export default class ErrorBoundary extends Component {
           </div>
 
           <h1 className="text-lg font-bold text-ink mb-1.5">
-            Ada bagian halaman yang gagal dimuat
+            Bagian halaman ini gagal dimuat
           </h1>
           <p className="text-sm text-ink-muted leading-relaxed">
-            Sisa aplikasi masih aman. Coba muat ulang halaman ini — kalau masih
-            terjadi, catat pesan di bawah dan laporkan.
+            Data Anda aman. Muat ulang halaman ini. Kalau masih gagal,
+            hubungi pengurus koperasi.
           </p>
 
           {import.meta.env.DEV && (
-            <pre className="mt-4 text-left text-[11px] font-mono-id bg-surface-sub border border-line rounded-xl p-3 overflow-x-auto text-bad">
+            <pre className="mt-4 text-left text-xs font-mono-id bg-surface-sub border border-line rounded-xl p-3 overflow-x-auto text-bad">
               {/* BUKAN error.message begitu saja. JavaScript mengizinkan apa
                   pun dilempar, bukan hanya Error — dan html5-qrcode, misalnya,
                   melempar STRING. Nilai seperti itu tidak punya .message, jadi
@@ -64,7 +64,7 @@ export default class ErrorBoundary extends Component {
               className="inline-flex items-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl bg-brand text-surface hover:opacity-90 transition-opacity"
             >
               <RotateCcw size={15} />
-              Muat ulang
+              Muat Ulang
             </button>
             <button
               type="button"
@@ -72,7 +72,7 @@ export default class ErrorBoundary extends Component {
               className="inline-flex items-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl bg-surface-sub text-ink border border-line hover:bg-surface-hover transition-colors"
             >
               <Home size={15} />
-              Ke Dashboard
+              Ke Ringkasan
             </button>
           </div>
         </div>

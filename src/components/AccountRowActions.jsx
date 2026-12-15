@@ -109,7 +109,7 @@ function ResetPasswordModal({ akun, onClose, onSelesai }) {
                 value={nilai}
                 onChange={(e) => setNilai(e.target.value)}
                 autoComplete="off"
-                placeholder={t("password_rule")}
+                placeholder={t("password_ph")}
                 className="w-full rounded-xl border border-line bg-surface-sub px-3 py-2.5 text-sm text-ink placeholder:text-ink-faint focus:border-brand focus:outline-none"
               />
               {/* Sengaja type="text": pengurus harus bisa MEMBACA kata sandi

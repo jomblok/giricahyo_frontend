@@ -129,7 +129,7 @@ export default function RegisterTreePage() {
       // atau saat gagal, isian hilang justru di saat yang paling dibutuhkan.
       kosongkan();
     } catch (err) {
-      setGalat(err?.message ?? "Pengajuan gagal.");
+      setGalat(err?.message ?? "Pohon belum terkirim. Coba lagi.");
     } finally {
       setMengirim(false);
     }
@@ -181,7 +181,7 @@ export default function RegisterTreePage() {
               {jenis && (
                 <p className="mt-1.5 text-xs text-ink-faint">
                   {jenisTerpilih?.density_rho
-                    ? `${t("rho_from_catalog")} ρ = ${jenisTerpilih.density_rho}`
+                    ? `${t("rho_from_catalog")} (${jenisTerpilih.density_rho} g/cm³)`
                     : t("rho_unknown")}
                 </p>
               )}
@@ -222,12 +222,12 @@ export default function RegisterTreePage() {
 
             {/* 4. APA — ukuran, bagian yang paling banyak makan ruang,
                    diletakkan terakhir sesuai aturan siapa->kapan->apa. */}
-            <FormStep n={4} label={`DBH (cm) & ${t("height")} (m)`} wajib>
+            <FormStep n={4} label={`Diameter (cm) & ${t("height")} (m)`} wajib>
               <div className="grid grid-cols-2 gap-3">
                 <input
                   type="number" step="0.1" min="0.1" max="999"
                   value={dbh} onChange={(e) => setDbh(e.target.value)}
-                  placeholder="DBH cm"
+                  placeholder="Diameter cm"
                   className="rounded-2xl border border-line bg-surface-sub px-3.5 py-2.5 text-sm tabular-nums text-ink placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-brand/40"
                 />
                 <input

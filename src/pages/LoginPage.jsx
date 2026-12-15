@@ -36,7 +36,7 @@ const DEMO_ACCOUNTS = [
   { short: "Lokasi 1",   name: "Petani Lokasi 1",    email: "l1@giricahyo.id",    password: "petani123", role: "farmer", desc: "Petak survei Lokasi 1" },
   { short: "Lokasi 2",   name: "Petani Lokasi 2",    email: "l2@giricahyo.id",    password: "petani123", role: "farmer", desc: "Petak survei Lokasi 2" },
   { short: "Kelompok 3", name: "Kelompok 3",         email: "l3@giricahyo.id",    password: "petani123", role: "farmer", desc: "Petak survei Lokasi 3" },
-  { short: "Buyer",      name: "PT Hijau Lestari",   email: "buyer@giricahyo.id", password: "buyer123",  role: "buyer",  desc: "Pendukung / pembeli karbon" },
+  { short: "Pendukung", name: "PT Hijau Lestari",   email: "buyer@giricahyo.id", password: "buyer123",  role: "buyer",  desc: "Pendukung program" },
 ];
 
 // Panel akun demo: MENYALA di mode pengembangan, MATI di build produksi.
@@ -146,8 +146,8 @@ function LiveStats({ stats, className = "" }) {
 
   const items = [
     { value: formatNumber(stats.total_trees),         label: "Pohon terdata" },
-    { value: formatNumber(stats.total_co2_kg / 1000), label: "Ton CO₂e" },
-    { value: formatNumber(stats.total_species),       label: "Spesies" },
+    { value: formatNumber(stats.total_co2_kg / 1000), label: "Ton CO₂" },
+    { value: formatNumber(stats.total_species),       label: "Jenis pohon" },
   ];
 
   return (
@@ -159,7 +159,7 @@ function LiveStats({ stats, className = "" }) {
           <dd className="font-mono text-3xl font-medium tabular-nums text-cream-50 xl:text-[2.5rem]">
             {value}
           </dd>
-          <dt className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-cream-50/70">
+          <dt className="mt-1.5 font-mono text-xs tracking-wide text-cream-50/70">
             {label}
           </dt>
         </div>
@@ -219,12 +219,12 @@ export default function LoginPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
-    if (!email || !password) { setError("Isi email dan password terlebih dahulu."); return; }
+    if (!email || !password) { setError("Isi email dan kata sandi dulu."); return; }
     // Diperiksa di sini dulu, bukan menunggu server: dengan server Railway
     // satu perjalanan pulang-pergi bisa lebih dari sedetik hanya untuk
     // diberi tahu ada yang lupa menulis "@".
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError("Format email tidak valid. Contoh: nama@giricahyo.id");
+      setError("Email tidak valid. Contoh: nama@giricahyo.id");
       return;
     }
     setLoading(true);
@@ -291,7 +291,7 @@ export default function LoginPage() {
           </div>
           <div>
             <p className="gjr-display text-lg font-bold leading-tight">Giricahyo Carbon</p>
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-cream-50/70">
+            <p className="font-mono text-xs tracking-wide text-cream-50/70">
               Koperasi Griya Jati Rasa
             </p>
           </div>
@@ -305,14 +305,14 @@ export default function LoginPage() {
             orang yang sudah berdiri di halaman login. */}
         <div className="relative max-w-2xl">
           <p
-            className="gjr-rise mb-7 font-mono text-[11px] uppercase tracking-[0.22em] text-sage-400"
+            className="gjr-rise mb-7 font-mono text-xs tracking-wide text-sage-400"
             style={{ "--d": "160ms" }}
           >
-            Sistem MRV Karbon Komunitas
+            Sistem Pengukuran Karbon Komunitas
           </p>
 
           {/* Kontras ukuran yang ekstrem — judul raksasa bersanding dengan
-              label mono 10px — adalah yang sebenarnya membuat sebuah halaman
+              label mono kecil — adalah yang sebenarnya membuat sebuah halaman
               terasa dikerjakan sungguhan. Ukuran-ukuran menengah yang aman
               justru yang membuatnya terbaca biasa saja. */}
           {/* Baris pertama naik seperti biasa; baris kedua MENGGAMBAR DIRINYA.
@@ -387,8 +387,8 @@ export default function LoginPage() {
             className="gjr-rise mt-6 max-w-md text-[15px] leading-relaxed text-cream-50/50"
             style={{ "--d": "400ms" }}
           >
-            Satu sistem untuk mencatat pohon, menghitung serapan karbonnya, dan
-            memastikan hasilnya kembali ke petani yang merawatnya.
+            Mencatat pohon, menghitung serapan karbon, dan membagikan
+            hasilnya ke petani.
           </p>
 
           <div className="gjr-rise mt-12 border-t border-cream-50/10 pt-8" style={{ "--d": "500ms" }}>
@@ -397,7 +397,7 @@ export default function LoginPage() {
         </div>
 
         <p
-          className="gjr-rise relative font-mono text-[11px] uppercase tracking-[0.16em] text-cream-50/65"
+          className="gjr-rise relative font-mono text-xs tracking-wide text-cream-50/65"
           style={{ "--d": "600ms" }}
         >
           Desa Giricahyo · Purwosari · Gunungkidul · D.I. Yogyakarta
@@ -430,8 +430,8 @@ export default function LoginPage() {
               <Leaf size={26} className="text-sage-300" strokeWidth={2} />
             </div>
             <h1 className="gjr-display text-3xl font-bold leading-tight">Giricahyo Carbon</h1>
-            <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-cream-50/70">
-              Manajemen Bisnis Karbon Komunitas
+            <p className="mt-1.5 font-mono text-xs tracking-wide text-cream-50/70">
+              Pengelolaan Karbon Komunitas
             </p>
             <LiveStats stats={stats} className="mt-8 border-t border-cream-50/10 pt-6" />
           </div>
@@ -473,7 +473,7 @@ export default function LoginPage() {
             className="gjr-rise gjr-display text-center text-[1.75rem] font-normal uppercase leading-tight"
             style={{ "--d": "100ms", letterSpacing: "0.18em" }}
           >
-            Login
+            Masuk
           </h2>
           <p className="gjr-rise mb-9 mt-3 text-center text-sm text-cream-50/75" style={{ "--d": "150ms" }}>
             Gunakan akun yang diberikan pengurus koperasi.
@@ -498,7 +498,7 @@ export default function LoginPage() {
 
             <FloatingField
               id="login-password"
-              label="Password"
+              label="Kata Sandi"
               type={showPw ? "text" : "password"}
               icon={Lock}
               value={password}
@@ -509,7 +509,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPw((v) => !v)}
-                  aria-label={showPw ? "Sembunyikan password" : "Tampilkan password"}
+                  aria-label={showPw ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
                   className="rounded p-1 text-cream-50/70 transition-colors hover:text-cream-50/70"
                 >
                   {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -563,8 +563,8 @@ export default function LoginPage() {
               padahal ia cuma alat bantu demo. */}
           {SHOW_DEMO && (
             <div className="gjr-rise mt-10 border-t border-cream-50/10 pt-6" style={{ "--d": "250ms" }}>
-              <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-cream-50/65">
-                Akun demo — klik untuk mengisi
+              <p className="mb-3 font-mono text-xs tracking-wide text-cream-50/65">
+                Akun contoh — klik untuk mengisi
               </p>
               <div className="flex flex-wrap gap-2">
                 {DEMO_ACCOUNTS.map((acc) => (

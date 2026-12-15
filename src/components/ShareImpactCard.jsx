@@ -70,7 +70,7 @@ export default function ShareImpactCard({ buyerId }) {
 
       {tautan && (
         <div className="mb-3 flex items-center gap-2 rounded-xl border border-line bg-surface-sub p-2.5">
-          <code className="min-w-0 flex-1 truncate font-mono-id text-[11px] text-ink">{tautan}</code>
+          <code className="min-w-0 flex-1 truncate font-mono-id text-xs text-ink">{tautan}</code>
           <button type="button" onClick={salin} aria-label={t("copy_link")} title={t("copy_link")}
             className="shrink-0 rounded-lg p-1.5 text-ink-faint transition-colors hover:bg-surface-hover hover:text-ink">
             <Copy size={14} />

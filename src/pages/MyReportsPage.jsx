@@ -79,7 +79,7 @@ export default function MyReportsPage() {
 
                         <p className="mt-1 text-sm text-ink-muted">
                           {pohonBaru
-                            ? `${p.species} · DBH ${formatNumber(p.dbh_cm)} cm · ${formatNumber(p.height_m)} m`
+                            ? `${p.species} · Diameter ${formatNumber(p.dbh_cm)} cm · ${formatNumber(p.height_m)} m`
                             : `${t("new_condition")}: ${t(`health_${p.health_status}`)}`}
                         </p>
 
@@ -96,7 +96,7 @@ export default function MyReportsPage() {
                           </p>
                         )}
 
-                        <p className="mt-2 text-[11px] text-ink-faint tabular-nums">
+                        <p className="mt-2 text-xs text-ink-faint tabular-nums">
                           {new Date(r.created_at).toLocaleString("id-ID")}
                           {r.reviewed_at && ` · ${t("reviewed_at")} ${new Date(r.reviewed_at).toLocaleDateString("id-ID")}`}
                         </p>

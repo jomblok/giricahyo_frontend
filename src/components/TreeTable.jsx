@@ -124,14 +124,14 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
   const columns = useMemo(() => {
     const cols = [
       { key: "id", header: t("tree_id"), value: (r) => r.id,
-        cellClass: "font-mono-id text-[12px] text-ink whitespace-nowrap" },
+        cellClass: "font-mono-id text-xs text-ink whitespace-nowrap" },
       { key: "species", header: t("species"), value: (r) => r.species },
     ];
     if (!farmerId) {
       cols.push({ key: "farmerName", header: t("farmer"), value: (r) => r.farmerName, cellClass: "text-ink-muted" });
     }
     cols.push(
-      { key: "dbhCm", header: "DBH (cm)", align: "right", value: (r) => r.dbhCm, render: (r) => formatUkuran(r.dbhCm), cellClass: "text-ink-muted" },
+      { key: "dbhCm", header: "Diameter (cm)", align: "right", value: (r) => r.dbhCm, render: (r) => formatUkuran(r.dbhCm), cellClass: "text-ink-muted" },
       { key: "healthStatus", header: t("health"),
         value: (r) => r.healthStatus,
         exportValue: (r) => t(`health_${r.healthStatus}`),
@@ -156,7 +156,7 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
             onKeyDown={(e) => e.stopPropagation()}
             aria-label={`${t("add_photo_for")} ${r.id}`}
             title={`${t("add_photo_for")} ${r.id}`}
-            className="inline-flex items-center gap-1 px-2.5 py-1 bg-brand-soft hover:brightness-95 text-brand-ink font-semibold text-[11px] rounded-lg transition-colors"
+            className="inline-flex items-center gap-1 px-2.5 py-1 bg-brand-soft hover:brightness-95 text-brand-ink font-semibold text-xs rounded-lg transition-colors"
           >
             <Camera size={13} />
             <span className="hidden sm:inline">{t("photo")}</span>
@@ -185,7 +185,7 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
           onKeyDown={(e) => e.stopPropagation()}
           aria-label={`${t("growth_history")} ${r.id}`}
           title={`${t("growth_history")} ${r.id}`}
-          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-brand transition-colors hover:bg-brand-soft"
+          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft"
         >
           <TrendingUp size={13} />
           <span className="hidden sm:inline">{t("growth_history")}</span>
@@ -204,7 +204,7 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
             onKeyDown={(e) => e.stopPropagation()}
             aria-label={`${t("report_condition_for")} ${r.id}`}
             title={`${t("report_condition_for")} ${r.id}`}
-            className="inline-flex items-center gap-1 px-3 py-2 sm:px-2.5 sm:py-1 bg-warn-soft hover:brightness-95 text-warn font-semibold text-[11px] rounded-lg transition-colors"
+            className="inline-flex items-center gap-1 px-3 py-2 sm:px-2.5 sm:py-1 bg-warn-soft hover:brightness-95 text-warn font-semibold text-xs rounded-lg transition-colors"
           >
             <HeartPulse size={13} />
             <span className="hidden sm:inline">{t("report_condition")}</span>
@@ -298,7 +298,7 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
             />
           }
         />
-        <p className="text-[11px] text-ink-faint mt-1 px-1">
+        <p className="text-xs text-ink-faint mt-1 px-1">
           {t("click_row_detail")}
           {canUploadPhoto && ` · ${t("click_photo_btn")}`}
         </p>
@@ -339,12 +339,12 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
       {treeToDelete && (
         <ConfirmDialog
           title={t("delete_tree")}
-          message={`${treeToDelete.id} — ${treeToDelete.species}, milik ${treeToDelete.farmerName ?? "—"}. Tindakan ini tidak bisa dibatalkan.`}
+          message={`${treeToDelete.id} — ${treeToDelete.species}, milik ${treeToDelete.farmerName ?? "—"}. Tidak bisa dibatalkan.`}
           consequences={[
             "Riwayat pengukuran karbon pohon ini ikut dihapus.",
             "Semua foto perkembangannya ikut dihapus.",
             `Total CO₂ komunitas berkurang ${formatNumber(treeToDelete.co2EqKg ?? 0, 2)} kg.`,
-            "Pohon yang sudah terkait data penjualan tidak bisa dihapus; penghapusan akan ditolak dan perlu ditangani Koperasi GJR.",
+            "Pohon yang sudah punya sertifikat dukungan tidak bisa dihapus. Hubungi Koperasi GJR.",
           ]}
           confirmLabel={t("delete")}
           cancelLabel={t("cancel")}

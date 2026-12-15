@@ -98,7 +98,7 @@ export default function Topbar({ title, titleShort, onOpenMobileNav, showPeriod 
           >
             <Search size={14} className="shrink-0" />
             <span className="text-xs truncate">{t("search_global")}…</span>
-            <kbd className="ml-auto text-[11px] font-mono-id bg-surface border border-line rounded px-1.5 py-0.5 shrink-0">{TOMBOL_PINTAS}</kbd>
+            <kbd className="ml-auto text-xs font-mono-id bg-surface border border-line rounded px-1.5 py-0.5 shrink-0">{TOMBOL_PINTAS}</kbd>
           </button>
           <IconButton icon={Search} label={t("search_global")} onClick={() => setSearchOpen(true)} className="md:hidden" />
 
@@ -175,7 +175,7 @@ export default function Topbar({ title, titleShort, onOpenMobileNav, showPeriod 
                 breakpoint mengembalikan 132px ke judul. Di bawah 2xl identitas
                 penggunanya tetap terbaca dari inisial pada avatar. */}
               <div className="hidden 2xl:block leading-tight text-right">
-              <p className="text-[13px] font-semibold text-ink truncate max-w-[10rem]">{user?.name}</p>
+              <p className="text-sm font-semibold text-ink truncate max-w-[10rem]">{user?.name}</p>
               <Badge tone={ROLE_TONE[user?.role] ?? "neutral"}>
                 {ROLE_LABEL[user?.role]?.[lang] ?? user?.role}
               </Badge>

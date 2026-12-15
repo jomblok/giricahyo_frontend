@@ -14,7 +14,7 @@ export default function BasicCarbonTierPicker({ value, onChange }) {
 
   return (
     <div className="space-y-2.5">
-      <p className="text-[11px] leading-relaxed text-brand-ink bg-brand-soft rounded-lg p-2.5">
+      <p className="text-xs leading-relaxed text-brand-ink bg-brand-soft rounded-lg p-2.5">
         {t("basic_carbon_general_note")}
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -53,20 +53,18 @@ export default function BasicCarbonTierPicker({ value, onChange }) {
                   harga ketiga kartu langsung tidak sejajar lagi (427px lawan
                   440px). Cadangan ini tetap diperlukan.
 
-                  Angkanya 1,75rem, bukan 1,6rem: 1,6rem dulu dihitung untuk
-                  nama berukuran 10px (2 x 12,5px = 25px). Setelah ukurannya
-                  dinaikkan ke 11px, dua baris jadi 27,5px — melewati cadangan
-                  lama, dan kartu yang namanya patah tetap menggeser harganya
-                  turun 2px. Kalau ukuran nama diubah lagi, hitung ulang:
-                  2 x ukuran x 1,25 (leading-tight). */}
-              <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-brand-ink pr-6 leading-tight min-h-[1.75rem]">{tier.name}</p>
+                  Angkanya 2,1875rem: nama kini berukuran text-xs (0,875rem = 14px)
+                  dan dua baris leading-tight = 2 x 0,875rem x 1,25 = 2,1875rem.
+                  Nilai lama (1,75rem) dihitung untuk nama 11px. Kalau ukuran
+                  nama diubah lagi, hitung ulang: 2 x ukuran x 1,25 (leading-tight). */}
+              <p className="text-xs font-bold text-brand-ink pr-6 leading-tight min-h-[2.1875rem]">{tier.name}</p>
               <p className="text-lg font-bold text-ink tabular mt-0.5">{formatRupiahShort(tier.price)}</p>
-              <p className="text-[11px] text-ink-faint mt-1">
+              <p className="text-xs text-ink-faint mt-1">
                 {t("basic_carbon_validity")} · {formatDuration(tier.months, lang)}
               </p>
               <ul className="mt-2.5 space-y-1.5">
                 {tier.benefits.map((bKey) => (
-                  <li key={bKey} className="text-[11.5px] leading-snug text-ink flex items-start gap-1.5">
+                  <li key={bKey} className="text-xs leading-snug text-ink flex items-start gap-1.5">
                     <Check size={11} className="text-brand shrink-0 mt-[3px]" />
                     <span>{t(bKey)}</span>
                   </li>

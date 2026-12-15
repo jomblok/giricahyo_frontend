@@ -114,7 +114,7 @@ export default function OfflineIndicator() {
     <div
       role="status"
       aria-live="polite"
-      className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold ${
+      className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold ${
         luring ? "bg-warn-soft text-warn" : "bg-brand-soft text-brand-ink"
       }`}
     >

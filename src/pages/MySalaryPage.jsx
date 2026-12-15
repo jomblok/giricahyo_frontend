@@ -40,7 +40,7 @@ export default function MySalaryPage() {
                   <div className="overflow-x-auto -mx-1">
                     <table className="w-full text-sm min-w-[520px]">
                       <thead>
-                        <tr className="text-[11px] uppercase tracking-wide text-ink-faint text-left border-b border-line">
+                        <tr className="text-xs font-semibold text-ink-faint text-left border-b border-line">
                           <th scope="col" className="py-2.5 px-3 font-semibold">{t("period")}</th>
                           <th scope="col" className="py-2.5 px-3 font-semibold text-right">CO₂ (kg)</th>
                           <th scope="col" className="py-2.5 px-3 font-semibold text-right">{t("co2_proportion")}</th>

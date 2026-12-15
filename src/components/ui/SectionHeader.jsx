@@ -6,7 +6,7 @@
 export function SectionHeader({ children, actions }) {
   return (
     <div className="flex items-center justify-between gap-3 mb-3 px-1">
-      <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-faint">
+      <h2 className="text-xs font-semibold text-ink-faint">
         {children}
       </h2>
       {actions && <div className="flex items-center gap-2">{actions}</div>}

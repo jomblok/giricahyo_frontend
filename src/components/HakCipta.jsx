@@ -28,7 +28,7 @@ export default function HakCipta({ gelap = false, className = "" }) {
 
   return (
     <footer
-      className={`text-center text-[11px] leading-relaxed ${
+      className={`text-center text-xs leading-relaxed ${
         gelap ? "text-cream-50/60" : "text-ink-faint"
       } ${className}`}
     >

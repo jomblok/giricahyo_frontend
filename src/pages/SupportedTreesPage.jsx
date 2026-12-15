@@ -54,7 +54,7 @@ export default function SupportedTreesPage() {
             <div className="overflow-x-auto -mx-1">
               <table className="w-full text-sm min-w-[720px]">
                 <thead>
-                  <tr className="text-[11px] uppercase tracking-wide text-ink-faint text-left border-b border-line">
+                  <tr className="text-xs font-semibold text-ink-faint text-left border-b border-line">
                     <th scope="col" className="py-2.5 px-3 font-semibold">{t("tree_id")}</th>
                     <th scope="col" className="py-2.5 px-3 font-semibold">{t("species")}</th>
                     <th scope="col" className="py-2.5 px-3 font-semibold">{t("health")}</th>
@@ -69,7 +69,7 @@ export default function SupportedTreesPage() {
                     const status = tree.health_status ?? tree.healthStatus;
                     return (
                       <tr key={a.id ?? a.certificate_no ?? tree.id} className="border-b border-line/60 last:border-0 hover:bg-surface-hover transition-colors">
-                        <td className="py-2.5 px-3 font-mono-id text-[12px] text-ink">{tree.id ?? "—"}</td>
+                        <td className="py-2.5 px-3 font-mono-id text-xs text-ink">{tree.id ?? "—"}</td>
                         <td className="py-2.5 px-3 text-ink">{tree.species ?? "—"}</td>
                         <td className="py-2.5 px-3">
                           {status ? <HealthBadge status={status} label={t(`health_${status}`)} /> : <span className="text-ink-faint">—</span>}

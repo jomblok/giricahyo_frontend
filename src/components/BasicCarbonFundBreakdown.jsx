@@ -43,7 +43,7 @@ export default function BasicCarbonFundBreakdown() {
               <div key={tier.key} className="flex items-center justify-between gap-3 bg-surface-sub rounded-xl px-3.5 py-2.5">
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-ink truncate">{tier.name}</p>
-                  <p className="text-[11px] text-ink-faint tabular">{count} × {formatRupiahShort(tier.price)}</p>
+                  <p className="text-xs text-ink-faint tabular">{count} × {formatRupiahShort(tier.price)}</p>
                 </div>
                 <p className="text-sm font-bold text-ink tabular shrink-0">{formatRupiahShort(total)}</p>
               </div>
@@ -51,7 +51,7 @@ export default function BasicCarbonFundBreakdown() {
           </div>
         )}
       </ApiState>
-      <p className="text-[11px] text-ink-faint mt-3">{t("basic_carbon_fund_breakdown_note")}</p>
+      <p className="text-xs text-ink-faint mt-3">{t("basic_carbon_fund_breakdown_note")}</p>
     </Card>
   );
 }

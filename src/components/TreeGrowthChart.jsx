@@ -37,9 +37,9 @@ function GrowthTooltip({ active, payload, label, t }) {
       {/* Masukan yang melahirkan angka itu, bukan cuma hasilnya — inilah yang
           membuat klaim karbonnya bisa ditelusuri, bukan sekadar dipercaya. */}
       {payload[0].payload?.dbh != null && (
-        <p className="mt-0.5 tabular-nums text-[11px] text-ink-faint">
-          DBH {formatNumber(payload[0].payload.dbh, 1)} cm ·{" "}
-          {formatNumber(payload[0].payload.tinggi, 1)} m · ρ{" "}
+        <p className="mt-0.5 tabular-nums text-xs text-ink-faint">
+          Diameter {formatNumber(payload[0].payload.dbh, 1)} cm ·{" "}
+          {formatNumber(payload[0].payload.tinggi, 1)} m · Kepadatan{" "}
           {formatNumber(payload[0].payload.rho, 2)}
         </p>
       )}
@@ -102,7 +102,7 @@ export default function TreeGrowthChart({ treeId, defaultOpen = false }) {
                 <div className="min-w-0">
                   <p className="text-xs text-ink">{t("growth_not_enough")}</p>
                   {titik.length === 1 && (
-                    <p className="mt-1 text-[11px] text-ink-muted">
+                    <p className="mt-1 text-xs text-ink-muted">
                       {t("growth_baseline")}: {formatDate(titik[0].tanggal)} ·{" "}
                       <span className="tabular-nums">{formatNumber(titik[0].co2, 2)} kg CO₂</span>
                     </p>
@@ -149,7 +149,7 @@ export default function TreeGrowthChart({ treeId, defaultOpen = false }) {
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
-                <p className="mt-2 text-[11px] text-ink-faint">
+                <p className="mt-2 text-xs text-ink-faint">
                   {titik.length} {t("measurements_count")} · {formatDate(titik[0].tanggal)} →{" "}
                   {formatDate(titik[titik.length - 1].tanggal)}
                   {" · "}
@@ -167,17 +167,17 @@ export default function TreeGrowthChart({ treeId, defaultOpen = false }) {
                     menjawab "dari mana angkanya" — pertanyaan yang justru
                     ditanyakan penguji dan calon pembeli. */}
                 <details className="mt-3">
-                  <summary className="cursor-pointer text-[11px] font-medium text-brand">
+                  <summary className="cursor-pointer text-xs font-medium text-brand">
                     {t("measurement_provenance")}
                   </summary>
                   <div className="mt-2 overflow-x-auto">
-                    <table className="w-full text-left text-[11px]">
+                    <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-line text-[11px] uppercase tracking-wide text-ink-faint">
+                        <tr className="border-b border-line text-xs font-semibold text-ink-faint">
                           <th className="py-1.5 pr-2 font-semibold">{t("date")}</th>
-                          <th className="py-1.5 pr-2 text-right font-semibold">DBH</th>
+                          <th className="py-1.5 pr-2 text-right font-semibold">Diameter</th>
                           <th className="py-1.5 pr-2 text-right font-semibold">{t("height")}</th>
-                          <th className="py-1.5 pr-2 text-right font-semibold">ρ</th>
+                          <th className="py-1.5 pr-2 text-right font-semibold">Kepadatan</th>
                           <th className="py-1.5 pr-2 text-right font-semibold">kg CO₂</th>
                           <th className="py-1.5 font-semibold">{t("source_label")}</th>
                         </tr>

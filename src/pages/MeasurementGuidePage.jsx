@@ -23,7 +23,7 @@ import { Card, CardHeader, SectionHeader } from "../components/ui";
 function Langkah({ n, judul, children }) {
   return (
     <li className="flex gap-3">
-      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-soft text-[11px] font-bold text-brand-ink">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-bold text-brand-ink">
         {n}
       </span>
       <div className="min-w-0">

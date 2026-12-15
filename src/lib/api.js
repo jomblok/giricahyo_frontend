@@ -185,7 +185,7 @@ async function request(method, path, body = null) {
       const galat = new Error(
         res.status === 404
           ? "Data tidak ditemukan."
-          : `Respon server non-JSON (${res.status}): ${text.substring(0, 80)}`
+          : `Server sedang bermasalah (kode ${res.status}). Coba lagi nanti.`
       );
       galat.status = res.status;
       throw galat;
@@ -198,7 +198,7 @@ async function request(method, path, body = null) {
   }
 
   if (!res.ok) {
-    let msg = data?.message || `Terjadi kesalahan (${res.status}).`;
+    let msg = data?.message || `Terjadi gangguan (kode ${res.status}). Coba lagi nanti.`;
     if (data?.errors && typeof data.errors === "object" && Object.keys(data.errors).length > 0) {
       // Pesan per-field MENGGANTI pembungkusnya, tidak ditempel di belakangnya.
       //

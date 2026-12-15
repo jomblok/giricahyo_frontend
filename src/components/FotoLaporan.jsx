@@ -56,7 +56,7 @@ export default function FotoLaporan({ laporan, ukuran = "kecil", className = "" 
         type="button"
         onClick={muat}
         disabled={memuat}
-        className={`${kotak} flex flex-col items-center justify-center gap-1 bg-surface-sub text-[11px] font-semibold text-ink-muted hover:bg-surface-hover`}
+        className={`${kotak} flex flex-col items-center justify-center gap-1 bg-surface-sub text-xs font-semibold text-ink-muted hover:bg-surface-hover`}
       >
         {memuat ? <Loader2 size={16} className="animate-spin" /> : <ImageOff size={16} />}
         {gagal ? t("toast_failed") : t("load_photo")}

@@ -171,14 +171,14 @@ export default function BulkQrPage() {
                         <Square size={15} className="shrink-0 text-ink-faint" />
                       )}
                       <span className="min-w-0">
-                        <span className="block font-mono-id text-[11px] text-ink">{p.id}</span>
+                        <span className="block font-mono-id text-xs text-ink">{p.id}</span>
                         {/* Membungkus dua baris, tidak dipotong. Daftar ini
                             memilih pohon yang labelnya akan DICETAK, dan label
                             cetak sulit ditarik kembali. "Johar (belum
                             teridentifikasi pasti)" yang terpotong jadi "Johar
                             (belum ter…" menyembunyikan justru peringatan yang
                             seharusnya menahan operator sebelum mencetak. */}
-                        <span className="block line-clamp-2 leading-tight text-[11px] text-ink-muted">{p.species}</span>
+                        <span className="block line-clamp-2 leading-tight text-xs text-ink-muted">{p.species}</span>
                       </span>
                     </button>
                   );

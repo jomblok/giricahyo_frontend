@@ -92,7 +92,7 @@ function KatalogAdopsi({ trees, onPilih }) {
                     Isinya mengikuti gambarnya. Menyebut foto sungguhan
                     sebagai "ilustrasi" sama menyesatkannya dengan tidak
                     memberi keterangan sama sekali. */}
-                <span className="pointer-events-none absolute right-2 top-2 rounded-full bg-ink/70 px-2 py-0.5 text-[11px] font-semibold text-surface">
+                <span className="pointer-events-none absolute right-2 top-2 rounded-full bg-ink/70 px-2 py-0.5 text-xs font-semibold text-surface">
                   {gambar.sementara ? t("illustration") : t("species_photo_not_this_tree")}
                 </span>
               </div>
@@ -100,7 +100,7 @@ function KatalogAdopsi({ trees, onPilih }) {
               {/* Header */}
               <div className="flex justify-between items-start">
                 <div>
-                  <p className="text-[11px] text-brand font-mono-id tracking-widest">{tree.id}</p>
+                  <p className="text-xs text-brand font-mono-id tracking-widest">{tree.id}</p>
                   <h3 className="font-bold text-ink text-xl">{tree.species}</h3>
                   <div className="flex items-center gap-1.5 mt-1 text-xs text-ink-muted">
                     <User size={12} />
@@ -116,12 +116,12 @@ function KatalogAdopsi({ trees, onPilih }) {
               {/* Metrics */}
               <div className="grid grid-cols-2 gap-2 bg-surface-sub p-3 rounded-xl border border-line">
                 <div>
-                  <p className="text-[11px] uppercase tracking-wider text-ink-faint">CO₂ Diserap</p>
-                  <p className="font-semibold text-ink">{formatNumber(co2EqKg, 1)} <span className="text-[11px] font-normal opacity-70">kg</span></p>
+                  <p className="text-xs font-semibold text-ink-faint">Serapan Karbon</p>
+                  <p className="font-semibold text-ink">{formatNumber(co2EqKg, 1)} <span className="text-xs font-normal opacity-70">kg</span></p>
                 </div>
                 <div>
-                  <p className="text-[11px] uppercase tracking-wider text-ink-faint">Tinggi</p>
-                  <p className="font-semibold text-ink">{formatNumber(heightM, 1)} <span className="text-[11px] font-normal opacity-70">m</span></p>
+                  <p className="text-xs font-semibold text-ink-faint">Tinggi</p>
+                  <p className="font-semibold text-ink">{formatNumber(heightM, 1)} <span className="text-xs font-normal opacity-70">m</span></p>
                 </div>
               </div>
 
@@ -176,7 +176,7 @@ function PhotoTimeline({ photos = [] }) {
 
   if (photos.length === 0) {
     return (
-      <div className="flex items-center gap-2 py-3 px-1 text-[11px] text-ink-faint italic">
+      <div className="flex items-center gap-2 py-3 px-1 text-xs text-ink-faint italic">
         <ImageOff size={14} className="shrink-0" />
         <span>{t("no_growth_photos_yet")}</span>
       </div>
@@ -209,7 +209,7 @@ function PhotoTimeline({ photos = [] }) {
               onError={(e) => pakaiFotoTidakAda(e, `Foto ${idx + 1} tidak tersedia`)}
             />
             <div className="px-1.5 py-1 bg-surface">
-              <p className="text-[11px] text-ink-faint truncate">{p.measurement_date}</p>
+              <p className="text-xs text-ink-faint truncate">{p.measurement_date}</p>
             </div>
           </button>
         ))}
@@ -234,7 +234,7 @@ function PhotoTimeline({ photos = [] }) {
                 <span className="inline-flex items-center gap-1"><Calendar size={11} />{photos[expanded].measurement_date}</span>
               )}
               {photos[expanded].dbh_cm && (
-                <span className="inline-flex items-center gap-1"><Ruler size={11} />DBH: {formatUkuran(photos[expanded].dbh_cm)} cm</span>
+                <span className="inline-flex items-center gap-1"><Ruler size={11} />Diameter: {formatUkuran(photos[expanded].dbh_cm)} cm</span>
               )}
               {photos[expanded].height_m && (
                 <span className="inline-flex items-center gap-1"><TreeDeciduous size={11} />Tinggi: {formatUkuran(photos[expanded].height_m)} m</span>
@@ -274,7 +274,7 @@ function BasicCarbonBuyerCard({ adoption, tier, onViewCertificate }) {
       {lifecycle && (
         <div className="flex flex-wrap items-center gap-2">
           <CertificateLifecycleBadge adoption={adoption} size="md" />
-          <span className="text-[11px] text-ink-faint flex items-center gap-1">
+          <span className="text-xs text-ink-faint flex items-center gap-1">
             <Clock size={11} />
             {t("valid_until")} {formatDate(lifecycle.expiresAt)} · {formatDuration(tier.months, lang)}
           </span>
@@ -282,7 +282,7 @@ function BasicCarbonBuyerCard({ adoption, tier, onViewCertificate }) {
       )}
 
       <div>
-        <p className="text-[11px] font-bold uppercase tracking-wide text-ink-faint mb-1.5">
+        <p className="text-xs font-bold text-ink-faint mb-1.5">
           {t("your_benefits")}
         </p>
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -300,7 +300,7 @@ function BasicCarbonBuyerCard({ adoption, tier, onViewCertificate }) {
           <div className="flex items-center gap-2">
             <FileCheck size={16} className="text-warn shrink-0" />
             <div>
-              <p className="text-[11px] text-warn uppercase tracking-wide font-semibold">
+              <p className="text-xs text-warn font-semibold">
                 {t("official_certificate")}
               </p>
               <p className="font-mono-id text-xs font-bold text-ink">{adoption.certificate_no}</p>
@@ -431,7 +431,7 @@ export default function BuyerDashboardPage() {
 
         {/* Impact Cards */}
         <section>
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-faint mb-3 px-1">
+          <h2 className="text-xs font-semibold text-ink-faint mb-3 px-1">
             {t("support_impact")}
           </h2>
           <ApiState
@@ -470,7 +470,7 @@ export default function BuyerDashboardPage() {
 
           {/* Tree List with Photo Timeline */}
           <div className="lg:col-span-3 space-y-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-faint px-1">
+            <h2 className="text-xs font-semibold text-ink-faint px-1">
               {t("supported_trees_timeline")}
             </h2>
 
@@ -516,7 +516,7 @@ export default function BuyerDashboardPage() {
                           [t("adoption_package"), labelPaketAdopsi(a.package_name, a.package_tier)],
                         ].map(([lbl, val]) => (
                           <div key={lbl} className="bg-surface-sub rounded-xl p-3 text-center">
-                            <p className="text-[11px] uppercase tracking-wide text-ink-faint mb-1">{lbl}</p>
+                            <p className="text-xs font-semibold text-ink-faint mb-1">{lbl}</p>
                             <p className="text-xs font-bold text-ink leading-tight">{val}</p>
                           </div>
                         ))}
@@ -537,7 +537,7 @@ export default function BuyerDashboardPage() {
                         >
                           <MapPin size={14} className="shrink-0" />
                           {t("visit_my_tree")}
-                          <span className="font-mono-id text-[11px] tabular-nums text-ink-faint">
+                          <span className="font-mono-id text-xs tabular-nums text-ink-faint">
                             {Number(tree.latitude).toFixed(4)}, {Number(tree.longitude).toFixed(4)}
                           </span>
                         </a>
@@ -561,7 +561,7 @@ export default function BuyerDashboardPage() {
                             {t("tree_growth_photo_timeline")}
                           </h4>
                           {photos.length > 0 && (
-                            <span className="ml-auto text-[11px] bg-brand-soft text-brand-ink px-2 py-0.5 rounded-full font-semibold">
+                            <span className="ml-auto text-xs bg-brand-soft text-brand-ink px-2 py-0.5 rounded-full font-semibold">
                               {photos.length} foto
                             </span>
                           )}
@@ -575,7 +575,7 @@ export default function BuyerDashboardPage() {
                           <div className="flex items-center gap-2">
                             <FileCheck size={16} className="text-warn shrink-0" />
                             <div>
-                              <p className="text-[11px] text-warn uppercase tracking-wide font-semibold">
+                              <p className="text-xs text-warn font-semibold">
                                 {t("official_certificate")}
                               </p>
                               <p className="font-mono-id text-xs font-bold text-ink">{a.certificate_no}</p>
@@ -599,7 +599,7 @@ export default function BuyerDashboardPage() {
 
           {/* Environmental Impact */}
           <div className="lg:col-span-2 space-y-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-faint px-1">
+            <h2 className="text-xs font-semibold text-ink-faint px-1">
               {t("environmental_equivalents")}
             </h2>
             <CarbonEquivalents totalCo2={totalCo2} />
@@ -610,7 +610,7 @@ export default function BuyerDashboardPage() {
 
         {/* Ucapan terima kasih saja — nama aplikasi dan pemiliknya kini ada di
             baris hak cipta AppShell tepat di bawahnya. */}
-        <p className="text-center text-[11px] text-ink-faint pt-4">
+        <p className="text-center text-xs text-ink-faint pt-4">
           {t("buyer_footer")}
         </p>
       </div>
