@@ -525,5 +525,7 @@ export const cycleApi = {
   list:      ()        => api.get("/measurement-cycles"),
   create:    (data)    => api.post("/measurement-cycles", data),
   update:    (id, d)   => api.patch(`/measurement-cycles/${id}`, d),
+  // Ditolak backend (409) kalau periodenya sudah punya pengukuran.
+  remove:    (id)      => api.delete(`/measurement-cycles/${id}`),
   breakdown: (id)      => api.get(`/measurement-cycles/${id}/breakdown`),
 };

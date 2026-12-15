@@ -9,7 +9,7 @@
 // kelompok lain bukan urusan satu petani terhadap petani lainnya.
 
 import { useState } from "react";
-import { CalendarRange, Plus, X, Loader2, Users, CheckCircle2, RotateCcw } from "lucide-react";
+import { CalendarRange, Plus, X, Loader2, Users, CheckCircle2, RotateCcw, Trash2 } from "lucide-react";
 import AppShell from "../components/AppShell";
 import { BatangKemajuan } from "../components/CycleProgressCard";
 import { useApi, ApiState } from "../lib/useApi.jsx";
@@ -144,7 +144,8 @@ export default function MeasurementCyclesPage() {
   const [bukaForm, setBukaForm] = useState(false);
   const [menyimpan, setMenyimpan] = useState(false);
   const [rincianUntuk, setRincianUntuk] = useState(null);
-  const [ubahStatus, setUbahStatus] = useState(null); // periode yang menunggu konfirmasi
+  // Yang menunggu konfirmasi: { c: periode, aksi: "tutup" | "buka" | "hapus" }
+  const [konfirmasi, setKonfirmasi] = useState(null);
 
   async function simpan(payload) {
     setMenyimpan(true);
@@ -160,14 +161,31 @@ export default function MeasurementCyclesPage() {
     }
   }
 
-  const akanDitutup = ubahStatus?.status === "berjalan";
+  const DIALOG = {
+    tutup: {
+      judul: "cycle_close_title", tombol: "mark_done", sukses: "toast_cycle_updated",
+      akibat: (c) => peringatanTutup(c, t),
+      jalankan: (c) => cycleApi.update(c.id, { status: "selesai" }),
+    },
+    buka: {
+      judul: "cycle_reopen_title", tombol: "cycle_reopen", sukses: "toast_cycle_updated",
+      akibat: () => [],
+      jalankan: (c) => cycleApi.update(c.id, { status: "berjalan" }),
+    },
+    hapus: {
+      judul: "cycle_delete_title", tombol: "delete", sukses: "toast_cycle_deleted",
+      akibat: () => [t("cycle_delete_safe"), t("cycle_delete_final")],
+      jalankan: (c) => cycleApi.remove(c.id),
+    },
+  };
+  const dialog = konfirmasi && DIALOG[konfirmasi.aksi];
 
-  async function simpanStatus() {
+  async function jalankanKonfirmasi() {
     setMenyimpan(true);
     try {
-      await cycleApi.update(ubahStatus.id, { status: akanDitutup ? "selesai" : "berjalan" });
-      toast.success(t("toast_cycle_updated"));
-      setUbahStatus(null);
+      await dialog.jalankan(konfirmasi.c);
+      toast.success(t(dialog.sukses));
+      setKonfirmasi(null);
       refetch();
     } catch (e) {
       toast.error(e.message || t("toast_failed"));
@@ -215,7 +233,7 @@ export default function MeasurementCyclesPage() {
                             {t(`cycle_${c.status}`)}
                           </Badge>
                           {bisaInput && (
-                            <Button variant="ghost" type="button" onClick={() => setUbahStatus(c)}>
+                            <Button variant="ghost" type="button" onClick={() => setKonfirmasi({ c, aksi: c.status === "berjalan" ? "tutup" : "buka" })}>
                               {c.status === "berjalan" ? <CheckCircle2 size={14} /> : <RotateCcw size={14} />}
                               {t(c.status === "berjalan" ? "mark_done" : "cycle_reopen")}
                             </Button>
@@ -240,14 +258,26 @@ export default function MeasurementCyclesPage() {
 
                     {c.notes && <p className="mt-2 text-xs text-ink-muted">{c.notes}</p>}
 
-                    <button
-                      type="button"
-                      onClick={() => setRincianUntuk(rincianUntuk === c.id ? null : c.id)}
-                      aria-expanded={rincianUntuk === c.id}
-                      className="mt-1 flex min-h-8 items-center gap-1.5 text-xs font-medium text-brand hover:underline"
-                    >
-                      <Users size={13} /> {t("cycle_breakdown")}
-                    </button>
+                    <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3">
+                      <button
+                        type="button"
+                        onClick={() => setRincianUntuk(rincianUntuk === c.id ? null : c.id)}
+                        aria-expanded={rincianUntuk === c.id}
+                        className="flex min-h-11 items-center gap-1.5 text-xs font-medium text-brand hover:underline"
+                      >
+                        <Users size={13} /> {t("cycle_breakdown")}
+                      </button>
+                      {/* Hanya periode tanpa pengukuran; server menolak selebihnya. */}
+                      {bisaInput && p.sudah === 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setKonfirmasi({ c, aksi: "hapus" })}
+                          className="flex min-h-11 items-center gap-1.5 text-xs font-medium text-bad hover:underline"
+                        >
+                          <Trash2 size={13} /> {t("cycle_delete")}
+                        </button>
+                      )}
+                    </div>
 
                     {rincianUntuk === c.id && <RincianPetani cycleId={c.id} />}
                   </Card>
@@ -258,17 +288,17 @@ export default function MeasurementCyclesPage() {
         </ApiState>
       </div>
 
-      {ubahStatus && (
+      {dialog && (
         <ConfirmDialog
-          tone="brand"
-          title={t(akanDitutup ? "cycle_close_title" : "cycle_reopen_title")}
-          message={ubahStatus.name}
-          consequences={akanDitutup ? peringatanTutup(ubahStatus, t) : []}
-          confirmLabel={t(akanDitutup ? "mark_done" : "cycle_reopen")}
+          tone={konfirmasi.aksi === "hapus" ? "danger" : "brand"}
+          title={t(dialog.judul)}
+          message={konfirmasi.c.name}
+          consequences={dialog.akibat(konfirmasi.c)}
+          confirmLabel={t(dialog.tombol)}
           cancelLabel={t("cancel")}
           loading={menyimpan}
-          onConfirm={simpanStatus}
-          onClose={() => setUbahStatus(null)}
+          onConfirm={jalankanKonfirmasi}
+          onClose={() => setKonfirmasi(null)}
         />
       )}
     </AppShell>

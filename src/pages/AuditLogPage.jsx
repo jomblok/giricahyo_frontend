@@ -37,6 +37,7 @@ const LABEL_AKSI = {
   "buyer.share_token":  { id: "Tautan dibuat",          en: "Link created" },
   "cycle.create":       { id: "Periode dibuka",         en: "Period opened" },
   "cycle.update":       { id: "Periode diubah",         en: "Period changed" },
+  "cycle.delete":       { id: "Periode dihapus",        en: "Period deleted" },
   "income.create":      { id: "Dana masuk dicatat",     en: "Income recorded" },
   "income.delete":      { id: "Dana masuk dihapus",     en: "Income deleted" },
   "income.update":      { id: "Dana masuk diubah",      en: "Income changed" },
