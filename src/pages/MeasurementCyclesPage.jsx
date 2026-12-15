@@ -9,7 +9,7 @@
 // kelompok lain bukan urusan satu petani terhadap petani lainnya.
 
 import { useState } from "react";
-import { CalendarRange, Plus, X, Loader2, Users, CheckCircle2 } from "lucide-react";
+import { CalendarRange, Plus, X, Loader2, Users, CheckCircle2, RotateCcw } from "lucide-react";
 import AppShell from "../components/AppShell";
 import { BatangKemajuan } from "../components/CycleProgressCard";
 import { useApi, ApiState } from "../lib/useApi.jsx";
@@ -19,7 +19,7 @@ import { useToast } from "../lib/ToastContext";
 import { useAuth } from "../lib/AuthContext";
 import { isKopdes } from "../lib/izin";
 import { formatDate, formatNumber } from "../lib/format";
-import { Card, CardHeader, Button, Badge, EmptyState, SkeletonCards, FormStep, SectionHeader } from "../components/ui";
+import { Card, CardHeader, Button, Badge, EmptyState, SkeletonCards, FormStep, SectionHeader, ConfirmDialog } from "../components/ui";
 
 const NADA = { berjalan: "brand", selesai: "good", dibatalkan: "neutral" };
 
@@ -118,6 +118,21 @@ function RincianPetani({ cycleId }) {
   );
 }
 
+/**
+ * Yang perlu diketahui pengurus sebelum menutup periode. Dulu satu ketukan
+ * langsung menutupnya tanpa bertanya, dan periode yang masih 0% pernah
+ * tertutup begitu saja.
+ */
+function peringatanTutup(c, t) {
+  const p = c.progress ?? {};
+  const hariIni = new Date().toLocaleDateString("sv-SE"); // YYYY-MM-DD, waktu setempat
+  return [
+    p.sisa > 0 && t("cycle_not_complete").replace("{sudah}", formatNumber(p.sudah)).replace("{total}", formatNumber(p.total)),
+    c.ends_on > hariIni && t("cycle_not_ended").replace("{tanggal}", formatDate(c.ends_on)),
+    t("cycle_can_reopen"),
+  ].filter(Boolean);
+}
+
 export default function MeasurementCyclesPage() {
   const { t } = useLanguage();
   const toast = useToast();
@@ -129,6 +144,7 @@ export default function MeasurementCyclesPage() {
   const [bukaForm, setBukaForm] = useState(false);
   const [menyimpan, setMenyimpan] = useState(false);
   const [rincianUntuk, setRincianUntuk] = useState(null);
+  const [ubahStatus, setUbahStatus] = useState(null); // periode yang menunggu konfirmasi
 
   async function simpan(payload) {
     setMenyimpan(true);
@@ -144,13 +160,19 @@ export default function MeasurementCyclesPage() {
     }
   }
 
-  async function tutup(c) {
+  const akanDitutup = ubahStatus?.status === "berjalan";
+
+  async function simpanStatus() {
+    setMenyimpan(true);
     try {
-      await cycleApi.update(c.id, { status: "selesai" });
+      await cycleApi.update(ubahStatus.id, { status: akanDitutup ? "selesai" : "berjalan" });
       toast.success(t("toast_cycle_updated"));
+      setUbahStatus(null);
       refetch();
     } catch (e) {
       toast.error(e.message || t("toast_failed"));
+    } finally {
+      setMenyimpan(false);
     }
   }
 
@@ -192,9 +214,10 @@ export default function MeasurementCyclesPage() {
                           <Badge capitalize={false} tone={NADA[c.status] ?? "neutral"}>
                             {t(`cycle_${c.status}`)}
                           </Badge>
-                          {bisaInput && c.status === "berjalan" && (
-                            <Button variant="ghost" type="button" onClick={() => tutup(c)}>
-                              <CheckCircle2 size={14} /> {t("mark_done")}
+                          {bisaInput && (
+                            <Button variant="ghost" type="button" onClick={() => setUbahStatus(c)}>
+                              {c.status === "berjalan" ? <CheckCircle2 size={14} /> : <RotateCcw size={14} />}
+                              {t(c.status === "berjalan" ? "mark_done" : "cycle_reopen")}
                             </Button>
                           )}
                         </div>
@@ -234,6 +257,20 @@ export default function MeasurementCyclesPage() {
           )}
         </ApiState>
       </div>
+
+      {ubahStatus && (
+        <ConfirmDialog
+          tone="brand"
+          title={t(akanDitutup ? "cycle_close_title" : "cycle_reopen_title")}
+          message={ubahStatus.name}
+          consequences={akanDitutup ? peringatanTutup(ubahStatus, t) : []}
+          confirmLabel={t(akanDitutup ? "mark_done" : "cycle_reopen")}
+          cancelLabel={t("cancel")}
+          loading={menyimpan}
+          onConfirm={simpanStatus}
+          onClose={() => setUbahStatus(null)}
+        />
+      )}
     </AppShell>
   );
 }
