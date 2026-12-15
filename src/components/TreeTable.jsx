@@ -344,7 +344,7 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
             "Riwayat pengukuran karbon pohon ini ikut dihapus.",
             "Semua foto perkembangannya ikut dihapus.",
             `Total CO₂ komunitas berkurang ${formatNumber(treeToDelete.co2EqKg ?? 0, 2)} kg.`,
-            "Kalau pohon ini masih terikat sertifikat, penghapusan akan ditolak dan sertifikatnya harus dihapus lebih dulu.",
+            "Pohon yang sudah terkait data penjualan tidak bisa dihapus; penghapusan akan ditolak dan perlu ditangani Koperasi GJR.",
           ]}
           confirmLabel={t("delete")}
           cancelLabel={t("cancel")}

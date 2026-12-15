@@ -466,7 +466,7 @@ export default function SpeciesCatalogPage() {
           message={`Hapus "${speciesToDelete.name}" dari katalog? Tindakan ini tidak bisa dibatalkan.`}
           consequences={[
             "Jenis ini belum dipakai pohon mana pun, jadi tidak ada data pohon yang terpengaruh.",
-            `Kerapatan kayu ρ ${formatNumber(speciesToDelete.density_rho, 2)} g/cm³ tidak lagi terisi otomatis di form Generate QR.`,
+            `Kerapatan kayu ρ ${formatNumber(speciesToDelete.density_rho, 2)} g/cm³ tidak lagi terisi otomatis di form Tambah Pohon.`,
             "Bisa ditambahkan lagi kapan saja lewat tombol Tambah Jenis Pohon.",
           ]}
           confirmLabel={t("delete")}

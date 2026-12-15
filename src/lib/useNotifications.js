@@ -21,7 +21,7 @@
 import { useMemo, useState, useEffect } from "react";
 import { useApi } from "./useApi.jsx";
 import { useAuth } from "./AuthContext";
-import { isPengelola } from "./izin";
+import { isGjr } from "./izin";
 import { treeApi, carbonFundApi, adoptionApi, notificationApi } from "./api";
 import { getCertificateLifecycle } from "./basicCarbon";
 
@@ -47,7 +47,10 @@ function daysSince(dateLike) {
 
 export function useNotifications() {
   const { user } = useAuth();
-  const isAdmin = isPengelola(user); // admin & kopdes sama-sama boleh membaca
+  // Dana masuk dan sertifikat yang hampir habis = keuangan & penjualan, milik
+  // Koperasi GJR (admin). Kopdes tidak menerima notifikasi turunan tentang
+  // keduanya dan tidak memanggil endpoint-nya (yang kini 403 untuk kopdes).
+  const isAdmin = isGjr(user);
 
   // treeApi.map(), bukan list(). Lonceng ini hidup di Topbar, jadi ia berjalan
   // di SETIAP halaman — dan dengan list() itu berarti mengunduh seluruh

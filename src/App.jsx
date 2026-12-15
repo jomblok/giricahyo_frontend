@@ -111,11 +111,13 @@ export default function App() {
             <Route path="/jenis-pohon" element={pengelola(<SpeciesCatalogPage />)} />
             <Route path="/petani"      element={pengelola(<FarmersPage />)} />
             <Route path="/peta"        element={pengelola(<MapPage />)} />
-            <Route path="/dana"        element={pengelola(<FundPage />)} />
-            <Route path="/sertifikat"  element={pengelola(<ManageCertificatesPage />)} />
+            {/* Dana dan sertifikat: keuangan & penjualan dipegang Koperasi GJR
+                (admin). Kopdes tidak melihat buyer, sertifikat, maupun dana. */}
+            <Route path="/dana"        element={admin(<FundPage />)} />
+            <Route path="/sertifikat"  element={admin(<ManageCertificatesPage />)} />
             <Route path="/generate-qr" element={pengelola(<GenerateQrPage />)} />
             <Route path="/qr-massal"   element={pengelola(<BulkQrPage />)} />
-            {/* Admin saja: kelola akun dan jejak audit. */}
+            {/* Admin saja: kelola akun dan jejak audit (selain dana dan sertifikat di atas). */}
             <Route path="/pengguna"    element={admin(<ManageUsersPage />)} />
             <Route path="/audit" element={admin(<AuditLogPage />)} />
             {/* Menyetujui laporan mengubah data karbon resmi, jadi hanya kopdes yang menginput;

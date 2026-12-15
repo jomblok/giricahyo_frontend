@@ -11,7 +11,7 @@ import { useApi } from "../lib/useApi.jsx";
 import { treeApi, farmerApi, buyerApi, adoptionApi } from "../lib/api";
 import { useLanguage } from "../lib/LanguageContext";
 import { useAuth } from "../lib/AuthContext";
-import { isPengelola } from "../lib/izin";
+import { isPengelola, isGjr } from "../lib/izin";
 import { navFor } from "../lib/navConfig";
 
 const GROUP_ICON = {
@@ -32,11 +32,14 @@ export default function SearchPalette({ open, onClose }) {
   const listRef = useRef(null);
 
   const isAdmin = isPengelola(user);
+  // Buyer dan sertifikat = data penjualan: Koperasi GJR saja. Untuk kopdes
+  // keduanya tidak diminta sama sekali (bukan diminta lalu ditolak 403).
+  const lihatPenjualan = isGjr(user);
   // Data hanya diambil saat palet dibuka, dan hanya yang boleh dilihat role ini.
   const { data: trees }   = useApi(() => (open ? treeApi.list()   : Promise.resolve([])), [open]);
   const { data: farmers } = useApi(() => (open && isAdmin ? farmerApi.list() : Promise.resolve([])), [open, isAdmin]);
-  const { data: buyers }  = useApi(() => (open && isAdmin ? buyerApi.list()  : Promise.resolve([])), [open, isAdmin]);
-  const { data: adoptions } = useApi(() => (open && isAdmin ? adoptionApi.list() : Promise.resolve([])), [open, isAdmin]);
+  const { data: buyers }  = useApi(() => (open && lihatPenjualan ? buyerApi.list()  : Promise.resolve([])), [open, lihatPenjualan]);
+  const { data: adoptions } = useApi(() => (open && lihatPenjualan ? adoptionApi.list() : Promise.resolve([])), [open, lihatPenjualan]);
 
   // Kotak pencarian dikosongkan SAAT RENDER ketika palet dibuka, bukan di
   // effect — kalau di effect, palet sempat tampil satu frame dengan kueri dan

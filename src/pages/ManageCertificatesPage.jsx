@@ -1,6 +1,6 @@
 import { useToast } from "../lib/ToastContext";
 import { useAuth } from "../lib/AuthContext";
-import { isKopdes, isGjr } from "../lib/izin";
+import { isGjr } from "../lib/izin";
 import BuyerProfileDrawer from "../components/BuyerProfileDrawer";
 import AppShell from "../components/AppShell";
 import { useState } from "react";
@@ -31,8 +31,9 @@ export default function ManageCertificatesPage() {
   const { t } = useLanguage();
   const toast = useToast();
   const { user } = useAuth();
-  // Kopdes membuat sertifikat; admin (GJR) memverifikasi/membatalkannya.
-  const bisaBuat = isKopdes(user);
+  // Halaman ini admin saja: Koperasi GJR menerbitkan, memverifikasi, dan
+  // membatalkan sertifikat; kopdes tidak melihat sertifikat maupun buyer.
+  const bisaBuat = isGjr(user);
   const bisaPutuskan = isGjr(user);
   const [openBuyerId, setOpenBuyerId] = useState(null);
   const { data: adoptions, loading, error, refetch } = useApi(() => adoptionApi.list());
@@ -300,7 +301,6 @@ function NewCertificateModal({ trees, buyers, adoptions, onClose, onSuccess }) {
   const toast = useToast();
   const { user } = useAuth();
   // Membuat buyer baru berarti membuat akun, dan itu hanya boleh admin (GJR).
-  // Kopdes memilih dari buyer yang sudah ada.
   const bisaBuatAkun = isGjr(user);
   const [mode, setMode]             = useState("existing");
   const [treeId, setTreeId]         = useState("");

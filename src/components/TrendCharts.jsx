@@ -8,6 +8,8 @@ import { useApi, ApiState } from "../lib/useApi.jsx";
 import { dashboardApi, treeApi } from "../lib/api";
 import { useLanguage } from "../lib/LanguageContext";
 import { usePeriod } from "../lib/PeriodContext";
+import { useAuth } from "../lib/AuthContext";
+import { isGjr } from "../lib/izin";
 import { formatNumber, formatDate } from "../lib/format";
 import DrilldownModal from "./DrilldownModal";
 import { Card, SkeletonChart, EmptyState, HealthBadge, CHART, AXIS_PROPS, ANIMASI_SERI } from "./ui";
@@ -91,6 +93,10 @@ function YearDrilldown({ year, onClose }) {
 function TrendCharts() {
   const { t, lang } = useLanguage();
   const { compare, range } = usePeriod();
+  const { user } = useAuth();
+  // Jumlah sertifikat terjual = data penjualan (Koperasi GJR). Kopdes tidak
+  // menerimanya dari backend, jadi grafik dan keterangannya juga ditiadakan.
+  const lihatSertifikat = isGjr(user);
   const { data: raw, loading, error } = useApi(() => dashboardApi.trend());
   const [drillYear, setDrillYear] = useState(null);
 
@@ -137,13 +143,13 @@ function TrendCharts() {
               title={t("trend_not_enough_title")}
               description={
                 data.length === 1
-                  ? `${t("trend_not_enough_desc")} ${data[0].year}: ${formatNumber(data[0].totalCo2Ton, 1)} t CO₂ · ${formatNumber(data[0].totalTrees)} ${t("map_trees_unit")} · ${formatNumber(data[0].certificatesSold)} ${t(data[0].certificatesSold === 1 ? "certificate_one" : "trend_certificates_unit")}.`
+                  ? `${t("trend_not_enough_desc")} ${data[0].year}: ${formatNumber(data[0].totalCo2Ton, 1)} t CO₂ · ${formatNumber(data[0].totalTrees)} ${t("map_trees_unit")}${lihatSertifikat ? ` · ${formatNumber(data[0].certificatesSold)} ${t(data[0].certificatesSold === 1 ? "certificate_one" : "trend_certificates_unit")}` : ""}.`
                   : t("trend_not_enough_desc_empty")
               }
             />
           </Card>
         ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className={`grid grid-cols-1 gap-4 ${lihatSertifikat ? "md:grid-cols-2" : ""}`}>
           <Card>
             <p className="text-xs font-semibold text-ink-faint uppercase tracking-wide mb-4">
               {t("co2_absorbed_ton_year")}
@@ -162,6 +168,7 @@ function TrendCharts() {
             <p className="text-[11px] text-ink-faint mt-2">{lang === "en" ? "Click a bar to see the trees behind it." : "Klik batang untuk melihat pohon di baliknya."}</p>
           </Card>
 
+          {lihatSertifikat && (
           <Card>
             <p className="text-xs font-semibold text-ink-faint uppercase tracking-wide mb-4">
               {t("certificates_sold_cumulative")}
@@ -183,6 +190,7 @@ function TrendCharts() {
               </LineChart>
             </ResponsiveContainer>
           </Card>
+          )}
         </div>
         )}
       </ApiState>

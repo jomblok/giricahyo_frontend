@@ -15,16 +15,22 @@ import AppShell from "../components/AppShell";
 import { useApi, ApiState } from "../lib/useApi.jsx";
 import { dashboardApi, treeApi, farmerApi, carbonFundApi, salaryApi } from "../lib/api";
 import { useLanguage } from "../lib/LanguageContext";
+import { useAuth } from "../lib/AuthContext";
+import { isGjr } from "../lib/izin";
 import { formatNumber, formatRupiah, formatDate } from "../lib/format";
 import { Button, SkeletonCards } from "../components/ui";
 
 export default function PrintReportPage() {
   const { t } = useLanguage();
+  const { user } = useAuth();
+  // Total dana = keuangan Koperasi GJR. Kopdes tidak memuatnya (endpoint-nya
+  // 403) dan lembar cetaknya tidak memuat angka dana.
+  const lihatDana = isGjr(user);
 
   const { loading: l1, error: e1 } = useApi(() => dashboardApi.summary());
   const { data: pohon,     loading: l2 } = useApi(() => treeApi.list());
   const { data: petani,    loading: l3 } = useApi(() => farmerApi.list());
-  const { data: dana,      loading: l4 } = useApi(() => carbonFundApi.income());
+  const { data: dana,      loading: l4 } = useApi(() => (lihatDana ? carbonFundApi.income() : Promise.resolve([])), [lihatDana]);
   const { data: gaji,      loading: l5 } = useApi(() => salaryApi.list());
 
   const memuat = l1 || l2 || l3 || l4 || l5;
@@ -85,10 +91,10 @@ export default function PrintReportPage() {
             </header>
 
             {/* Angka utama */}
-            <section className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <section className={`mt-6 grid grid-cols-2 gap-4 ${lihatDana ? "sm:grid-cols-4" : "sm:grid-cols-3"}`}>
               <Angka ikon={TreeDeciduous} label={t("total_trees")} nilai={formatNumber(rekap.total, 0)} />
               <Angka ikon={Wind} label="CO₂ (kg)" nilai={formatNumber(rekap.co2, 0)} />
-              <Angka ikon={Wallet} label={t("carbon_fund")} nilai={formatRupiah(totalDana)} />
+              {lihatDana && <Angka ikon={Wallet} label={t("carbon_fund")} nilai={formatRupiah(totalDana)} />}
               <Angka ikon={Users} label={t("nav_farmers")} nilai={formatNumber((petani ?? []).length, 0)} />
             </section>
 

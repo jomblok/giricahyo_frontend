@@ -49,8 +49,11 @@ const NAV = {
   ],
 };
 
-// Kopdes memakai menu admin, kecuali kelola akun dan jejak audit (admin saja).
-NAV.kopdes = NAV.admin.filter((m) => m.to !== "/pengguna" && m.to !== "/audit");
+// Kopdes memakai menu admin, kecuali menu admin saja: kelola akun, jejak audit,
+// serta Sertifikat dan Dana — penjualan dan keuangan dipegang Koperasi GJR
+// (SOP-GK-07), kopdes tidak melihat buyer, sertifikat, maupun dana.
+const ADMIN_SAJA = ["/pengguna", "/audit", "/sertifikat", "/dana"];
+NAV.kopdes = NAV.admin.filter((m) => !ADMIN_SAJA.includes(m.to));
 
 export function navFor(role) {
   return NAV[role] ?? NAV.admin;

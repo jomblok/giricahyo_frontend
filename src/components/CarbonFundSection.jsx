@@ -5,7 +5,7 @@ import DrilldownModal from "./DrilldownModal";
 import IncomeFormModal from "./IncomeFormModal";
 import { useToast } from "../lib/ToastContext";
 import { useAuth } from "../lib/AuthContext";
-import { isKopdes } from "../lib/izin";
+import { isGjr } from "../lib/izin";
 import { useApi, ApiState } from "../lib/useApi.jsx";
 import { carbonFundApi } from "../lib/api";
 import { formatRupiah, formatDate } from "../lib/format";
@@ -16,8 +16,9 @@ function CarbonFundSection() {
   const { t, lang } = useLanguage();
   const toast = useToast();
   const { user } = useAuth();
-  // Mencatat/mengubah dana masuk = input data (kopdes); admin GJR hanya melihat.
-  const bisaInput = isKopdes(user);
+  // Keuangan dipegang Koperasi GJR (SOP-GK-07): hanya admin yang melihat dan
+  // mencatat/mengubah dana masuk. Kopdes tidak sampai ke komponen ini.
+  const bisaInput = isGjr(user);
   const [selectedMonth, setSelectedMonth] = useState("");
   const [selectedYear, setSelectedYear] = useState("");
   const [drillComponent, setDrillComponent] = useState(null);

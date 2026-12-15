@@ -74,7 +74,7 @@ export default function NeedsActionPage() {
         {/* Tiga angka yang menentukan apakah halaman ini perlu dibuka sama
             sekali. Masing-masing menautkan ke tempat tindakannya dilakukan,
             bukan ke tempat angkanya dihitung. */}
-        <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <section className={`grid grid-cols-1 gap-3 ${gjr ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
           <Link to="/laporan">
             <StatCard
               layout="inline"
@@ -95,8 +95,10 @@ export default function NeedsActionPage() {
               accent={buruk.length > 0 ? "gold" : "sage"}
             />
           </Link>
-          <Link to="/sertifikat">
-            {gjr ? (
+          {/* Sertifikat = penjualan, urusan Koperasi GJR: kartunya tidak
+              ada untuk kopdes (menu Sertifikat juga tertutup baginya). */}
+          {gjr && (
+            <Link to="/sertifikat">
               <StatCard
                 layout="inline"
                 icon={Award}
@@ -105,17 +107,8 @@ export default function NeedsActionPage() {
                 sub={t("waiting_your_review")}
                 accent={belumVerifikasi.length > 0 ? "gold" : "sage"}
               />
-            ) : (
-              <StatCard
-                layout="inline"
-                icon={Award}
-                label={t("certificates_expiring")}
-                value={t("see_card_below")}
-                sub={t("within_60_days")}
-                accent="sage"
-              />
-            )}
-          </Link>
+            </Link>
+          )}
         </section>
 
         {/* Antrean verifikasi — isinya, bukan cuma jumlahnya. Pengurus bisa
@@ -244,9 +237,11 @@ export default function NeedsActionPage() {
           <CycleProgressCard max={3} />
         </section>
 
-        <section>
-          <CertificateExpiryCard days={60} level={2} />
-        </section>
+        {gjr && (
+          <section>
+            <CertificateExpiryCard days={60} level={2} />
+          </section>
+        )}
 
         <section>
           {/* Admin diarahkan ke inventaris penuh, bukan /pohon-saya yang

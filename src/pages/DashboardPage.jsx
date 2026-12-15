@@ -27,6 +27,8 @@ import { useApi, ApiState } from "../lib/useApi.jsx";
 import { dashboardApi } from "../lib/api";
 import { formatNumber, formatRupiah } from "../lib/format";
 import { useLanguage } from "../lib/LanguageContext";
+import { useAuth } from "../lib/AuthContext";
+import { isGjr } from "../lib/izin";
 import { usePresentation } from "../lib/PresentationContext";
 import { useTrendStats } from "../lib/useTrendStats";
 import { SectionHeader, StatCard, SkeletonCards, SkeletonChart } from "../components/ui";
@@ -36,6 +38,10 @@ export default function DashboardPage() {
 
   const [jenisDipilih, setJenisDipilih] = useState(null);
   const { t } = useLanguage();
+  const { user } = useAuth();
+  // Dana, sertifikat, dan buyer = keuangan & penjualan (Koperasi GJR). Kopdes
+  // tidak menerimanya dari backend dan tidak melihat kartunya sama sekali.
+  const lihatKeuangan = isGjr(user);
   const { active: presenting } = usePresentation();
   // Sparkline & delta diturunkan dari /dashboard/trend yang sudah ada —
   // tidak menunggu endpoint baru.
@@ -57,7 +63,7 @@ export default function DashboardPage() {
         <section>
           <SectionHeader>{t("community_summary")}</SectionHeader>
           <ApiState loading={loading} error={error} skeleton={<SkeletonCards count={4} />}>
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div className={`grid grid-cols-1 sm:grid-cols-2 gap-4 ${lihatKeuangan ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}>
               <StatCard
                 icon={TreeDeciduous} label={t("total_registered_trees")}
                 value={formatNumber(summary?.total_trees ?? 0)}
@@ -70,11 +76,13 @@ export default function DashboardPage() {
                 spark={stats.co2} delta={stats.deltaCo2} deltaLabel={t("vs_previous")}
                 accent="forest"
               />
-              <StatCard
-                icon={Wallet} label={t("total_carbon_fund")}
-                value={formatRupiah(summary?.total_income ?? 0)}
-                accent="gold"
-              />
+              {lihatKeuangan && (
+                <StatCard
+                  icon={Wallet} label={t("total_carbon_fund")}
+                  value={formatRupiah(summary?.total_income ?? 0)}
+                  accent="gold"
+                />
+              )}
               <StatCard
                 icon={Users} label={t("active_farmers")}
                 value={formatNumber(summary?.active_farmers ?? 0)}
@@ -108,18 +116,22 @@ export default function DashboardPage() {
           </div>
         </BagianRingkasan>
 
-        {/* Baris 4 — Dukungan eksternal (pendamping, kiri) + Carbon Fund (besar, kanan) */}
-        <BagianRingkasan judul={t("carbon_fund_support")}>
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
-            <div className="xl:col-span-4">
-              <SupportSummaryCard
-                totalCertificates={summary?.total_certs ?? 0}
-                totalBuyers={summary?.total_buyers ?? 0}
-              />
+        {/* Baris 4 — Dukungan eksternal (pendamping, kiri) + Carbon Fund (besar, kanan).
+            Koperasi GJR saja: dana, sertifikat, dan buyer tidak ditampilkan
+            (maupun dimuat) untuk kopdes. */}
+        {lihatKeuangan && (
+          <BagianRingkasan judul={t("carbon_fund_support")}>
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+              <div className="xl:col-span-4">
+                <SupportSummaryCard
+                  totalCertificates={summary?.total_certs ?? 0}
+                  totalBuyers={summary?.total_buyers ?? 0}
+                />
+              </div>
+              <div className="xl:col-span-8"><CarbonFundSection /></div>
             </div>
-            <div className="xl:col-span-8"><CarbonFundSection /></div>
-          </div>
-        </BagianRingkasan>
+          </BagianRingkasan>
+        )}
 
         {/* Baris 5 — Barisan kartu jenis, se-desa.
             Angkanya BEDA DENGAN DI HALAMAN PETANI, dan memang seharusnya:

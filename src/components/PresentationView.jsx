@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 import { usePresentation } from "../lib/PresentationContext";
 import { useLanguage } from "../lib/LanguageContext";
+import { useAuth } from "../lib/AuthContext";
+import { isGjr } from "../lib/izin";
 import { useTrendStats } from "../lib/useTrendStats";
 import { formatNumber, formatRupiah } from "../lib/format";
 import TrendCharts from "./TrendCharts";
@@ -39,6 +41,9 @@ function BigStat({ icon: Icon, label, value, suffix, spark, color }) {
 export default function PresentationView({ summary }) {
   const { active, exit } = usePresentation();
   const { t } = useLanguage();
+  const { user } = useAuth();
+  // Total dana = keuangan Koperasi GJR; tidak ada untuk kopdes.
+  const lihatKeuangan = isGjr(user);
   const stats = useTrendStats();
   const [slide, setSlide] = useState(0);
 
@@ -46,10 +51,10 @@ export default function PresentationView({ summary }) {
     {
       title: t("community_summary"),
       body: (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+        <div className={`grid grid-cols-1 md:grid-cols-2 gap-5 ${lihatKeuangan ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}>
           <BigStat icon={TreeDeciduous} label={t("total_registered_trees")} value={formatNumber(summary?.total_trees ?? 0)}       spark={stats.trees}        color="var(--chart-1)" />
           <BigStat icon={Cloud}         label={t("total_co2_absorbed")}     value={formatNumber(summary?.total_co2_kg ?? 0, 1)} suffix="kg" spark={stats.co2} color="var(--chart-4)" />
-          <BigStat icon={Wallet}        label={t("total_carbon_fund")}      value={formatRupiah(summary?.total_income ?? 0)} />
+          {lihatKeuangan && <BigStat icon={Wallet} label={t("total_carbon_fund")} value={formatRupiah(summary?.total_income ?? 0)} />}
           <BigStat icon={Users}         label={t("active_farmers")}         value={formatNumber(summary?.active_farmers ?? 0)} />
         </div>
       ),

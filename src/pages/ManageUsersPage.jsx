@@ -12,7 +12,7 @@ import { kataSandiValid } from '../lib/kataSandi';
 
 const ROLE_CONFIG = {
   admin:  { label: "Admin",  icon: Shield,    badge: "bg-forest-900 text-cream-50", desc: "Koperasi GJR: memantau, memverifikasi sertifikat, kelola akun" },
-  kopdes: { label: "Kopdes", icon: Landmark,  badge: "bg-forest-900 text-cream-50", desc: "Koperasi Desa: menginput data pohon, laporan, dan dana" },
+  kopdes: { label: "Kopdes", icon: Landmark,  badge: "bg-forest-900 text-cream-50", desc: "Koperasi Desa: menginput data pohon dan laporan lapangan" },
   farmer: { label: "Petani", icon: Tractor,   badge: "bg-good-soft text-good",      desc: "Melihat pohon & gaji miliknya sendiri" },
   buyer:  { label: "Buyer",  icon: Building2, badge: "bg-warn-soft text-warn",      desc: "Melihat pohon yang dia dukung & sertifikat" },
 };

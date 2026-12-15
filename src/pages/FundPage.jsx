@@ -1,4 +1,4 @@
-// src/pages/FundPage.jsx — halaman fokus Dana Karbon (admin & kopdes).
+// src/pages/FundPage.jsx — halaman fokus Dana Karbon (admin saja; keuangan dipegang Koperasi GJR).
 
 import AppShell from "../components/AppShell";
 import CarbonFundSection from "../components/CarbonFundSection";
@@ -40,7 +40,7 @@ export default function FundPage() {
           {/* Dana masuk dan gaji yang dibagikan darinya berada di satu halaman
               supaya hubungan keduanya terlihat: gaji dihitung dari pemasukan
               yang ada di kolom sebelah, bukan dari angka yang berdiri sendiri. */}
-          {/* Menghitung gaji = keputusan koperasi (admin GJR); kopdes tidak melihatnya. */}
+          {/* Menghitung gaji = keputusan koperasi (admin GJR). */}
           {isGjr(user) && <ComputeSalaryCard />}
         </div>
       </div>

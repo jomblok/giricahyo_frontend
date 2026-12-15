@@ -467,6 +467,7 @@ export default function GenerateQrPage() {
         {step===0&&(
           <div className="bg-surface rounded-2xl border border-line p-6 md:p-8 shadow-sm transition-colors">
             <div className="flex items-center gap-2.5 mb-7"><ClipboardEdit size={24} className="text-brand"/><h2 className="text-xl font-bold text-ink">Langkah 1 — Isi Data Pohon</h2></div>
+            <p className="-mt-5 mb-6 text-sm text-ink-muted">Isi data pohon baru, lalu cetak label QR-nya.</p>
             <div className="space-y-7">
               <FormSection icon={<TreePine size={18}/>} title="Identitas">
                 {/* Species card selector */}
@@ -660,7 +661,7 @@ export default function GenerateQrPage() {
               <button onClick={handleConfirmAndGenerate} disabled={saving}
                 className="flex-1 flex items-center justify-center gap-2 bg-forest-900 hover:bg-forest-800 disabled:opacity-60 text-cream-50 font-semibold text-sm rounded-xl py-2.5 transition-colors">
                 {saving?<span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"/>:<ChevronRight size={16}/>}
-                {saving?"Menyimpan...":"Simpan & Generate QR"}
+                {saving?"Menyimpan...":"Simpan & Buat QR"}
               </button>
             </div>
           </div>
@@ -699,7 +700,7 @@ export default function GenerateQrPage() {
               <button onClick={()=>window.print()} className="flex-1 flex items-center justify-center gap-2 bg-forest-900 hover:bg-forest-800 text-cream-50 font-semibold text-sm rounded-xl py-2.5 transition-colors"><Printer size={15}/>Print Label</button>
             </div>
             <Link to={`/pohon/${savedTreeId}`} className="block text-center w-full text-xs text-brand hover:opacity-80 font-medium mb-5 print:hidden">Lihat kartu identitas publik pohon ini →</Link>
-            <button onClick={handleReset} className="w-full flex items-center justify-center gap-2 bg-surface-sub hover:bg-surface-hover text-ink font-medium text-sm rounded-xl py-2.5 transition-colors print:hidden"><RotateCcw size={14}/>Generate QR untuk Pohon Lain</button>
+            <button onClick={handleReset} className="w-full flex items-center justify-center gap-2 bg-surface-sub hover:bg-surface-hover text-ink font-medium text-sm rounded-xl py-2.5 transition-colors print:hidden"><RotateCcw size={14}/>Tambah Pohon Lain</button>
           </div>
         )}
       </div>
