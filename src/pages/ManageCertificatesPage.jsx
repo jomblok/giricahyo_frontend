@@ -8,30 +8,23 @@ import { Award, Search, Plus, CheckCircle2, AlertCircle, UserPlus, FileCheck, X,
 import CertificateModal from "../components/CertificateModal";
 import CertificateLifecycleBadge from "../components/CertificateLifecycleBadge";
 import BasicCarbonTierPicker from "../components/BasicCarbonTierPicker";
-import CarbonTourismTierPicker from "../components/CarbonTourismTierPicker";
-import EsgPartnershipTierPicker from "../components/EsgPartnershipTierPicker";
 import TreeAdoptionTierPicker from "../components/TreeAdoptionTierPicker";
 import { useApi, ApiState } from "../lib/useApi.jsx";
 import { adoptionApi, treeApi, buyerApi, accountApi } from "../lib/api";
 import { formatDate, formatNumber, formatRupiah, hariIniLokal } from "../lib/format";
 import { useLanguage } from "../lib/LanguageContext";
 import { BASIC_CARBON_LABEL, encodeBasicCarbonPackage, pickAvailableTree } from "../lib/basicCarbon";
-import { CARBON_TOURISM_LABEL, ESG_LABEL, TREE_ADOPTION_LABEL, findTier } from "../lib/packageCatalog";
+import { TREE_ADOPTION_LABEL, findTier } from "../lib/packageCatalog";
 import { Badge, IconButton, ConfirmDialog, Select, FormStep } from "../components/ui";
 import { ModalPortal } from '../components/ui/ModalPortal';
 import DateField from "../components/ui/DateField";
 import CertificateExpiryCard from "../components/CertificateExpiryCard";
 
-// EMPAT paket, sesuai halaman 11 PDF ("4 Package Kontribusi Jasa Lingkungan
-// Karbon Komunitas Giricahyo"). Sebelumnya ada ENAM baris karena ketiga ukuran
-// Tree Adoption dipisah jadi paket sendiri-sendiri — padahal PDF
-// menempatkannya sebagai satu paket dengan tiga tingkatan, sama seperti tiga
-// paket lainnya.
+// Paket yang dijual menurut Tarif v2 (Nov 2026): Basic Carbon Contribution dan
+// Tree Adoption Package. Carbon Tourism dan ESG/CSR sudah dihapus.
 const PACKAGE_OPTIONS = [
   BASIC_CARBON_LABEL,
   TREE_ADOPTION_LABEL,
-  CARBON_TOURISM_LABEL,
-  ESG_LABEL,
 ];
 
 export default function ManageCertificatesPage() {
@@ -316,8 +309,6 @@ function NewCertificateModal({ trees, buyers, adoptions, onClose, onSuccess }) {
   const [newBuyerEmail, setNewBuyerEmail] = useState("");
   const [packageName, setPackageName]   = useState(PACKAGE_OPTIONS[0]);
   const [basicTier, setBasicTier]       = useState("small");
-  const [tourismTier, setTourismTier]   = useState("half_day");
-  const [esgTier, setEsgTier]           = useState("bronze");
   const [treeTier, setTreeTier]         = useState("tree_1");
   const [adoptedDate, setAdoptedDate]   = useState(hariIniLokal());
   const [error, setError]           = useState("");
@@ -329,19 +320,14 @@ function NewCertificateModal({ trees, buyers, adoptions, onClose, onSuccess }) {
 
   const isBasicCarbon = packageName === BASIC_CARBON_LABEL;
   const isTreeAdoption = packageName === TREE_ADOPTION_LABEL;
-  const isTourism     = packageName === CARBON_TOURISM_LABEL;
-  const isEsg          = packageName === ESG_LABEL;
-  // Ketiganya kontribusi kelembagaan/pengalaman, bukan dukungan ke satu
-  // pohon tertentu — pohon dipilihkan otomatis di balik layar (lihat
-  // pickAvailableTree di bawah), sama seperti Basic Carbon sebelumnya.
-  const isInstitutional = isBasicCarbon || isTourism || isEsg;
+  // Basic Carbon = kontribusi kolektif, bukan dukungan ke satu pohon tertentu
+  // — pohon dipilihkan otomatis di balik layar (lihat pickAvailableTree).
+  const isInstitutional = isBasicCarbon;
 
   async function handleSubmit() {
     setError("");
     if (!isInstitutional && !treeId) { setError("Pilih pohon yang didukung."); return; }
     if (isBasicCarbon && !basicTier) { setError(t("basic_carbon_choose_tier") + "."); return; }
-    if (isTourism && !tourismTier) { setError("Pilih paket pengalaman Carbon Tourism."); return; }
-    if (isEsg && !esgTier) { setError("Pilih tingkat ESG/CSR Partnership."); return; }
     if (isTreeAdoption && !treeTier) { setError("Pilih jumlah pohon yang diadopsi."); return; }
 
     let finalBuyerId = buyerId;
@@ -390,10 +376,6 @@ function NewCertificateModal({ trees, buyers, adoptions, onClose, onSuccess }) {
       if (isBasicCarbon) {
         finalPackageName = encodeBasicCarbonPackage(basicTier);
         finalPackageTier = basicTier;
-      } else if (isTourism) {
-        finalPackageTier = tourismTier;
-      } else if (isEsg) {
-        finalPackageTier = esgTier;
       }
     }
 
@@ -551,12 +533,6 @@ function NewCertificateModal({ trees, buyers, adoptions, onClose, onSuccess }) {
               )}
               {isBasicCarbon && (
                 <BasicCarbonTierPicker value={basicTier} onChange={setBasicTier} />
-              )}
-              {isTourism && (
-                <CarbonTourismTierPicker value={tourismTier} onChange={setTourismTier} />
-              )}
-              {isEsg && (
-                <EsgPartnershipTierPicker value={esgTier} onChange={setEsgTier} />
               )}
               {isTreeAdoption && (
                 <TreeAdoptionTierPicker value={treeTier} onChange={setTreeTier} />

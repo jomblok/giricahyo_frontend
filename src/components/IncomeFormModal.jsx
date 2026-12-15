@@ -77,7 +77,7 @@ export default function IncomeFormModal({ income, onClose, onSuccess }) {
                 pun sudah terisi otomatis). Menaruh tanggal di depan berarti
                 meminta hal yang paling tidak perlu dipikirkan lebih dulu. */}
             <FormStep n={1} label={t("source")} wajib>
-              <input type="text" placeholder="Donor, CSR, ESG Fund, Carbon Tourism..." value={source}
+              <input type="text" placeholder="Donor, hibah, Basic Carbon, Tree Adoption..." value={source}
                 onChange={(e) => setSource(e.target.value)} maxLength={120} className={inputCls} />
             </FormStep>
 

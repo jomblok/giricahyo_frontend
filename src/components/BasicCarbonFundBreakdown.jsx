@@ -19,7 +19,10 @@ export default function BasicCarbonFundBreakdown() {
 
   const rows = BASIC_CARBON_TIERS.map((tier) => {
     const matches = (adoptions ?? []).filter((a) => parseBasicCarbonTier(a.package_name)?.key === tier.key);
-    return { tier, count: matches.length, total: matches.length * tier.price };
+    // Harga yang TERSIMPAN di sertifikat, bukan harga katalog sekarang: tarif
+    // berubah (Tarif v2), sertifikat lama tetap bernilai sesuai saat dibeli.
+    const total = matches.reduce((s, a) => s + (Number(a.price) || tier.price), 0);
+    return { tier, count: matches.length, total };
   });
   const grandTotal = rows.reduce((sum, r) => sum + r.total, 0);
   const grandCount = rows.reduce((sum, r) => sum + r.count, 0);

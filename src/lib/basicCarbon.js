@@ -15,29 +15,30 @@ import { parseTanggal } from "./format";
 
 export const BASIC_CARBON_LABEL = "Basic Carbon Contribution";
 
+// Harga & masa berlaku: Tarif v2 "Carbon Fund dan Penentuan Tarif Paket"
+// Tabel 3.2 (Nov 2026). Harus sama dengan TreeAdoption::TIER_PRICES/MONTHS.
 export const BASIC_CARBON_TIERS = [
   {
     key: "small",
     name: "Basic Small",
-    price: 20000,
+    price: 260000,
     months: 1,
     benefits: ["basic_carbon_benefit_thanks", "basic_carbon_benefit_monthly"],
   },
   {
     key: "standard",
     name: "Basic Standard",
-    price: 50000,
-    months: 3,
+    price: 610000,
+    months: 2,
     featured: true,
     benefits: ["basic_carbon_benefit_thanks", "basic_carbon_benefit_monthly", "basic_carbon_benefit_summary"],
   },
   {
     key: "plus",
     name: "Basic Plus",
-    price: 100000,
-    months: 6,
+    price: 870000,
+    months: 3,
     benefits: [
-      "basic_carbon_benefit_thanks",
       "basic_carbon_benefit_monthly",
       "basic_carbon_benefit_summary",
       "basic_carbon_benefit_certificate",

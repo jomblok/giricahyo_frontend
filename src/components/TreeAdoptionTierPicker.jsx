@@ -1,16 +1,17 @@
 // src/components/TreeAdoptionTierPicker.jsx
 //
 // Kartu pemilih 3 tingkat "Tree Adoption Package" (Package 2, halaman 13 PDF
-// Penguatan Manajemen Bisnis Karbon): 1 Pohon, 5 Pohon, 10 Pohon.
+// Tarif v2, Tabel 3.2): TAP Dasar, TAP Plus, TAP Premium.
 //
 // Sebelumnya Tree Adoption adalah SATU-SATUNYA paket tanpa kartu tingkat —
 // ketiga ukurannya dipisah jadi tiga baris di daftar paket, sehingga harga dan
 // manfaatnya tidak pernah terlihat sebelum sertifikat dibuat, sementara tiga
 // paket lainnya menampilkannya. Pola berkasnya mengikuti
-// CarbonTourismTierPicker.jsx persis supaya keempatnya seragam.
+// BasicCarbonTierPicker.jsx supaya keduanya seragam.
 
 import { Check } from "lucide-react";
 import { TREE_ADOPTION_TIERS, formatRupiahShort } from "../lib/packageCatalog";
+import { formatDuration } from "../lib/basicCarbon";
 import { useLanguage } from "../lib/LanguageContext";
 
 export default function TreeAdoptionTierPicker({ value, onChange }) {
@@ -65,6 +66,7 @@ export default function TreeAdoptionTierPicker({ value, onChange }) {
                   2 x ukuran x 1,25 (leading-tight). */}
               <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-brand-ink pr-6 leading-tight min-h-[1.75rem]">{lang === "en" ? tier.nameEn ?? tier.name : tier.name}</p>
               <p className="text-lg font-bold text-ink tabular mt-0.5">{formatRupiahShort(tier.price)}</p>
+              <p className="text-[11px] text-ink-faint mt-1">{t("tree_adoption_contract")} · {formatDuration(tier.months, lang)}</p>
               <p className="text-[11px] text-ink-faint mt-1">{t(tier.subtitle)}</p>
               <ul className="mt-2.5 space-y-1.5">
                 {tier.benefits.map((bKey) => (

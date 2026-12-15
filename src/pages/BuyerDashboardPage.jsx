@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Leaf, Wind, Award, TreeDeciduous, FileCheck, Camera, Eye, ImageOff, User, Sprout, Clock, Check, Compass, Building2, Calendar, Ruler, MapPin } from "lucide-react";
+import { Leaf, Wind, Award, TreeDeciduous, FileCheck, Camera, Eye, ImageOff, User, Sprout, Clock, Check, Calendar, Ruler, MapPin } from "lucide-react";
 import AppShell from "../components/AppShell";
 import CertificateModal from "../components/CertificateModal";
 import AdoptTreeModal from "../components/AdoptTreeModal";
@@ -17,16 +17,6 @@ import { labelPaketAdopsi } from "../lib/packageCatalog";
 import { Card, HealthBadge, StatCard, EmptyState, SkeletonCards } from "../components/ui";
 import { pakaiFotoTidakAda } from "../lib/fotoTidakAda";
 import { gambarJenis } from "../lib/fotoJenis";
-
-// Package 3 & 4 dari PDF "Penguatan Manajemen Bisnis Karbon" — Carbon Tourism
-// Experience dan ESG/CSR Partnership. Sama seperti Basic Carbon, keduanya
-// kontribusi kelembagaan/pengalaman, bukan dukungan ke satu pohon tertentu,
-// jadi dapat kartunya sendiri alih-alih jatuh ke kartu Tree Adoption generik
-// (yang sebelumnya menampilkan info pohon yang tidak relevan bagi buyer ini).
-const INSTITUTIONAL_PACKAGES = {
-  "Carbon Tourism Experience": { icon: Compass, labelKey: "package_tourism_label", descKey: "package_tourism_desc" },
-  "ESG/CSR Partnership":       { icon: Building2, labelKey: "package_esg_label", descKey: "package_esg_desc" },
-};
 
 // Katalog pohon yang belum diadopsi.
 //
@@ -329,56 +319,6 @@ function BasicCarbonBuyerCard({ adoption, tier, onViewCertificate }) {
   );
 }
 
-// Kartu untuk Carbon Tourism Experience & ESG/CSR Partnership — juga
-// kontribusi kelembagaan/pengalaman, bukan per-pohon (lihat komentar
-// INSTITUTIONAL_PACKAGES di atas).
-function InstitutionalPackageCard({ adoption, info, onViewCertificate }) {
-  const { t } = useLanguage();
-  const Icon = info.icon;
-
-  return (
-    <Card className="space-y-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="bg-brand-soft rounded-xl p-2 shrink-0">
-            <Icon size={18} className="text-brand-ink" />
-          </div>
-          <div>
-            <p className="font-bold text-ink text-base">{t(info.labelKey)}</p>
-            <p className="text-xs text-ink-muted">{adoption.buyer_name}</p>
-          </div>
-        </div>
-        {adoption.adopted_date && (
-          <span className="text-[11px] text-ink-faint tabular shrink-0">{formatDate(adoption.adopted_date)}</span>
-        )}
-      </div>
-
-      <p className="text-xs text-ink-muted leading-relaxed">{t(info.descKey)}</p>
-
-      {adoption.certificate_no && (
-        <div className="flex items-center justify-between bg-warn-soft border border-line rounded-xl p-3">
-          <div className="flex items-center gap-2">
-            <FileCheck size={16} className="text-warn shrink-0" />
-            <div>
-              <p className="text-[11px] text-warn uppercase tracking-wide font-semibold">
-                {t("official_certificate")}
-              </p>
-              <p className="font-mono-id text-xs font-bold text-ink">{adoption.certificate_no}</p>
-            </div>
-          </div>
-          <button
-            onClick={onViewCertificate}
-            className="flex items-center gap-1 px-3 py-1.5 bg-forest-900 hover:bg-forest-800 text-cream-50 font-semibold text-xs rounded-xl transition-colors"
-          >
-            <Eye size={13} />
-            <span>{t("view_certificate")}</span>
-          </button>
-        </div>
-      )}
-    </Card>
-  );
-}
-
 export default function BuyerDashboardPage() {
   const { user } = useAuth();
   const { t } = useLanguage();
@@ -441,9 +381,6 @@ export default function BuyerDashboardPage() {
               <TreeDeciduous size={40} className="text-ink-faint mx-auto" strokeWidth={1.5} />
             </div>
             <h2 className="font-bold text-ink text-lg">{t("no_adopted_trees")}</h2>
-            {/* Paket kelembagaan (Carbon Tourism, ESG/CSR) memang masih lewat
-                koperasi, jadi kalimat ini tetap benar — tapi sekarang bukan
-                satu-satunya pilihan yang ditawarkan. */}
             <p className="text-sm text-ink-muted max-w-xs">{t("contact_coop_for_adoption")}</p>
             {/* Jalan keluar yang bisa diklik. Dulu blok ini hanya menyuruh
                 menghubungi koperasi, padahal katalog adopsinya ada tepat di
@@ -547,18 +484,6 @@ export default function BuyerDashboardPage() {
                         key={a.id}
                         adoption={a}
                         tier={basicTier}
-                        onViewCertificate={() => setSelectedAdoption(a)}
-                      />
-                    );
-                  }
-
-                  const institutional = INSTITUTIONAL_PACKAGES[a.package_name];
-                  if (institutional) {
-                    return (
-                      <InstitutionalPackageCard
-                        key={a.id}
-                        adoption={a}
-                        info={institutional}
                         onViewCertificate={() => setSelectedAdoption(a)}
                       />
                     );
