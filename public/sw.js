@@ -18,12 +18,12 @@
  * aplikasi, yang bisa menyertakan keterangan kapan terakhir diperbarui.
  */
 
-const VERSI = 'gjr-v1';
+const VERSI = 'gjr-v2';
 const CACHE_CANGKANG = `${VERSI}-cangkang`;
 
 // Hanya yang pasti ada pada build apa pun. Aset ber-hash tidak bisa ditulis
 // di sini karena namanya berubah tiap build; mereka masuk cache saat diminta.
-const CANGKANG = ['/', '/index.html', '/favicon.svg', '/manifest.webmanifest'];
+const CANGKANG = ['/', '/index.html', '/favicon.svg?v=2', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -62,7 +62,7 @@ self.addEventListener('fetch', (event) => {
   // Foto pohon (/foto/…, diteruskan ke R2). Dilewatkan karena dua sebab:
   // ribuan foto akan membengkakkan cache cangkang, dan membuka foto di tab
   // baru adalah navigasi — tanpa baris ini berkas fotonya akan menimpa
-  // /index.html di cache. Peramban sudah menyimpannya setahun sendiri.
+  // /index.html di cache. Peramban sudah menyimpannya sendiri.
   if (url.pathname.startsWith('/foto/')) return;
 
   // Lintas-origin (ubin peta, font) dibiarkan ke jaringan: menyimpannya
