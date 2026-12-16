@@ -473,7 +473,7 @@ export const translations = {
     density_source: "Sumber kepadatan kayu",
     density_source_hint: "Dari mana angka kepadatan ini diambil",
     density_reference: "Tautan / DOI",
-    density_source_missing: "Sumber belum dicantumkan",
+    density_source_missing: "Sumber belum ada",
     nav_guide: "Cara Mengukur",
     guide_intro: "Angka karbon dihitung dari diameter dan tinggi pohon. Halaman ini bisa dibuka tanpa sinyal.",
     guide_dbh_title: "Mengukur Diameter Batang (DBH)",

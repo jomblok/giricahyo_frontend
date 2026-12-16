@@ -13,7 +13,7 @@
 
 ```text
 .
-├── docs/                   dokumentasi
+├── docs/                   dokumentasi; images/ berisi tangkapan layar
 ├── public/
 │   ├── foto-jenis/         gambar contoh jenis pohon
 │   ├── favicon.svg         ikon di tab peramban

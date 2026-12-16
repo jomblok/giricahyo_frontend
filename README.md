@@ -63,7 +63,29 @@ Daftar lengkapnya ada di [package.json](package.json).
 
 ## Tangkapan layar
 
-TODO: tambahkan screenshot
+Gambar diambil dari aplikasi yang sebenarnya pada 16 Desember 2026.
+
+**Halaman masuk**
+
+![Halaman masuk](docs/images/masuk.webp)
+
+**Koperasi GJR: Ringkasan**
+
+![Ringkasan Koperasi GJR](docs/images/admin-ringkasan.webp)
+
+**Kopdes: daftar pohon**
+
+![Daftar pohon di akun Kopdes](docs/images/kopdes-pohon.webp)
+
+**Pendukung: memilih pohon**
+
+![Ringkasan pendukung](docs/images/pendukung-ringkasan.webp)
+
+**Di ponsel**
+
+| Petani: Ringkasan | Petani: Cara mengukur | Tamu: hasil pindai QR |
+|---|---|---|
+| ![Ringkasan petani](docs/images/petani-ringkasan.webp) | ![Cara mengukur pohon](docs/images/petani-cara-ukur.webp) | ![Kartu pohon publik](docs/images/publik-pohon.webp) |
 
 ## Mulai cepat
 

@@ -251,7 +251,7 @@ function SpeciesCard({ species, treeCount, co2TotalKg, t, onDelete, onEdit }) {
                 belum punya sumber rujukan — dipotong, peringatannya justru
                 yang hilang lebih dulu. Membungkus dua baris jauh lebih baik
                 daripada menyembunyikan separuh kalimatnya. */
-            className={`mt-1 block text-xs leading-tight ${sumber ? "text-ink-faint" : "text-warn"}`}
+            className={`mt-1 block break-words text-xs leading-tight ${sumber ? "text-ink-faint" : "text-warn"}`}
             title={sumber || t("density_source_missing")}
           >
             {sumber || t("density_source_missing")}
