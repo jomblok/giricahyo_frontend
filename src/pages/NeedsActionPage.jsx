@@ -239,7 +239,7 @@ export default function NeedsActionPage() {
 
         {gjr && (
           <section>
-            <CertificateExpiryCard days={60} level={2} />
+            <CertificateExpiryCard bisaPerpanjang days={60} level={2} />
           </section>
         )}
 

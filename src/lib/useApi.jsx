@@ -76,7 +76,8 @@ export function useApi(fetcher, deps = []) {
     return () => window.removeEventListener("gjr:simpanan-diperbarui", segarkan);
   }, [segarkan]);
 
-  return { data, loading, error, refetch: fetch_ };
+  // segarkan: muat ulang diam-diam, tanpa kerangka pemuatan.
+  return { data, loading, error, refetch: fetch_, segarkan };
 }
 
 // ── Komponen helper untuk tampilkan loading / error ───────────────────────────

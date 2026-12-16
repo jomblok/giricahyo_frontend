@@ -69,12 +69,21 @@ export default function TreeGrowthChart({ treeId, defaultOpen = false }) {
     pencatat: m.recorded_by_name,
   }));
 
+  // Koreksi membetulkan angka pengukuran sebelumnya, bukan pengukuran baru:
+  // nilainya menggantikan titik terakhir, tanggal ukurnya tetap. Tanpa ini salah
+  // ketik yang dibetulkan terbaca sebagai pohon yang tumbuh atau menyusut.
+  const koreksi = (p) => p.sumber?.startsWith("koreksi");
+  const tumbuh = titik.reduce((hasil, p) => {
+    if (!koreksi(p) || hasil.length === 0) return [...hasil, p];
+    return [...hasil.slice(0, -1), { ...p, tanggal: hasil.at(-1).tanggal }];
+  }, []);
+
   // Rantai hitung memakai pengukuran TERAKHIR, bukan yang pertama: itulah
   // angka yang sedang dipakai di seluruh sistem. Deretnya sudah diurutkan
   // naik berdasarkan tanggal di sisi server.
   const terakhir = (data?.measurements ?? []).at(-1) ?? null;
 
-  const selisih = titik.length >= 2 ? titik[titik.length - 1].co2 - titik[0].co2 : 0;
+  const selisih = tumbuh.length >= 2 ? tumbuh.at(-1).co2 - tumbuh[0].co2 : 0;
 
   return (
     <div className="rounded-2xl border border-line bg-surface-sub">
@@ -96,15 +105,15 @@ export default function TreeGrowthChart({ treeId, defaultOpen = false }) {
       {buka && (
         <div className="px-4 pb-4">
           <ApiState loading={loading} error={error} skeleton={<SkeletonChart />}>
-            {!data ? null : !data.cukup_untuk_grafik ? (
+            {!data ? null : tumbuh.length < 2 ? (
               <div className="flex items-start gap-2.5 rounded-xl bg-surface p-3.5">
                 <Info size={15} className="mt-0.5 shrink-0 text-ink-faint" />
                 <div className="min-w-0">
                   <p className="text-xs text-ink">{t("growth_not_enough")}</p>
-                  {titik.length === 1 && (
+                  {tumbuh.length === 1 && (
                     <p className="mt-1 text-xs text-ink-muted">
-                      {t("growth_baseline")}: {formatDate(titik[0].tanggal)} ·{" "}
-                      <span className="tabular-nums">{formatNumber(titik[0].co2, 2)} kg CO₂</span>
+                      {t("growth_baseline")}: {formatDate(tumbuh[0].tanggal)} ·{" "}
+                      <span className="tabular-nums">{formatNumber(tumbuh[0].co2, 2)} kg CO₂</span>
                     </p>
                   )}
                 </div>
@@ -113,7 +122,7 @@ export default function TreeGrowthChart({ treeId, defaultOpen = false }) {
               <>
                 <div className="h-44 w-full">
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={titik} margin={{ top: 6, right: 8, bottom: 0, left: -12 }}>
+                    <LineChart data={tumbuh} margin={{ top: 6, right: 8, bottom: 0, left: -12 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} vertical={false} />
                       <XAxis
                         dataKey="tanggal"
@@ -150,8 +159,8 @@ export default function TreeGrowthChart({ treeId, defaultOpen = false }) {
                   </ResponsiveContainer>
                 </div>
                 <p className="mt-2 text-xs text-ink-faint">
-                  {titik.length} {t("measurements_count")} · {formatDate(titik[0].tanggal)} →{" "}
-                  {formatDate(titik[titik.length - 1].tanggal)}
+                  {tumbuh.length} {t("measurements_count")} · {formatDate(tumbuh[0].tanggal)} →{" "}
+                  {formatDate(tumbuh.at(-1).tanggal)}
                   {" · "}
                   {/* Selisihnya dieja, bukan diserahkan ke mata pembaca:
                       sumbu yang tidak mulai dari 0 bisa membesar-besarkan
@@ -161,6 +170,7 @@ export default function TreeGrowthChart({ treeId, defaultOpen = false }) {
                     {formatNumber(Math.abs(selisih), 2)} kg CO₂
                   </span>{" "}
                   {t("since_baseline")}
+                  {tumbuh.length < titik.length && <>. {t("correction_note")}</>}
                 </p>
 
                 {/* Tabel asal-usul. Grafik menjawab "berapa"; tabel ini

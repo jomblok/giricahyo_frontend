@@ -19,7 +19,7 @@ import { useToast } from "../lib/ToastContext";
 import { useModalBehavior } from "../lib/useModalBehavior";
 import { kataSandiValid } from "../lib/kataSandi";
 import { ModalPortal } from "./ui/ModalPortal";
-import { Button, FormStep } from "./ui";
+import { Button, ConfirmDialog, FormStep } from "./ui";
 
 
 function ResetPasswordModal({ akun, onClose, onSelesai }) {
@@ -143,6 +143,7 @@ export default function AccountRowActions({ akun, onBerubah }) {
   const { user } = useAuth();
   const [bukaReset, setBukaReset] = useState(false);
   const [sibuk, setSibuk] = useState(false);
+  const [tanyaNonaktif, setTanyaNonaktif] = useState(false);
 
   const nonaktif = Boolean(akun.deactivated);
   // Akun sendiri tidak boleh dinonaktifkan (backend menolaknya juga).
@@ -165,6 +166,7 @@ export default function AccountRowActions({ akun, onBerubah }) {
       toast.error(err?.message ?? t("toast_failed"));
     } finally {
       setSibuk(false);
+      setTanyaNonaktif(false);
     }
   }
 
@@ -189,7 +191,7 @@ export default function AccountRowActions({ akun, onBerubah }) {
         {!akunSendiri && (
         <button
           type="button"
-          onClick={alihkanAktif}
+          onClick={nonaktif ? alihkanAktif : () => setTanyaNonaktif(true)}
           disabled={sibuk}
           title={nonaktif ? t("activate_account") : t("deactivate_account")}
           aria-label={`${nonaktif ? t("activate_account") : t("deactivate_account")} — ${akun.name}`}
@@ -209,6 +211,20 @@ export default function AccountRowActions({ akun, onBerubah }) {
         </button>
         )}
       </div>
+
+      {tanyaNonaktif && (
+        <ConfirmDialog
+          title={t("deactivate_confirm_title")}
+          message={`${akun.name} · ${akun.email}`}
+          consequences={[t("deactivate_confirm_login"), t("deactivate_confirm_undo")]}
+          confirmLabel={t("deactivate_confirm_button")}
+          cancelLabel={t("cancel")}
+          closeLabel={t("close")}
+          loading={sibuk}
+          onConfirm={alihkanAktif}
+          onClose={() => setTanyaNonaktif(false)}
+        />
+      )}
 
       {bukaReset && (
         <ResetPasswordModal akun={akun} onClose={() => setBukaReset(false)} onSelesai={onBerubah} />

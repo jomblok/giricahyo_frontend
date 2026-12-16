@@ -23,7 +23,7 @@ import { salaryApi } from "../lib/api";
 import { useLanguage } from "../lib/LanguageContext";
 import { useToast } from "../lib/ToastContext";
 import { formatNumber, formatRupiah } from "../lib/format";
-import { Card, CardHeader, Button, Select } from "./ui";
+import { Card, CardHeader, Button, ConfirmDialog, Select } from "./ui";
 
 // Periode berjalan dan tiga sebelumnya. Lebih dari itu tidak berguna: gaji
 // dihitung maju, bukan mundur bertahun-tahun.
@@ -50,6 +50,21 @@ export default function ComputeSalaryCard() {
   const [sibuk, setSibuk] = useState(false);
   const [hasil, setHasil] = useState(null);
   const [galat, setGalat] = useState("");
+  const [pratinjau, setPratinjau] = useState(null);
+
+  // Menghitung langsung memberi tahu petani, jadi angkanya diperlihatkan dulu.
+  async function periksa() {
+    setGalat("");
+    setHasil(null);
+    setSibuk(true);
+    try {
+      setPratinjau(await salaryApi.preview(periode));
+    } catch (err) {
+      setGalat(err?.message ?? "Gaji belum terhitung. Coba lagi.");
+    } finally {
+      setSibuk(false);
+    }
+  }
 
   async function hitung() {
     setGalat("");
@@ -62,6 +77,7 @@ export default function ComputeSalaryCard() {
       setGalat(err?.message ?? "Gaji belum terhitung. Coba lagi.");
     } finally {
       setSibuk(false);
+      setPratinjau(null);
     }
   }
 
@@ -79,15 +95,35 @@ export default function ComputeSalaryCard() {
             </label>
             <Select
               value={periode}
-              onChange={(e) => setPeriode(e.target.value)}
+              onChange={(e) => { setPeriode(e.target.value); setGalat(""); setHasil(null); }}
               options={pilihan.map((p) => ({ value: p, label: p }))}
             />
           </div>
-          <Button type="button" onClick={hitung} disabled={sibuk}>
+          <Button type="button" onClick={periksa} disabled={sibuk}>
             {sibuk ? <Loader2 size={15} className="animate-spin" /> : <Calculator size={15} />}
             {t("compute_salary")}
           </Button>
         </div>
+
+        {pratinjau && (
+          <ConfirmDialog
+            tone="brand"
+            title={t("salary_confirm_title")}
+            message={pratinjau.period}
+            consequences={[
+              `${t("salary_confirm_income")}: ${formatRupiah(pratinjau.dana_masuk)}`,
+              `${t("salary_confirm_fund")} (${pratinjau.persen}%): ${formatRupiah(pratinjau.dana_gaji)}`,
+              `${pratinjau.jumlah_petani} ${t("salary_confirm_notify")}`,
+              ...(pratinjau.sudah_ada ? [t("salary_confirm_replace")] : []),
+            ]}
+            confirmLabel={t("compute_salary")}
+            cancelLabel={t("cancel")}
+            closeLabel={t("close")}
+            loading={sibuk}
+            onConfirm={hitung}
+            onClose={() => setPratinjau(null)}
+          />
+        )}
 
         {galat && <p role="alert" className="text-sm text-bad">{galat}</p>}
 

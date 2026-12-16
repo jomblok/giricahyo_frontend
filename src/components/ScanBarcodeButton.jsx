@@ -2,6 +2,7 @@ import { useState, lazy, Suspense } from "react";
 import { ScanLine } from "lucide-react";
 import ScanResultModal from "./ScanResultModal";
 import { useAuth } from "../lib/AuthContext";
+import { useLanguage } from "../lib/LanguageContext";
 
 // Tombol ini hidup di Topbar, jadi ikut termuat di SETIAP halaman — padahal
 // pustaka pemindai (html5-qrcode) hanya terpakai kalau kamera benar-benar
@@ -11,6 +12,7 @@ const CameraScanModal = lazy(() => import("./CameraScanModal"));
 
 export default function ScanBarcodeButton() {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [cameraOpen, setCameraOpen] = useState(false);
   const [scannedTreeId, setScannedTreeId] = useState(null);
 
@@ -25,8 +27,8 @@ export default function ScanBarcodeButton() {
       <button
         id="btn-scan-barcode"
         onClick={() => setCameraOpen(true)}
-        title="Pindai QR"
-        aria-label="Pindai QR"
+        title={t("scan_qr")}
+        aria-label={t("scan_qr")}
         // Teksnya disembunyikan di layar ponsel. Dengan label, tombol ini
         // memakan 107px dari 375px yang tersedia — hampir sepertiga topbar —
         // dan mendorong judul halaman serta tombol Keluar keluar layar.
@@ -34,7 +36,7 @@ export default function ScanBarcodeButton() {
         className="flex items-center gap-2 bg-gold-500 hover:bg-gold-600 active:scale-95 text-forest-950 text-sm font-semibold rounded-lg px-2.5 xl:px-3.5 py-2 transition-all duration-150"
       >
         <ScanLine size={15} className="shrink-0" />
-        <span className="hidden xl:inline">Pindai QR</span>
+        <span className="hidden xl:inline">{t("scan_qr")}</span>
       </button>
 
       {/* Modal kamera — hanya di-mount saat dibutuhkan supaya kamera

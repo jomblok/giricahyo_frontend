@@ -35,7 +35,7 @@ import { usePeriod } from "../lib/PeriodContext";
 import { SectionHeader, StatCard, SkeletonCards, SkeletonChart } from "../components/ui";
 
 export default function DashboardPage() {
-  const { data: summary, loading, error } = useApi(() => dashboardApi.summary());
+  const { data: summary, loading, error, segarkan } = useApi(() => dashboardApi.summary());
 
   const [jenisDipilih, setJenisDipilih] = useState(null);
   const { t } = useLanguage();
@@ -163,7 +163,7 @@ export default function DashboardPage() {
 
         {/* Baris 6 — Tabel besar — tetap full-width, butuh ruang horizontal penuh */}
         <BagianRingkasan judul={t("tree_inventory")}>
-          <TreeTable jenisDipilih={jenisDipilih} onJenisChange={setJenisDipilih} />
+          <TreeTable jenisDipilih={jenisDipilih} onJenisChange={setJenisDipilih} onChanged={segarkan} />
         </BagianRingkasan>
 
         <BagianRingkasan judul={t("farmer_data_salary")}>

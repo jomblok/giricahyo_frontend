@@ -23,7 +23,7 @@ import EditTreeModal from "./EditTreeModal";
 // (h2) pada Ringkasan dan Pohon, tapi langsung di bawah judul halaman (h1)
 // pada Pohon Saya milik petani — jadi tingkat judulnya milik pemanggil, bukan
 // patokan tetap. Lihat CardHeader di ui/Card.jsx.
-function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, level = 3 }) {
+function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, onChanged, level = 3 }) {
   const { user } = useAuth();
   const { t } = useLanguage();
   const toast = useToast();
@@ -57,6 +57,12 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
     () => treeApi.list(farmerId ? { farmer_id: farmerId } : {}),
     [farmerId]
   );
+
+  // Halaman pemanggil ikut memuat ulang angkanya (mis. kartu Kondisi Pohon).
+  const muatUlang = () => {
+    refetch();
+    onChanged?.();
+  };
 
   // useMemo: `?? []` membuat array baru setiap render selama data belum ada,
   // dan itu membatalkan useMemo `normalized` di bawahnya.
@@ -113,7 +119,7 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
       const res = await treeApi.remove(treeToDelete.id);
       toast.success(res.message || t("toast_tree_deleted"));
       setTreeToDelete(null);
-      refetch?.();
+      muatUlang();
     } catch (e) {
       // Backend menjawab 409 dengan kalimat yang sudah menyebut sertifikat
       // penghalangnya — ditampilkan apa adanya, bukan diganti pesan umum.
@@ -150,7 +156,7 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
     if (canUploadPhoto) {
       cols.push({
         key: "photo", header: t("photo"), align: "center", sortable: false,
-        value: () => "", exportValue: () => "",
+        value: () => "", exportable: false,
         render: (r) => (
           <button
             type="button"
@@ -179,7 +185,7 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
     // merawatnya dan pengurus yang melaporkannya.
     cols.push({
       key: "riwayat", header: t("growth_history"), align: "center", sortable: false,
-      value: () => "", exportValue: () => "",
+      value: () => "", exportable: false,
       render: (r) => (
         <button
           type="button"
@@ -198,7 +204,7 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
     if (isFarmer) {
       cols.push({
         key: "lapor", header: t("report_condition"), align: "center", sortable: false,
-        value: () => "", exportValue: () => "",
+        value: () => "", exportable: false,
         render: (r) => (
           <button
             type="button"
@@ -222,7 +228,7 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
     if (bisaInput) {
       cols.push({
         key: "ubah", header: t("edit"), align: "center", sortable: false,
-        value: () => "", exportValue: () => "",
+        value: () => "", exportable: false,
         render: (r) => (
           <button
             type="button"
@@ -239,7 +245,7 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
       });
       cols.push({
         key: "hapus", header: "", align: "center", sortable: false,
-        value: () => "", exportValue: () => "",
+        value: () => "", exportable: false,
         render: (r) => (
           <button
             type="button"
@@ -327,7 +333,7 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
         <ScanResultModal
           treeId={selectedTreeId}
           role={user?.role ?? "admin"}
-          onClose={() => { setSelectedTreeId(null); refetch(); }}
+          onClose={() => { setSelectedTreeId(null); muatUlang(); }}
         />
       )}
 
@@ -335,12 +341,16 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
           — bukan karena kondisinya langsung berubah (laporan masuk antrean
           verifikasi dulu), melainkan supaya percobaan laporan kedua untuk
           pohon yang sama memakai data terbaru dan ditolak lebih awal. */}
-      <ReportConditionModal
-        isOpen={Boolean(reportTree)}
-        tree={reportTree}
-        onClose={() => setReportTree(null)}
-        onSent={() => refetch?.()}
-      />
+      {/* Dipasang hanya selagi dibuka: kalau dibiarkan terpasang, kondisi,
+          catatan, dan foto pohon sebelumnya terbawa ke pohon berikutnya. */}
+      {reportTree && (
+        <ReportConditionModal
+          isOpen
+          tree={reportTree}
+          onClose={() => setReportTree(null)}
+          onSent={() => refetch?.()}
+        />
+      )}
 
       {growthTreeId && (
         <TreeGrowthModal treeId={growthTreeId} onClose={() => setGrowthTreeId(null)} />
@@ -350,7 +360,7 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
         <EditTreeModal
           treeId={editTreeId}
           onClose={() => setEditTreeId(null)}
-          onSaved={() => { setEditTreeId(null); refetch(); }}
+          onSaved={() => { setEditTreeId(null); muatUlang(); }}
         />
       )}
 
@@ -359,7 +369,7 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
           isOpen={true}
           treeId={photoTreeId}
           onClose={() => setPhotoTreeId(null)}
-          onPhotoAdded={() => { setPhotoTreeId(null); refetch(); }}
+          onPhotoAdded={() => { setPhotoTreeId(null); muatUlang(); }}
         />
       )}
 

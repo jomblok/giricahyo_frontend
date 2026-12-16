@@ -159,7 +159,7 @@ export default function RegisterTreePage() {
         )}
 
         <Card className="p-5">
-          <form onSubmit={kirim} className="space-y-6">
+          <form onSubmit={kirim} noValidate className="space-y-6">
             {/* 1. SIAPA/APA — jenis pohon lebih dulu, karena ia menentukan
                    kerapatan kayu yang dipakai menghitung CO2. */}
             <FormStep n={1} label={t("species")} wajib>

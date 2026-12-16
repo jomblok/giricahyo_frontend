@@ -30,7 +30,9 @@ export default function MyCertificatesSheetPage() {
 
   const adopsi = data?.adoptions ?? [];
   const totalCo2 = data?.total_co2_kg ?? 0;
-  const totalBayar = adopsi.reduce((n, a) => n + Number(a.price || 0), 0);
+  // Sama seperti CO₂: hanya sertifikat yang sudah diverifikasi.
+  const sah = adopsi.filter((a) => !menungguVerifikasi(a));
+  const totalBayar = sah.reduce((n, a) => n + Number(a.price || 0), 0);
 
   return (
     <AppShell title={t("certificates_sheet")} showPeriod={false}>
@@ -99,7 +101,7 @@ export default function MyCertificatesSheetPage() {
                   <tfoot>
                     <tr className="border-t-2 border-line-strong font-bold">
                       <td className="py-2.5 pr-3 text-ink" colSpan={4}>
-                        {t("total")} · {adopsi.length} {t(adopsi.length === 1 ? "certificate_one" : "certificates").toLowerCase()}
+                        {t("total")} · {sah.length} {t(sah.length === 1 ? "certificate_one" : "certificates").toLowerCase()}
                       </td>
                       <td className="py-2.5 pr-3 text-right tabular-nums text-ink">{formatNumber(totalCo2, 1)}</td>
                       <td className="py-2.5 text-right tabular-nums text-warn">{formatRupiah(totalBayar)}</td>

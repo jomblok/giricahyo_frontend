@@ -12,7 +12,7 @@ import { SectionHeader } from "../components/ui";
 
 export default function TreesPage() {
   const { t } = useLanguage();
-  const { data: summary } = useApi(() => dashboardApi.summary());
+  const { data: summary, segarkan } = useApi(() => dashboardApi.summary());
 
   return (
     <AppShell title={t("nav_trees")}>
@@ -23,7 +23,7 @@ export default function TreesPage() {
         </div>
         <div className="xl:col-span-8 space-y-4">
           <SectionHeader>{t("tree_inventory")}</SectionHeader>
-          <TreeTable />
+          <TreeTable onChanged={segarkan} />
         </div>
       </div>
     </AppShell>

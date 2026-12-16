@@ -31,6 +31,7 @@ const LABEL_AKSI = {
   "account.password":   { id: "Kata sandi diganti",     en: "Password changed" },
   "adoption.create":    { id: "Sertifikat dibuat",      en: "Certificate created" },
   "adoption.delete":    { id: "Sertifikat dihapus",     en: "Certificate deleted" },
+  "adoption.renew_request": { id: "Perpanjangan diminta", en: "Renewal requested" },
   "adoption.renew":     { id: "Sertifikat diperpanjang", en: "Certificate renewed" },
   "adoption.verify":    { id: "Sertifikat diverifikasi", en: "Certificate verified" },
   "buyer.share_revoke": { id: "Tautan dicabut",         en: "Link removed" },

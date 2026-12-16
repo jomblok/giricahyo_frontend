@@ -211,7 +211,7 @@ function PhotoTimeline({ photos = [] }) {
               onError={(e) => pakaiFotoTidakAda(e, `Foto ${idx + 1} tidak tersedia`)}
             />
             <div className="px-1.5 py-1 bg-surface">
-              <p className="text-xs text-ink-faint truncate">{p.measurement_date}</p>
+              <p className="text-xs text-ink-faint truncate">{p.measurement_date ? formatDate(p.measurement_date) : ""}</p>
             </div>
           </button>
         ))}
@@ -233,7 +233,7 @@ function PhotoTimeline({ photos = [] }) {
             </p>
             <div className="flex gap-4 mt-1 text-xs text-ink-muted">
               {photos[expanded].measurement_date && (
-                <span className="inline-flex items-center gap-1"><Calendar size={11} />{photos[expanded].measurement_date}</span>
+                <span className="inline-flex items-center gap-1"><Calendar size={11} />{formatDate(photos[expanded].measurement_date)}</span>
               )}
               {photos[expanded].dbh_cm && (
                 <span className="inline-flex items-center gap-1"><Ruler size={11} />Diameter: {formatUkuran(photos[expanded].dbh_cm)} cm</span>

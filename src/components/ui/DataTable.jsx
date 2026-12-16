@@ -24,9 +24,13 @@ function compare(a, b) {
 
 function toCsv(columns, rows) {
   const esc = (v) => {
-    const s = v == null ? "" : String(v);
+    // Koma desimal: Excel berbahasa Indonesia membaca "355390.8" sebagai teks
+    // atau tanggal, bukan angka.
+    const s = v == null ? "" : typeof v === "number" ? String(v).replace(".", ",") : String(v);
     return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
+  // Kolom tombol (foto, riwayat, ubah) tidak punya nilai untuk diunduh.
+  columns = columns.filter((c) => c.exportable !== false);
   const head = columns.map((c) => esc(c.header)).join(";");
   const body = rows.map((r) =>
     columns.map((c) => esc(c.exportValue ? c.exportValue(r) : c.value(r))).join(";")
@@ -178,7 +182,7 @@ export function DataTable({
           {Math.min((safePage + 1) * pageSize, sorted.length)} {t("of")} {sorted.length}
         </p>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Pengatur kolom */}
           <div className="relative">
             <Button

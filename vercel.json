@@ -19,7 +19,9 @@
     {
       "source": "/foto/(.*)",
       "headers": [
-        { "key": "x-vercel-enable-rewrite-caching", "value": "1" }
+        { "key": "x-vercel-enable-rewrite-caching", "value": "1" },
+        { "key": "Cache-Control", "value": "public, max-age=86400" },
+        { "key": "CDN-Cache-Control", "value": "max-age=86400" }
       ]
     }
   ]

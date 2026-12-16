@@ -80,7 +80,7 @@ export default function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onClo
           {!isCollapsed && (
             <div className="leading-tight min-w-0">
               <p className="font-bold text-sm text-sidebar-ink break-words">Giricahyo Carbon</p>
-              <p className="text-xs text-sidebar-ink-muted break-words">Pengelolaan Karbon</p>
+              <p className="text-xs text-sidebar-ink-muted break-words">{t("app_tagline")}</p>
             </div>
           )}
           {isMobile && (

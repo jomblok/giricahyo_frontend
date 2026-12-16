@@ -14,6 +14,7 @@
 import { useState } from "react";
 import { X, Camera, ImagePlus, Loader2, ShieldCheck } from "lucide-react";
 import { reportApi } from "../lib/api";
+import { formatDate } from "../lib/format";
 import { useLanguage } from "../lib/LanguageContext";
 import { useToast } from "../lib/ToastContext";
 import { useModalBehavior } from "../lib/useModalBehavior";
@@ -128,7 +129,7 @@ export default function ReportConditionModal({ isOpen, onClose, tree, onSent }) 
               <div className="flex items-center gap-2">
                 <HealthBadge status={kondisiSekarang} label={t(`health_${kondisiSekarang}`)} />
                 <span className="text-xs text-ink-faint">
-                  {t("last_updated")}: {terakhirDiperbarui ?? "—"}
+                  {t("last_updated")}: {terakhirDiperbarui ? formatDate(terakhirDiperbarui) : "—"}
                 </span>
               </div>
             </FormStep>

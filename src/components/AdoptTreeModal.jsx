@@ -138,6 +138,7 @@ export default function AdoptTreeModal({ isOpen, onClose, tree, onAdopted }) {
           {/* kaki — harga SELALU terlihat sebelum tombol ditekan */}
           <div className="shrink-0 space-y-3 border-t border-line p-5">
             {galat && <p role="alert" className="text-sm text-bad">{galat}</p>}
+            <p className="text-sm text-ink-muted">{t("adopt_payment_note")}</p>
 
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>

@@ -18,6 +18,8 @@ import { useState } from "react";
 import { Clock, RefreshCw, Loader2, AlertTriangle } from "lucide-react";
 import { adoptionApi } from "../lib/api";
 import { useApi, ApiState } from "../lib/useApi.jsx";
+import { useAuth } from "../lib/AuthContext";
+import { isGjr } from "../lib/izin";
 import { useLanguage } from "../lib/LanguageContext";
 import { useToast } from "../lib/ToastContext";
 import { formatDate, formatRupiah, sisaHari } from "../lib/format";
@@ -34,6 +36,8 @@ import { Card, CardHeader, Badge, Button, ConfirmDialog, SkeletonTable } from ".
 export default function CertificateExpiryCard({ bisaPerpanjang = false, days = 90, level = 3, onRenewed }) {
   const { t, lang } = useLanguage();
   const toast = useToast();
+  // Pendukung mengajukan; admin menyetujui setelah memeriksa pembayaran.
+  const admin = isGjr(useAuth().user);
   const { data, loading, error, refetch } = useApi(() => adoptionApi.expiring(days), [days]);
   const [sibukId, setSibukId] = useState(null);
   const [tanya, setTanya] = useState(null);
@@ -140,11 +144,17 @@ export default function CertificateExpiryCard({ bisaPerpanjang = false, days = 9
                     )}
                   </div>
 
-                  {bisaPerpanjang && (
+                  {a.renewal_requested_at && (
+                    <p className="text-sm font-semibold text-warn">
+                      {t(admin ? "renew_requested_admin" : "renew_requested_buyer")}
+                    </p>
+                  )}
+
+                  {bisaPerpanjang && (admin || !a.renewal_requested_at) && (
                     <Button
                       size="sm"
                       type="button"
-                      variant={habis || mendesak ? "primary" : "ghost"}
+                      variant={habis || mendesak || a.renewal_requested_at ? "primary" : "ghost"}
                       className="w-full sm:w-auto sm:shrink-0"
                       disabled={sibukId === a.id}
                       onClick={() => setTanya(a)}
@@ -152,7 +162,7 @@ export default function CertificateExpiryCard({ bisaPerpanjang = false, days = 9
                       {sibukId === a.id
                         ? <Loader2 size={14} className="animate-spin" />
                         : <RefreshCw size={14} />}
-                      {t("renew_certificate")}
+                      {t(admin && a.renewal_requested_at ? "renew_approve" : "renew_certificate")}
                     </Button>
                   )}
                 </li>
@@ -165,10 +175,10 @@ export default function CertificateExpiryCard({ bisaPerpanjang = false, days = 9
       {tanya && (
         <ConfirmDialog
           tone="brand"
-          title={t("renew_confirm_title")}
-          message={`${tanya.certificate_no}. ${t("renew_confirm_note")}`}
+          title={t(admin ? "renew_approve_title" : "renew_request_title")}
+          message={`${tanya.certificate_no}. ${t(admin ? "renew_approve_note" : "renew_request_note")}`}
           consequences={rincian(tanya)}
-          confirmLabel={t("renew_confirm_button")}
+          confirmLabel={t(admin ? "renew_confirm_button" : "renew_request_button")}
           cancelLabel={t("cancel")}
           closeLabel={t("close")}
           loading={sibukId === tanya.id}

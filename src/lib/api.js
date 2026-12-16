@@ -505,6 +505,8 @@ export const salaryApi = {
   // penilaian terhadap orangnya, bukan data pohon.
   compute: (period, incentives) =>
     api.post("/carbon-salaries/compute", { period, incentives }),
+  // Menghitung tanpa menyimpan, untuk dialog konfirmasi.
+  preview: (period) => api.post("/carbon-salaries/compute", { period, preview: true }),
 };
 
 // ── Jejak audit ───────────────────────────────────────────────────────────────

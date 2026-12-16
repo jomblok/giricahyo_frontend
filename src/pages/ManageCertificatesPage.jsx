@@ -44,6 +44,7 @@ export default function ManageCertificatesPage() {
   const [selectedAdoption, setSelectedAdoption] = useState(null);
   const [query, setQuery] = useState("");
   const [verifyingId, setVerifyingId] = useState(null);
+  const [adoptionToVerify, setAdoptionToVerify] = useState(null);
 
   async function handleVerify(id) {
     setVerifyingId(id);
@@ -55,6 +56,7 @@ export default function ManageCertificatesPage() {
       toast.error(e.message || t("toast_failed"));
     } finally {
       setVerifyingId(null);
+      setAdoptionToVerify(null);
     }
   }
 
@@ -109,7 +111,7 @@ export default function ManageCertificatesPage() {
             hanya ada di halaman buyer. Admin perlu melihat daftarnya untuk
             tahu siapa yang harus dihubungi sebelum terlambat. */}
         {/* level=2: halaman ini tidak punya SectionHeader. */}
-        <CertificateExpiryCard days={90} level={2} />
+        <CertificateExpiryCard bisaPerpanjang={bisaPutuskan} days={90} level={2} onRenewed={refetch} />
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
           <div>
             <h1 className="font-bold text-ink text-lg">{t("certificates_page_title")}</h1>
@@ -215,7 +217,7 @@ export default function ManageCertificatesPage() {
                         label={t("verify_certificate")}
                         variant="secondary"
                         disabled={verifyingId === a.id}
-                        onClick={() => handleVerify(a.id)}
+                        onClick={() => setAdoptionToVerify(a)}
                       />
                     )}
                     <button
@@ -267,6 +269,21 @@ export default function ManageCertificatesPage() {
         onClose={() => setSelectedAdoption(null)}
         adoption={selectedAdoption}
       />
+
+      {adoptionToVerify && (
+        <ConfirmDialog
+          tone="brand"
+          title={t("verify_confirm_title")}
+          message={`${adoptionToVerify.certificate_no} · ${adoptionToVerify.buyer_name}${adoptionToVerify.price != null ? ` · ${formatRupiah(adoptionToVerify.price)}` : ""}`}
+          consequences={[t("verify_confirm_paid"), t("verify_confirm_active"), t("verify_confirm_undo")]}
+          confirmLabel={t("verify_certificate")}
+          cancelLabel={t("cancel")}
+          closeLabel={t("close")}
+          loading={verifyingId === adoptionToVerify.id}
+          onConfirm={() => handleVerify(adoptionToVerify.id)}
+          onClose={() => setAdoptionToVerify(null)}
+        />
+      )}
 
       {adoptionToDelete && (
         <ConfirmDialog
@@ -336,7 +353,12 @@ function NewCertificateModal({ trees, buyers, adoptions, onClose, onSuccess }) {
   const [basicTier, setBasicTier]       = useState("small");
   const [treeTier, setTreeTier]         = useState("tree_1");
   const [adoptedDate, setAdoptedDate]   = useState(hariIniLokal());
-  const [error, setError]           = useState("");
+  // Pesan galat hilang begitu ada isian yang diubah, supaya tidak terus meminta
+  // sesuatu yang sudah diisi.
+  const isian = [mode, treeId, buyerId, newBuyerName, newBuyerEmail, packageName, basicTier, treeTier, adoptedDate].join("|");
+  const [galat, setGalat]           = useState({ pesan: "", isian: "" });
+  const setError = (pesan) => setGalat({ pesan, isian });
+  const error = galat.isian === isian ? galat.pesan : "";
   const [success, setSuccess]       = useState(null);
   // { email, sandi } akun pembeli yang baru dibuat — ditampilkan SEKALI di
   // layar sukses, karena hanya di sinilah keduanya diketahui.

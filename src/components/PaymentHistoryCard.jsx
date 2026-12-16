@@ -16,6 +16,7 @@ import { Receipt, Download } from "lucide-react";
 import { useLanguage } from "../lib/LanguageContext";
 import { formatRupiah, formatDate } from "../lib/format";
 import { labelPaketAdopsi } from "../lib/packageCatalog";
+import { menungguVerifikasi } from "../lib/basicCarbon";
 import { Card, CardHeader, EmptyState } from "./ui";
 
 export default function PaymentHistoryCard({ adoptions = [] }) {
@@ -31,24 +32,25 @@ export default function PaymentHistoryCard({ adoptions = [] }) {
     [adoptions]
   );
 
-  const total = useMemo(
-    () => baris.reduce((n, a) => n + Number(a.price || 0), 0),
-    [baris]
-  );
+  // Yang belum diverifikasi belum tentu sudah dibayar, jadi dipisah.
+  const jumlah = (daftar) => daftar.reduce((n, a) => n + Number(a.price || 0), 0);
+  const menunggu = jumlah(baris.filter(menungguVerifikasi));
+  const total = jumlah(baris) - menunggu;
 
   function unduhCsv() {
-    const kolom = [t("date"), t("adoption_package"), t("tree_id"), t("certificate_no"), t("amount")];
+    const kolom = [t("date"), t("adoption_package"), t("tree_id"), t("certificate_no"), t("status"), t("amount")];
     const isi = baris.map((a) => [
       a.adopted_date,
       labelPaketAdopsi(a.package_name, a.package_tier),
       a.tree_id ?? "",
       a.certificate_no ?? "",
-      a.price,
+      menungguVerifikasi(a) ? t("unverified_label") : t("verified_at_label"),
+      Number(a.price),
     ]);
-    // Dibungkus tanda kutip dan tanda kutip di dalamnya digandakan — nama
-    // paket memuat koma dan tanpa ini kolomnya bergeser di Excel.
+    // Dibungkus tanda kutip dan tanda kutip di dalamnya digandakan. Pemisahnya
+    // titik koma, sama dengan unduhan tabel lain: itu yang dibaca Excel Indonesia.
     const csv = [kolom, ...isi]
-      .map((r) => r.map((sel) => `"${String(sel ?? "").replace(/"/g, '""')}"`).join(","))
+      .map((r) => r.map((sel) => `"${String(sel ?? "").replace(/"/g, '""')}"`).join(";"))
       .join("\n");
     // BOM: tanpa ini Excel di Windows membaca UTF-8 sebagai ANSI dan "CO₂"
     // beserta huruf beraksen jadi rusak.
@@ -107,6 +109,9 @@ export default function PaymentHistoryCard({ adoptions = [] }) {
                     </td>
                     <td className="py-2.5 pr-3 font-mono-id text-xs text-brand">
                       {a.certificate_no ?? "—"}
+                      {menungguVerifikasi(a) && (
+                        <span className="block font-sans text-warn">{t("unverified_label")}</span>
+                      )}
                     </td>
                     <td className="py-2.5 text-right font-semibold tabular-nums text-ink">
                       {formatRupiah(a.price)}
@@ -117,6 +122,12 @@ export default function PaymentHistoryCard({ adoptions = [] }) {
             </table>
           </div>
 
+          {menunggu > 0 && (
+            <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
+              <span className="text-sm text-ink-muted">{t("payment_pending_total")}</span>
+              <span className="text-sm font-semibold tabular-nums text-ink">{formatRupiah(menunggu)}</span>
+            </div>
+          )}
           <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
             <span className="text-xs font-semibold text-ink-muted">{t("total_paid")}</span>
             <span className="text-base font-bold tabular-nums text-warn">{formatRupiah(total)}</span>

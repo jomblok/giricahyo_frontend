@@ -9,7 +9,7 @@ import AddTreePhotoModal from "../components/AddTreePhotoModal";
 import HakCipta from "../components/HakCipta";
 import { MapContainer, TileLayer, CircleMarker } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
-import { formatNumber, formatUkuran } from "../lib/format";
+import { formatDate, formatNumber, formatUkuran } from "../lib/format";
 import { useJudulHalaman } from "../lib/useJudulHalaman";
 import { alamatFoto } from "../lib/alamatFoto";
 
@@ -475,7 +475,7 @@ function GrowthStrip({ photos = [], terlihat = false }) {
             type="button"
             onClick={() => setActive(active === i ? null : i)}
             aria-pressed={active === i}
-            aria-label={`Foto ${ph.measurement_date ?? i + 1}`}
+            aria-label={`Foto ${ph.measurement_date ? formatDate(ph.measurement_date) : i + 1}`}
             className={`shrink-0 w-[72px] rounded-xl overflow-hidden border-2 transition-all ${
               active === i ? "border-sage-500 shadow-md" : "border-cream-200 hover:border-sage-400"
             }`}
@@ -491,7 +491,7 @@ function GrowthStrip({ photos = [], terlihat = false }) {
               onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}
             />
             <span className="block px-1 py-0.5 bg-white text-xs text-forest-700/60 truncate">
-              {ph.measurement_date ?? "—"}
+              {ph.measurement_date ? formatDate(ph.measurement_date) : "—"}
             </span>
           </button>
         ))}
@@ -510,7 +510,7 @@ function GrowthStrip({ photos = [], terlihat = false }) {
             {shown.caption || "Foto perkembangan pohon"}
           </p>
           <div className="flex flex-wrap gap-3 text-xs text-forest-700/60">
-            {shown.measurement_date && <span>{shown.measurement_date}</span>}
+            {shown.measurement_date && <span>{formatDate(shown.measurement_date)}</span>}
             {shown.dbh_cm && (
               <span className="inline-flex items-center gap-1">
                 <Ruler size={11} /> Diameter {formatUkuran(shown.dbh_cm)} cm
@@ -562,7 +562,7 @@ function HeroPhoto({ photos = [], treeId }) {
       </div>
       {latest.measurement_date && (
         <span className="absolute top-3 right-3 rounded-full bg-forest-950/70 px-2.5 py-1 text-xs font-medium text-cream-50/85 backdrop-blur-sm">
-          {latest.measurement_date}
+          {formatDate(latest.measurement_date)}
         </span>
       )}
     </div>
