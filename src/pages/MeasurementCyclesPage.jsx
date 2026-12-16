@@ -11,6 +11,7 @@
 import { useState } from "react";
 import { CalendarRange, Plus, X, Loader2, Users, CheckCircle2, RotateCcw, Trash2 } from "lucide-react";
 import AppShell from "../components/AppShell";
+import DateField from "../components/ui/DateField";
 import { BatangKemajuan } from "../components/CycleProgressCard";
 import { useApi, ApiState } from "../lib/useApi.jsx";
 import { cycleApi } from "../lib/api";
@@ -70,9 +71,15 @@ function FormPeriode({ onSimpan, onBatal, menyimpan }) {
         </FormStep>
 
         <FormStep n={3} label={`${t("cycle_starts")} — ${t("cycle_ends")}`} wajib>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <input type="date" className={kelasInput} value={f.starts_on} onChange={isi("starts_on")} />
-            <input type="date" className={kelasInput} value={f.ends_on} onChange={isi("ends_on")} />
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
+            <div>
+              <p className="mb-1 text-sm text-ink-muted">{t("cycle_starts")}</p>
+              <DateField value={f.starts_on} onChange={isi("starts_on")} />
+            </div>
+            <div>
+              <p className="mb-1 text-sm text-ink-muted">{t("cycle_ends")}</p>
+              <DateField value={f.ends_on} onChange={isi("ends_on")} />
+            </div>
           </div>
         </FormStep>
 

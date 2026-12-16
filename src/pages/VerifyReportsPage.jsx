@@ -194,7 +194,7 @@ function KartuLaporan({ laporan, onSelesai, bisaReview, t, toast }) {
         {perluRho && menunggu && (
           <div className="rounded-2xl border border-warn/40 bg-warn-soft px-4 py-3">
             <label className="block text-xs font-semibold text-ink mb-1.5">
-              {t("rho_unknown")}
+              {t("rho_fill_to_approve")}
             </label>
             <input
               type="number" step="0.01" min="0.1" max="1.5"
@@ -256,7 +256,7 @@ function KartuLaporan({ laporan, onSelesai, bisaReview, t, toast }) {
                   <Button variant="ghost" type="button" onClick={() => setMenolak(true)}>
                     <X size={15} /> {t("reject")}
                   </Button>
-                  <Button type="button" disabled={sibuk || (perluRho && !rho)} onClick={() => putuskan("setuju")}>
+                  <Button type="button" variant="primary" disabled={sibuk || (perluRho && !rho)} onClick={() => putuskan("setuju")}>
                     {sibuk ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
                     {t("approve")}
                   </Button>

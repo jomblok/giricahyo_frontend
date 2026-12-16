@@ -3,12 +3,13 @@ import { useLanguage } from "../lib/LanguageContext";
 import { useToast } from "../lib/ToastContext";
 import { useEffect, useState, useRef } from "react";
 import { createPortal } from "react-dom";
-import { X, TreeDeciduous, User, Wind, ShieldCheck, AlertTriangle, Loader2, Camera, ImageOff, ChevronLeft, ChevronRight, MapPin, Download, Calendar, Ruler } from "lucide-react";
+import { X, TreeDeciduous, User, Wind, ShieldCheck, AlertTriangle, Loader2, Camera, ImageOff, ChevronLeft, ChevronRight, MapPin, Download, Calendar, Ruler, Pencil } from "lucide-react";
 import { QRCodeCanvas } from "qrcode.react";
 import { treeApi } from "../lib/api";
 import { formatNumber, formatDate, formatUkuran } from "../lib/format";
 import { MapContainer, TileLayer, CircleMarker } from "react-leaflet";
-import { HealthBadge } from "./ui";
+import { Button, HealthBadge } from "./ui";
+import EditTreeModal from "./EditTreeModal";
 import { tautanPohon } from "../lib/tautanPublik";
 import { pakaiFotoTidakAda } from "../lib/fotoTidakAda";
 import { alamatFoto } from "../lib/alamatFoto";
@@ -129,7 +130,8 @@ function PhotoTimeline({ photos = [] }) {
    ───────────────────────────────────────── */
 export default function ScanResultModal({ treeId, role, onClose }) {
   const { t } = useLanguage();
-  const panelRef = useModalBehavior(true, onClose);
+  const [mengubah, setMengubah] = useState(false);
+  const panelRef = useModalBehavior(!mengubah, onClose);
   const [data, setData]       = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState(null);
@@ -146,6 +148,10 @@ export default function ScanResultModal({ treeId, role, onClose }) {
   const adoption = data?.adoption;
   const photos  = data?.photos ?? tree?.photos ?? [];
   const healthStatus = tree?.health_status ?? tree?.healthStatus;
+
+  if (mengubah) {
+    return <EditTreeModal treeId={treeId} onClose={() => setMengubah(false)} onSaved={onClose} />;
+  }
 
   // Diportal ke document.body — lihat komentar serupa di CameraScanModal.jsx:
   // dipicu dari ScanBarcodeButton di dalam <header> Topbar yang punya
@@ -209,6 +215,12 @@ export default function ScanResultModal({ treeId, role, onClose }) {
                     <HealthBadge status={healthStatus} label={t(`health_${healthStatus}`)} size="md" />
                   )}
                 </div>
+
+                {role === "kopdes" && (
+                  <Button type="button" size="lg" variant="soft" icon={Pencil} className="flex w-full" onClick={() => setMengubah(true)}>
+                    {t("edit_tree")}
+                  </Button>
+                )}
 
                 {/* Statistik */}
                 <div className="space-y-2">

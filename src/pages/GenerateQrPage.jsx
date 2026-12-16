@@ -14,6 +14,9 @@ import { Leaf, ClipboardEdit, Eye, CheckCircle2, Download, Printer, RotateCcw, C
 import { tautanPohon } from "../lib/tautanPublik";
 import AlamatSementaraBanner from "../components/AlamatSementaraBanner";
 import { formatNumber } from "../lib/format";
+import { DIAMETER_MAKS, TINGGI_MAKS, galatUkuran } from "../lib/ukuranPohon";
+import LokasiInput from "../components/LokasiInput";
+import PeringatanUkuran from "../components/PeringatanUkuran";
 
 function hitungKarbon({ dbhCm, heightM, densityRho }) {
   const D=Number(dbhCm), H=Number(heightM), rho=Number(densityRho);
@@ -268,7 +271,7 @@ export default function GenerateQrPage() {
   const { user } = useAuth();
   const toast = useToast();
   const [step, setStep] = useState(0);
-  const [form, setForm] = useState({ farmerId:"", species:"", dbhCm:"", heightM:"", densityRho:"", latitude:"", longitude:"", plantedDate:"", healthStatus:"baik" });
+  const [form, setForm] = useState({ farmerId:"", species:"", dbhCm:"", heightM:"", densityRho:"", lokasi:null, plantedDate:"", healthStatus:"baik" });
   const [errors, setErrors] = useState({});
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -310,11 +313,11 @@ export default function GenerateQrPage() {
     const e={};
     if (!form.farmerId) e.farmerId=t("val_farmer");
     if (!form.species) e.species=t("val_species");
-    if (!form.dbhCm||isNaN(form.dbhCm)||Number(form.dbhCm)<=0) e.dbhCm=t("val_dbh");
-    if (!form.heightM||isNaN(form.heightM)||Number(form.heightM)<=0) e.heightM=t("val_height");
+    const ukuran = galatUkuran(form.dbhCm, form.heightM);
+    if (ukuran.dbh) e.dbhCm=t(ukuran.dbh);
+    if (ukuran.tinggi) e.heightM=t(ukuran.tinggi);
     if (!form.densityRho||isNaN(form.densityRho)||Number(form.densityRho)<=0) e.densityRho=t("val_density");
-    if (!form.latitude||isNaN(form.latitude)) e.latitude=t("val_latitude");
-    if (!form.longitude||isNaN(form.longitude)) e.longitude=t("val_longitude");
+    if (!form.lokasi) e.lokasi=t("val_location");
     if (!form.plantedDate) e.plantedDate=t("val_planted_date");
     return e;
   }
@@ -326,7 +329,7 @@ export default function GenerateQrPage() {
       // Bawa pandangan ke isian yang pertama bermasalah. Jenis pohon ada di
       // deretan kartu yang panjang di bagian atas; tanpa ini pesannya ada di
       // luar layar dan tombol seolah tidak bereaksi.
-      const urut = ["species", "plantedDate", "farmerId", "latitude", "longitude", "dbhCm", "heightM", "densityRho"];
+      const urut = ["species", "plantedDate", "farmerId", "lokasi", "dbhCm", "heightM", "densityRho"];
       const pertama = urut.find((k) => e[k]);
       requestAnimationFrame(() => document.getElementById(`field-${pertama}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
       return;
@@ -343,8 +346,8 @@ export default function GenerateQrPage() {
         dbh_cm:        Number(form.dbhCm),
         height_m:      Number(form.heightM),
         density_rho:   Number(form.densityRho),
-        latitude:      Number(form.latitude),
-        longitude:     Number(form.longitude),
+        latitude:      form.lokasi.lat,
+        longitude:     form.lokasi.lon,
         health_status: form.healthStatus,
         planted_date:  form.plantedDate,
       });
@@ -370,7 +373,7 @@ export default function GenerateQrPage() {
 
   function handleReset() {
     setStep(0); setSaveError(""); setSavedTreeId("");
-    setForm({ farmerId:"", species:"", dbhCm:"", heightM:"", densityRho:"", latitude:"", longitude:"", plantedDate:"", healthStatus:"baik" });
+    setForm({ farmerId:"", species:"", dbhCm:"", heightM:"", densityRho:"", lokasi:null, plantedDate:"", healthStatus:"baik" });
     setErrors({}); setShowAddSpecies(false);
   }
 
@@ -541,28 +544,23 @@ export default function GenerateQrPage() {
                </div>
 
                <div className="space-y-7">
-              <FormSection icon={<MapPin size={18}/>} title="Lokasi GPS">
-                <p className="text-sm text-ink-muted -mt-2 mb-1">Pakai GPS ponsel, atau salin dari Google Maps.</p>
-                <div className="grid grid-cols-2 gap-3">
-                  <Field label="Lintang" fieldKey="latitude" error={errors.latitude} required>
-                    <input type="number" step="any" placeholder="-7.9847" value={form.latitude} onChange={(e)=>handleField("latitude",e.target.value)} className={inputCls(errors.latitude)+" font-mono-id"}/>
-                  </Field>
-                  <Field label="Bujur" error={errors.longitude} required>
-                    <input type="number" step="any" placeholder="110.4734" value={form.longitude} onChange={(e)=>handleField("longitude",e.target.value)} className={inputCls(errors.longitude)+" font-mono-id"}/>
-                  </Field>
-                </div>
+              <FormSection icon={<MapPin size={18}/>} title="Lokasi Pohon">
+                <Field label={t("coordinates")} fieldKey="lokasi" required>
+                  <LokasiInput value={form.lokasi} onChange={(v)=>handleField("lokasi",v)} error={errors.lokasi}/>
+                </Field>
               </FormSection>
 
               <FormSection icon={<Ruler size={18}/>} title="Ukuran Pohon">
                 <p className="text-sm text-ink-muted -mt-2 mb-1">Dipakai untuk menghitung serapan karbon.</p>
                 <div className="grid grid-cols-2 gap-3">
                   <Field label="Diameter batang (cm)" fieldKey="dbhCm" hint="DBH, diukur setinggi dada" error={errors.dbhCm} required>
-                    <input type="number" min="1" step="0.1" placeholder="13.0" value={form.dbhCm} onChange={(e)=>handleField("dbhCm",e.target.value)} className={inputCls(errors.dbhCm)}/>
+                    <input type="number" min="1" max={DIAMETER_MAKS} step="0.1" placeholder="13.0" value={form.dbhCm} onChange={(e)=>handleField("dbhCm",e.target.value)} className={inputCls(errors.dbhCm)}/>
                   </Field>
-                  <Field label="Tinggi (m)" error={errors.heightM} required>
-                    <input type="number" min="0.1" step="0.1" placeholder="6.2" value={form.heightM} onChange={(e)=>handleField("heightM",e.target.value)} className={inputCls(errors.heightM)}/>
+                  <Field label="Tinggi (m)" fieldKey="heightM" error={errors.heightM} required>
+                    <input type="number" min="0.1" max={TINGGI_MAKS} step="0.1" placeholder="6.2" value={form.heightM} onChange={(e)=>handleField("heightM",e.target.value)} className={inputCls(errors.heightM)}/>
                   </Field>
                 </div>
+                <PeringatanUkuran dbh={form.dbhCm} tinggi={form.heightM}/>
 
                 {/* Densitas kayu (ρ) TIDAK lagi jadi kolom isian.
                     Nilainya selalu terisi sendiri dari jenis pohon yang dipilih
@@ -646,7 +644,7 @@ export default function GenerateQrPage() {
                 {[
                   [Leaf,   "Jenis Pohon", form.species],
                   [User,   "Petani",      selectedFarmer?.name ?? form.farmerId],
-                  [MapPin, "Koordinat",   `${formatNumber(Number(form.latitude), 5)}, ${formatNumber(Number(form.longitude), 5)}`],
+                  [MapPin, "Koordinat",   `${formatNumber(form.lokasi?.lat, 5)}; ${formatNumber(form.lokasi?.lon, 5)}`],
                   [Ruler,  "Ukuran",      `Diameter ${formatNumber(Number(form.dbhCm), 1)} cm · Tinggi ${formatNumber(Number(form.heightM), 1)} m · Kepadatan ${formatNumber(Number(form.densityRho), 2)} g/cm³`],
                 ].map(([Icon, l, v]) => (
                   <div key={l} className="flex gap-2">
@@ -656,6 +654,7 @@ export default function GenerateQrPage() {
                 ))}
               </div>
             </div>
+            <div className="mb-4"><PeringatanUkuran dbh={form.dbhCm} tinggi={form.heightM}/></div>
             {carbon&&(
               <div className="bg-surface-sub rounded-xl p-4 mb-4">
                 <div className="flex items-center gap-2 mb-3"><Calculator size={14} className="text-brand"/><p className="text-xs font-semibold text-ink ">Rincian Hitungan Karbon</p></div>

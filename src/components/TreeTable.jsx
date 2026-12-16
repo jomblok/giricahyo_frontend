@@ -1,5 +1,5 @@
 import { memo, useState, useMemo } from "react";
-import { Search, TreeDeciduous, Camera, Trash2, HeartPulse, TrendingUp } from "lucide-react";
+import { Search, TreeDeciduous, Camera, Trash2, HeartPulse, TrendingUp, Pencil } from "lucide-react";
 import { useApi, ApiState } from "../lib/useApi.jsx";
 import { treeApi } from "../lib/api";
 import { formatDate, formatNumber, formatUkuran } from "../lib/format";
@@ -14,6 +14,7 @@ import { Card, CardHeader, HealthBadge, EmptyState, SkeletonTable, DataTable, Co
 import { useToast } from "../lib/ToastContext";
 import ReportConditionModal from "./ReportConditionModal";
 import TreeGrowthModal from "./TreeGrowthModal";
+import EditTreeModal from "./EditTreeModal";
 
 // Props:
 //   trees      — opsional, array pohon dari parent (misal dashboard petani)
@@ -101,6 +102,7 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
   // Barisnya disimpan utuh, bukan cuma id-nya: dialog konfirmasinya menyebut
   // jenis dan petani pemiliknya supaya kopdes tahu persis pohon mana yang
   // sedang dihapus — ID seperti "GJR-L2-014" saja terlalu mudah tertukar.
+  const [editTreeId, setEditTreeId] = useState(null);
   const [treeToDelete, setTreeToDelete] = useState(null);
   const [deletingTree, setDeletingTree] = useState(false);
 
@@ -219,6 +221,23 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
     // yang pasti gagal.
     if (bisaInput) {
       cols.push({
+        key: "ubah", header: t("edit"), align: "center", sortable: false,
+        value: () => "", exportValue: () => "",
+        render: (r) => (
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); setEditTreeId(r.id); }}
+            onKeyDown={(e) => e.stopPropagation()}
+            aria-label={`${t("edit_tree")} ${r.id}`}
+            title={`${t("edit_tree")} ${r.id}`}
+            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft"
+          >
+            <Pencil size={13} />
+            <span className="hidden sm:inline">{t("edit")}</span>
+          </button>
+        ),
+      });
+      cols.push({
         key: "hapus", header: "", align: "center", sortable: false,
         value: () => "", exportValue: () => "",
         render: (r) => (
@@ -325,6 +344,14 @@ function TreeTable({ trees: propTrees, farmerId, jenisDipilih, onJenisChange, le
 
       {growthTreeId && (
         <TreeGrowthModal treeId={growthTreeId} onClose={() => setGrowthTreeId(null)} />
+      )}
+
+      {editTreeId && (
+        <EditTreeModal
+          treeId={editTreeId}
+          onClose={() => setEditTreeId(null)}
+          onSaved={() => { setEditTreeId(null); refetch(); }}
+        />
       )}
 
       {photoTreeId && (

@@ -363,6 +363,8 @@ export const treeApi = {
   get:           (id)          => api.get(`/trees/${id}`),
   getPublic:     (id)          => api.get(`/trees/${id}/public`),
   create:        (data)        => api.post("/trees", data),
+  // Hanya medan yang berubah; CO₂ dihitung ulang oleh server.
+  update:        (id, data)    => api.patch(`/trees/${id}`, data),
   updateHealth:  (id, status)  => api.patch(`/trees/${id}/health`, { health_status: status }),
   addPhoto:      (id, data)    => api.post(`/trees/${id}/photos`, data),
   // Varian ringan khusus peta: 7 kolom, bukan 12.

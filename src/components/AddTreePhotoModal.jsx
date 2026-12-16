@@ -6,6 +6,8 @@ import { treeApi } from "../lib/api";
 import { useAuth } from "../lib/AuthContext";
 import { isKopdes } from "../lib/izin";
 import { hariIniLokal } from "../lib/format";
+import PeringatanUkuran from "./PeringatanUkuran";
+import { DIAMETER_MAKS, TINGGI_MAKS } from "../lib/ukuranPohon";
 import { useLanguage } from "../lib/LanguageContext";
 import { ModalPortal } from './ui/ModalPortal';
 import DateField from "./ui/DateField";
@@ -307,6 +309,8 @@ export default function AddTreePhotoModal({ isOpen, onClose, treeId, onPhotoAdde
                   <input
                     type="number"
                     step="0.1"
+                    min="0.1"
+                    max={DIAMETER_MAKS}
                     placeholder="14.5"
                     value={dbhCm}
                     onChange={(e) => setDbhCm(e.target.value)}
@@ -320,11 +324,16 @@ export default function AddTreePhotoModal({ isOpen, onClose, treeId, onPhotoAdde
                   <input
                     type="number"
                     step="0.1"
+                    min="0.1"
+                    max={TINGGI_MAKS}
                     placeholder="7.1"
                     value={heightM}
                     onChange={(e) => setHeightM(e.target.value)}
                     className="w-full bg-surface-sub border border-line rounded-xl px-3 py-2.5 text-ink focus:outline-none focus:ring-2 focus:ring-brand/40"
                   />
+                </div>
+                <div className="col-span-2 empty:hidden">
+                  <PeringatanUkuran dbh={dbhCm} tinggi={heightM} />
                 </div>
               </div>
             )}
