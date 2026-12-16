@@ -59,9 +59,21 @@ export function navFor(role) {
   return NAV[role] ?? NAV.admin;
 }
 
-// Empat item teratas dipakai sebagai bottom-nav di layar kecil.
+// Menu bawah untuk peran yang memasukkan data pohon. Isinya lima: yang tengah
+// adalah menambah pohon, paling sering dipakai di kebun, jadi ditonjolkan.
+const MENU_BAWAH = {
+  farmer: ["/", "/pohon-saya", "/daftar-pohon", "/gaji", "/laporan-saya"],
+  kopdes: ["/", "/pohon", "/generate-qr", "/jenis-pohon", "/petani"],
+};
+
+// Peran lain memakai empat item teratasnya.
 export function bottomNavFor(role) {
-  return navFor(role).slice(0, 4);
+  const menu = navFor(role);
+  if (!MENU_BAWAH[role]) return menu.slice(0, 4);
+  return MENU_BAWAH[role].map((to, i) => ({
+    ...menu.find((m) => m.to === to),
+    tonjol: i === 2,
+  }));
 }
 
 export const ROLE_LABEL = {

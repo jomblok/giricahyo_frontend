@@ -4,6 +4,7 @@
 // sama sekali untuk role mana pun.
 
 import { NavLink } from "react-router-dom";
+import { Plus } from "lucide-react";
 import { useAuth } from "../lib/AuthContext";
 import { useLanguage } from "../lib/LanguageContext";
 import { bottomNavFor } from "../lib/navConfig";
@@ -33,18 +34,25 @@ export default function BottomNav() {
             onTouchStart={() => pramuat(item.to)}
             onMouseEnter={() => pramuat(item.to)}
             className={({ isActive }) =>
-              `flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-2 min-h-14 text-xs font-medium transition-colors ${
+              `flex-1 min-w-min flex flex-col items-center justify-center gap-0.5 py-2 min-h-14 text-xs font-medium transition-colors ${
                 isActive ? "text-brand-ink" : "text-ink-faint"
               }`
             }
           >
             {({ isActive }) => (
               <>
-                <item.icon size={19} strokeWidth={isActive ? 2.4 : 1.9} />
-                {/* Tanpa `truncate`: dengan teks 14px, "Pohon Dukungan" butuh ±95px sementara
-                    tiap kolom 93px. Label navigasi yang terpotong membuat pengguna
-                    menebak tujuannya — lebih baik membungkus dua baris. min-w-0 di
-                    tautan membuat keempat kolom tetap sama lebar. */}
+                {item.tonjol ? (
+                  // Menyembul di atas bilah; ring sewarna bilah memisahkannya dari isi halaman.
+                  <span className="-mt-7 grid size-12 place-items-center rounded-full bg-brand text-surface ring-4 ring-surface">
+                    <Plus size={28} strokeWidth={2.6} />
+                  </span>
+                ) : (
+                  <item.icon size={19} strokeWidth={isActive ? 2.4 : 1.9} />
+                )}
+                {/* Tanpa `truncate`: label yang terpotong membuat pengguna menebak
+                    tujuannya — lebih baik membungkus dua baris. min-w-min di tautan
+                    membuat kolom sama lebar selama kata terpanjangnya muat, dan
+                    melebar sedikit (bukan memenggal kata) di ponsel 320px. */}
                 <span className="max-w-full px-0.5 text-center leading-tight break-words">{t(item.key)}</span>
               </>
             )}
